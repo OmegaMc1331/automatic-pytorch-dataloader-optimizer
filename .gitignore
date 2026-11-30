@@ -15,6 +15,7 @@ htmlcov/
 benchmark.json
 benchmark.html
 benchmarks/.cache/
+benchmarks/.cache-*/
 benchmarks/results/
 benchmarks/results-*/
 reports/

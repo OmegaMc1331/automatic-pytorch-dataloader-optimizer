@@ -71,6 +71,40 @@ def test_trial_cost_estimate_is_bounded_and_averaged() -> None:
     assert budget.estimated_next_trial_s == pytest.approx(2.0)
 
 
+def test_insufficient_estimate_blocks_without_claiming_exhaustion() -> None:
+    budget = BudgetController(10.0)
+
+    assert not budget.can_start("search", 20.0)
+    assert budget.remaining_s == pytest.approx(10.0, abs=1e-3)
+    assert budget.status == "available"
+    assert not budget.exhausted
+    assert budget.blocked
+    assert budget.to_dict()["events"][0]["event"] == "trial_blocked"
+
+
+def test_budget_overrun_and_category_costs_are_reported() -> None:
+    clock = FakeClock()
+    budget = BudgetController(5.0, clock=clock)
+    budget.note_trial(2.0, "search")
+    budget.note_trial(4.0, "validation")
+    clock.value = 8.0
+
+    payload = budget.to_dict()
+
+    assert payload["budget_overrun_s"] == pytest.approx(3.0)
+    assert payload["trial_category_elapsed_s"]["search"] == pytest.approx(2.0)
+    assert payload["trial_category_elapsed_s"]["validation"] == pytest.approx(4.0)
+    assert budget.status == "exhausted"
+
+
+def test_priority_trial_is_recorded_and_allowed_while_time_remains() -> None:
+    budget = BudgetController(1.0)
+
+    assert budget.allow_priority_trial("search", 5.0, "baseline fallback")
+    assert budget.to_dict()["events"][-1]["event"] == "priority_trial"
+    assert not budget.allow_priority_trial("search", 5.0, "baseline fallback")
+
+
 def test_validation_budget_scales_with_pairs_and_warmup() -> None:
     assert (
         estimate_validation_budget(

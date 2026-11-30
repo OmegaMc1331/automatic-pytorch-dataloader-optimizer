@@ -20,10 +20,13 @@ class BudgetController:
     reserve_category: str = "validation"
     reserve_requested_s: float = 0.0
     exhausted: bool = False
+    blocked: bool = False
     skipped_trials: int = 0
     measured_trials: int = 0
     trial_costs_s: list[float] = field(default_factory=list)
+    trial_costs_by_category: dict[str, float] = field(default_factory=dict)
     events: list[dict[str, Any]] = field(default_factory=list)
+    _priority_used: bool = field(default=False, init=False, repr=False)
     _started_at: float = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -61,6 +64,12 @@ class BudgetController:
         return sum(self.trial_costs_s) / len(self.trial_costs_s)
 
     @property
+    def overrun_s(self) -> float | None:
+        if self.budget_s is None:
+            return None
+        return max(0.0, self.elapsed_s - self.budget_s)
+
+    @property
     def status(self) -> str:
         if self.budget_s is None:
             return "unlimited"
@@ -85,8 +94,15 @@ class BudgetController:
         if category != self.reserve_category:
             available = max(0.0, remaining - self.reserved_s)
         if available <= 0.0 or available < estimated_s:
-            self.exhausted = True
+            self.blocked = True
+            self._record_event(
+                "trial_blocked",
+                estimated_s,
+                False,
+                "the remaining budget cannot cover the estimated trial time",
+            )
             return False
+        self.blocked = False
         return True
 
     def expired(self) -> bool:
@@ -129,13 +145,30 @@ class BudgetController:
         required = max(estimated_s, self.reserve_requested_s)
         return remaining >= required
 
-    def note_trial(self, duration_s: float) -> None:
+    def note_trial(self, duration_s: float, category: str = "search") -> None:
+        if category not in BUDGET_CATEGORIES:
+            raise ValueError(f"category must be one of {BUDGET_CATEGORIES}")
         if not math.isfinite(duration_s) or duration_s < 0.0:
             return
         self.measured_trials += 1
         self.trial_costs_s.append(duration_s)
+        self.trial_costs_by_category[category] = (
+            self.trial_costs_by_category.get(category, 0.0) + duration_s
+        )
         if len(self.trial_costs_s) > 64:
             del self.trial_costs_s[0]
+
+    def allow_priority_trial(self, category: str, estimated_s: float, reason: str) -> bool:
+        if category not in BUDGET_CATEGORIES:
+            raise ValueError(f"category must be one of {BUDGET_CATEGORIES}")
+        if not math.isfinite(estimated_s) or estimated_s < 0.0:
+            raise ValueError("estimated_s must be a non-negative finite number")
+        if self._priority_used:
+            self._record_event("priority_trial_denied", estimated_s, False, reason)
+            return False
+        self._priority_used = True
+        self._record_event("priority_trial", estimated_s, True, reason)
+        return True
 
     def mark_skipped(self, count: int = 1) -> None:
         if count < 0:
@@ -170,7 +203,10 @@ class BudgetController:
             "estimated_next_trial_s": self.estimated_next_trial_s,
             "measured_trials": self.measured_trials,
             "skipped_trials": self.skipped_trials,
+            "trial_category_elapsed_s": dict(self.trial_costs_by_category),
+            "budget_overrun_s": self.overrun_s,
             "exhausted": self.exhausted,
+            "blocked": self.blocked,
             "events": list(self.events),
         }
 
@@ -193,6 +229,10 @@ class BudgetController:
             parts.append(f"Validation reservation: {self.reserved_s:.2f} s")
         if self.skipped_trials:
             parts.append(f"Skipped trials: {self.skipped_trials}")
+        if self.overrun_s:
+            parts.append(f"Budget overrun: {self.overrun_s:.2f} s")
+        if self.blocked:
+            parts.append("Next trial blocked by remaining budget")
         return "; ".join(parts)
 
     def _record_event(

@@ -16,7 +16,7 @@ DataLoader throughput depends on the dataset, storage, preprocessing cost, CPU t
 
 APDO runs the real loader, records repeated measurements, validates the search recommendation with fresh measurements, and retains the initial configuration when a gain is not confirmed. It does not estimate performance from hardware specifications and does not call a cloud service.
 
-## Features in v0.5.0
+## Features in v0.5.1
 
 - Optimizes a map-style dataset with a batch size, an existing `DataLoader`, or a config-aware loader factory.
 - Measures repeated epochs in one trial and reports iterator initialization, first-batch acquisition, worker shutdown, loader cleanup, epoch transitions, sustained throughput, and total trial wall separately.
@@ -37,18 +37,18 @@ APDO runs the real loader, records repeated measurements, validates the search r
 - Falls back to the initial configuration unless validation confirms the required minimum gain.
 - Supports cooperative time budgets with validation reservation and explicit skipped-trial accounting.
 - Offers grid search by default and an adaptive screening/refinement strategy that records search-stage decisions.
-- Estimates profitability for a planned epoch and session horizon, with conservative and optimistic bounds.
-- Supports an opt-in local JSON cache (`off`, `hint`, `revalidate`) whose hits never replace fresh validation.
+- Estimates profitability from paired lifecycle observations for a planned epoch and session horizon, charging optimization cost and separating fixed setup, first-epoch, and subsequent-epoch time.
+- Supports an opt-in local JSON cache (`off`, `hint`, `revalidate`) whose hits prioritize or directly revalidate a recommendation but never replace fresh validation.
 - Supports custom sample counting for unusual collate functions.
 - Generates a schema-v5 JSON report and a self-contained HTML report with lifecycle timing, comparability, search trace, budget, profitability, cache, training metrics, reproducibility, validation, ranking, execution order, environment, method, and limitations.
 - Provides six deterministic local workloads, including startup-bound, compute-bound, and real training workloads, without adding slow benchmarks to CI.
 
 ## Installation
 
-v0.5.0 is distributed through GitHub Releases. PyPI publication is not part of this release.
+v0.5.1 is distributed through GitHub Releases. PyPI publication is not part of this release.
 
 ```bash
-pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.5.0"
+pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.5.1"
 ```
 
 For development from a clone:
@@ -112,11 +112,13 @@ print(result.budget["status"])
 print(result.profitability.summary())
 ```
 
-A budget is cooperative: APDO checks it at measured round boundaries, reserves capacity for validation, and never treats partial evidence as confirmation. `result.estimate_profitability(planned_epochs=100, planned_sessions=2)` can be called later with a different horizon.
+A budget is cooperative: APDO checks it at measured round boundaries, reserves capacity for validation, and never treats partial evidence as confirmation. It records budget overrun, blocked trials, and per-category trial cost. `result.estimate_profitability(planned_epochs=100, planned_sessions=2)` can be called later with a different horizon.
+
+Profitability separates gross future savings from net optimization savings. Gross savings are the modeled future baseline duration minus the modeled future optimized duration. Net savings subtract the one-time optimization cost. When the initial configuration is retained, the estimate reports zero gross savings and a negative net equal to that cost rather than hiding the cost. Fixed setup and cleanup recur per session; first-epoch and subsequent-epoch costs are modeled separately. A single-epoch observation used for a multi-epoch horizon is marked `conditional_single_epoch`, and a truncated epoch or an unsupported projection is reported as `insufficient_data`.
 
 For one-epoch or startup-sensitive workloads, use `selection_metric="amortized"`. A candidate can pass sustained-throughput validation while making the complete trial slower; the report warns when that divergence is material, and the profitability estimate can mark the recommendation `not_profitable`.
 
-The cache is opt-in and local. `hint` uses a matching recommendation to focus search but still validates fresh; `revalidate` behaves similarly with explicit revalidation semantics; `off` disables cache access. Inspect or clear it with:
+The cache is opt-in and local. `hint` prioritizes a matching recommendation without suppressing the configured search; `revalidate` compares the cached recommendation directly with the baseline and runs fresh validation without a fallback search; `off` disables cache access. Cache entries are accepted only when their recorded validation status is `confirmed`. Inspect or clear it with:
 
 ```bash
 apdo cache list
@@ -398,7 +400,7 @@ Useful options:
 
 JSON reports use schema version 5 and include:
 
-- APDO version, start time, duration, protocol version 5.0, benchmark mode, epochs, seed, rounds, timing profile, selection metric, comparability policy, search strategy, cache policy, budget state, and executed search/validation orders.
+- APDO version, start time, duration, protocol version 5.1, benchmark mode, epochs, seed, rounds, timing profile, selection metric, comparability policy, search strategy, cache policy, budget state, and executed search/validation orders.
 - Lifecycle timing for construction, iterator initialization, first batch, worker shutdown, loader cleanup, total trial wall, sustained throughput, and amortized throughput.
 - Search strategy, per-stage candidate statuses, budget status and category timing, profitability bounds, and cache status.
 - Batch structure and optional sample-fingerprint comparability results.
@@ -486,6 +488,7 @@ python -m twine check dist/*
 - v0.4.0 adds explicit lifecycle timing, amortized selection, detailed CUDA timing, batch comparability diagnostics, stability reports, and JSON schema version 4 with protocol version 4.0.
 - v0.4.1 adds metric-consistent selection and ranking, the eight-pair validation minimum with an exact paired sign test, explicit rejection of invalid validation observations, complete budget-truncated validation evidence, corrected startup-bound and compute-bound workloads, and confirmed-versus-fallback stability statistics with protocol version 4.1.
 - v0.5.0 adds adaptive screening, cooperative budget categories and validation reservation, profitability estimates, an opt-in local JSON cache, search traces, schema version 5, and protocol version 5.0.
+- v0.5.1 corrects net economic accounting, adds lifecycle-aware projections and paired uncertainty, makes selection-metric handling truthful in the search trace, distinguishes blocked budget trials from exhaustion, hardens cache revalidation and identity, and records protocol version 5.1.
 - The grid or adaptive search, bootstrap selection, memory guard, CUDA transfer measurement, CLI, and reports remain available.
 - Only map-style datasets with `__len__` and `__getitem__` are supported.
 - Loader mode measures data loading; it does not measure model training. Training mode measures the user-supplied model step, so model architecture and device work affect the result.

@@ -1,0 +1,252 @@
+[
+  {
+    "workload": "startup-bound",
+    "mode": "loader",
+    "epochs": 2,
+    "samples": 4096,
+    "batch_size": 32,
+    "batches_per_epoch": 128,
+    "recommended": "num_workers=0, pin_memory=False",
+    "selection_metric": "sustained",
+    "validation_status": "not_needed",
+    "validation_improvement_percent": null,
+    "validation_ci_low_percent": null,
+    "validation_ci_high_percent": null,
+    "validation_valid_pairs": 0,
+    "validation_invalid_pairs": 0,
+    "validation_completed_pairs": 0,
+    "validation_planned_pairs": 0,
+    "validation_statistical_p_value": null,
+    "validation_incomplete": false,
+    "search_improvement_percent": 0.0,
+    "median_throughput": 91874.47800981197,
+    "selection_value": 91874.47800981197,
+    "throughput_kind": "loader",
+    "baseline_throughput": 91874.47800981197,
+    "median_sustained_throughput": 91874.47800981197,
+    "median_amortized_throughput": 86669.78043971703,
+    "median_total_elapsed_s": 0.09453955001663417,
+    "comparability": null,
+    "duration_s": 58.18507430003956,
+    "search_strategy": "adaptive",
+    "search_trace": {
+      "strategy": "adaptive",
+      "selection_metric": "sustained",
+      "planned_rounds": 2,
+      "selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "fastest_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "cache_hit": false,
+      "candidate_count": 6,
+      "unique_candidates": 6,
+      "total_trials": 10,
+      "measured_count": 6,
+      "skipped_count": 0,
+      "stages": [
+        {
+          "name": "screening",
+          "planned_rounds": 2,
+          "actual_rounds": 2,
+          "budget_exhausted": false,
+          "candidates": [
+            {
+              "config": {
+                "num_workers": 0,
+                "pin_memory": false,
+                "prefetch_factor": null,
+                "persistent_workers": false
+              },
+              "status": "finalist",
+              "phase": "worker_scan",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 91874.47800981197,
+              "sustained_throughput": 91874.47800981197,
+              "amortized_throughput": 86669.78043971703,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 1,
+                "pin_memory": false,
+                "prefetch_factor": 2,
+                "persistent_workers": false
+              },
+              "status": "not_promoted",
+              "phase": "worker_scan",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 56129.50217678855,
+              "sustained_throughput": 56129.50217678855,
+              "amortized_throughput": 1374.725441407941,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 2,
+                "persistent_workers": false
+              },
+              "status": "not_promoted",
+              "phase": "worker_scan",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 63912.928748307415,
+              "sustained_throughput": 63912.928748307415,
+              "amortized_throughput": 1358.3116062410718,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "name": "flag_sweep",
+          "planned_rounds": 2,
+          "actual_rounds": 2,
+          "budget_exhausted": true,
+          "candidates": [
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 2,
+                "persistent_workers": true
+              },
+              "status": "promoted",
+              "phase": "flag_sweep",
+              "measured_rounds": 1,
+              "selection_metric": "sustained",
+              "selection_value": 81485.99676441985,
+              "sustained_throughput": 81485.99676441985,
+              "amortized_throughput": 2760.4803141667035,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 4,
+                "persistent_workers": false
+              },
+              "status": "promoted",
+              "phase": "flag_sweep",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 75009.89433568058,
+              "sustained_throughput": 75009.89433568058,
+              "amortized_throughput": 1419.2287902348799,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 4,
+                "persistent_workers": true
+              },
+              "status": "promoted",
+              "phase": "flag_sweep",
+              "measured_rounds": 1,
+              "selection_metric": "sustained",
+              "selection_value": 54200.54197645781,
+              "sustained_throughput": 54200.54197645781,
+              "amortized_throughput": 2473.93288011299,
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    "budget": {
+      "budget_s": 60.0,
+      "status": "available",
+      "elapsed_s": 58.185192100005224,
+      "remaining_s": 1.8148074999917299,
+      "available_s": 1.8148065999848768,
+      "reserved_validation_s": 0.0,
+      "validation_reserve_requested_s": 84.99764161774655,
+      "search_elapsed_s": 58.135879699955694,
+      "training_finalist_elapsed_s": 0.0,
+      "validation_elapsed_s": 0.0,
+      "cleanup_elapsed_s": 0.0,
+      "overhead_elapsed_s": 0.0,
+      "estimated_next_trial_s": 3.6316270624956815,
+      "measured_trials": 16,
+      "skipped_trials": 2,
+      "trial_category_elapsed_s": {
+        "search": 58.1060329999309
+      },
+      "budget_overrun_s": 0.0,
+      "exhausted": false,
+      "blocked": true,
+      "events": [
+        {
+          "event": "validation_reserved",
+          "amount_s": 84.99764161774655,
+          "success": false,
+          "reason": "insufficient remaining budget for the planned validation",
+          "elapsed_s": 30.306222800049,
+          "remaining_s": 29.693776799947955
+        },
+        {
+          "event": "trial_blocked",
+          "amount_s": 3.6316270624956815,
+          "success": false,
+          "reason": "the remaining budget cannot cover the estimated trial time",
+          "elapsed_s": 58.17855730000883,
+          "remaining_s": 1.8214421999873593
+        },
+        {
+          "event": "trial_blocked",
+          "amount_s": 3.6316270624956815,
+          "success": false,
+          "reason": "the remaining budget cannot cover the estimated trial time",
+          "elapsed_s": 58.17858489998616,
+          "remaining_s": 1.8214147000107914
+        }
+      ]
+    },
+    "profitability": {
+      "status": "not_profitable",
+      "scope": "loader",
+      "baseline_epoch_s": 0.04726977500831708,
+      "optimized_epoch_s": 0.04726977500831708,
+      "saved_per_epoch_s": 0.0,
+      "optimization_cost_s": 58.18507430003956,
+      "planned_epochs": 6,
+      "planned_sessions": 2,
+      "baseline_future_duration_s": null,
+      "optimized_future_duration_s": null,
+      "gross_future_savings_s": 0.0,
+      "adoption_benefit_s": 0.0,
+      "net_savings_s": -58.18507430003956,
+      "conservative_net_savings_s": -58.18507430003956,
+      "optimistic_net_savings_s": -58.18507430003956,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "lifecycle_evidence": "baseline_retained",
+      "assumptions": [],
+      "validation_status": "not_needed",
+      "reason": "the recommendation is the initial configuration, so no gain is available"
+    },
+    "cache": {
+      "policy": "off",
+      "key": null,
+      "derived_key": true,
+      "hit": false,
+      "direct_revalidation": false,
+      "reason": "cache disabled",
+      "identity": "70b7b7ee721b9b7782047a926e7d333ef870eabb472db2b0ac349258f6f43c4a"
+    }
+  }
+]

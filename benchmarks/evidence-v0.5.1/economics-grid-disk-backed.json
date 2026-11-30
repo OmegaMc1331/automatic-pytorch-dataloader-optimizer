@@ -1,0 +1,20 @@
+{
+  "workload": "disk-backed",
+  "report": "benchmarks/results-v0.5.1-grid-full/disk-backed.json",
+  "epochs": 6,
+  "sessions": 2,
+  "repetitions": 3,
+  "baseline_config": "num_workers=0, pin_memory=False",
+  "optimized_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+  "projected_baseline_s": 4.439598299679346,
+  "observed_baseline_s": 4.312433599960059,
+  "baseline_error_s": -0.12716469971928746,
+  "projected_optimized_s": 7.532638699864037,
+  "observed_optimized_s": 9.54407240008004,
+  "optimized_error_s": 2.0114337002160028,
+  "projected_gross_s": -3.093040400184691,
+  "observed_gross_s": -5.231638800119981,
+  "gross_error_s": -2.13859839993529,
+  "baseline_relative_error": -0.028643289580607332,
+  "optimized_relative_error": 0.2670290956942232
+}

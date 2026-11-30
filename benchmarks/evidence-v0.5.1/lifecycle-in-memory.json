@@ -1,0 +1,30 @@
+{
+  "workload": "in-memory",
+  "repetitions": 3,
+  "results": {
+    "workers_0": {
+      "config": "num_workers=0, pin_memory=False",
+      "total_s": 0.4393132000695914,
+      "first_epoch_s": 0.03655670001171529,
+      "subsequent_epoch_s": 0.08020584001205862,
+      "fixed_setup_s": 0.002813300001434982,
+      "epochs": 6
+    },
+    "workers_1_not_persistent": {
+      "config": "num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "total_s": 18.11903479998,
+      "first_epoch_s": 2.970047499984503,
+      "subsequent_epoch_s": 3.0203599199885502,
+      "fixed_setup_s": 0.006212699925526977,
+      "epochs": 6
+    },
+    "workers_1_persistent": {
+      "config": "num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "total_s": 3.5366864000679925,
+      "first_epoch_s": 2.6498621000209823,
+      "subsequent_epoch_s": 0.0847438199678436,
+      "fixed_setup_s": 0.4631052002077922,
+      "epochs": 6
+    }
+  }
+}

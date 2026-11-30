@@ -58,6 +58,8 @@ include = [
     "/benchmarks/__init__.py",
     "/benchmarks/run_workloads.py",
     "/benchmarks/workloads.py",
+    "/benchmarks/verify_economics.py",
+    "/benchmarks/verify_lifecycle.py",
     "/docs",
     "/README.md",
     "/LICENSE",

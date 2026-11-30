@@ -55,6 +55,19 @@ def test_cache_rejects_stale_protocol(tmp_path: Path) -> None:
     assert "protocol" in lookup.reason
 
 
+def test_cache_rejects_unconfirmed_entries(tmp_path: Path) -> None:
+    cache = ConfigCache(tmp_path)
+    entry = make_entry()
+    path = cache.store(entry)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["validation_status"] = "inconclusive"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    lookup = cache.lookup(entry.key, entry.identity)
+    assert not lookup.hit
+    assert "confirmed" in lookup.reason
+
+
 def test_cache_tolerates_corrupt_entries(tmp_path: Path) -> None:
     cache = ConfigCache(tmp_path)
     entry = make_entry()

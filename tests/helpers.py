@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from apdo.benchmark import ConfigMeasurement
 from apdo.config import BenchmarkSettings, LoaderConfig
-from apdo.metrics import PassMetrics, summarize_passes
+from apdo.metrics import CycleMetrics, PassMetrics, summarize_passes
 from apdo.report import OptimizationResult
 from apdo.resources import EnvironmentInfo, MemorySnapshot
 from apdo.validation import ValidationObservation, ValidationResult, analyze_validation
@@ -20,6 +20,58 @@ def make_pass_metrics(throughput: float, *, batches: int = 3) -> PassMetrics:
         throughput=throughput,
         latencies_s=(0.01, 0.02),
         gpu_transfer_active=False,
+    )
+
+
+def make_lifecycle_pass(
+    epoch_costs: tuple[float, ...],
+    *,
+    fixed_s: float = 1.0,
+    throughput: float = 100.0,
+    full_epoch: bool = True,
+    samples_per_epoch: int = 100,
+) -> PassMetrics:
+    cycles = tuple(
+        CycleMetrics(
+            cycle_index=index,
+            startup_s=0.1,
+            duration_s=max(cost - 0.2, 1e-9),
+            batches=3,
+            samples=samples_per_epoch,
+            throughput=throughput,
+            steady_elapsed_s=max(cost - 0.2, 1e-9),
+            steady_samples=samples_per_epoch,
+            steady_throughput=throughput,
+            latencies_s=(0.01, 0.02),
+            iterator_init_s=0.05,
+            first_batch_s=0.05,
+            shutdown_s=0.1,
+            cycle_wall_s=cost,
+            full_epoch=full_epoch,
+        )
+        for index, cost in enumerate(epoch_costs)
+    )
+    total_elapsed = fixed_s + sum(epoch_costs)
+    return PassMetrics(
+        startup_s=0.1,
+        steady_elapsed_s=sum(max(cost - 0.2, 1e-9) for cost in epoch_costs),
+        batches=3 * len(cycles),
+        steady_samples=samples_per_epoch * len(cycles),
+        throughput=throughput,
+        latencies_s=(0.01, 0.02),
+        construction_s=0.4,
+        training_setup_s=0.3,
+        total_elapsed_s=total_elapsed,
+        sustained_throughput=throughput,
+        cycles=cycles,
+        expected_batches=3,
+        full_epoch=full_epoch,
+        total_samples=samples_per_epoch * len(cycles),
+        iterator_init_s=0.05 * len(cycles),
+        first_batch_s=0.05 * len(cycles),
+        worker_shutdown_s=0.1 * len(cycles),
+        loader_cleanup_s=0.3,
+        amortized_throughput=(samples_per_epoch * len(cycles)) / total_elapsed,
     )
 
 
@@ -129,7 +181,7 @@ def make_settings(
         time_budget_s=None,
         initial_config=initial_config or LoaderConfig(),
         input_kind="dataset",
-        protocol_version="5.0",
+        protocol_version="5.1",
         expected_batches=8,
     )
 

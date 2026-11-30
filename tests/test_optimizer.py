@@ -660,6 +660,101 @@ def test_optimize_adaptive_search_records_trace_and_budget() -> None:
     assert any("adaptive" in warning.lower() for warning in result.warnings)
 
 
+def test_baseline_retention_reports_negative_net_optimization_savings() -> None:
+    result = optimize(
+        SyntheticDataset(size=32, feature_dim=4),
+        batch_size=8,
+        device="cpu",
+        warmup_runs=1,
+        repetitions=2,
+        validation=False,
+        max_batches=3,
+        max_workers=1,
+        planned_epochs=10,
+        seed=4,
+    )
+
+    assert result.best_config == result.settings.initial_config
+    assert result.profitability is not None
+    assert result.profitability.gross_future_savings_s == 0.0
+    assert result.profitability.net_savings_s == pytest.approx(-result.duration_s)
+    assert result.profitability.status in {"not_profitable", "no_confirmed_gain"}
+
+
+def test_cache_hint_explores_and_revalidate_confirms_directly(monkeypatch, tmp_path) -> None:
+    baseline = LoaderConfig()
+    candidate = LoaderConfig(num_workers=1, prefetch_factor=2)
+    stage_configs: list[tuple[LoaderConfig, ...]] = []
+
+    def fake_stage(*args, **kwargs):
+        configs = tuple(kwargs["configs"])
+        stage_configs.append(configs)
+        measurements = tuple(
+            make_measurement(config, (100.0 if config == baseline else 120.0,) * 2)
+            for config in configs
+        )
+        return StageResult(measurements=measurements, orders=())
+
+    def fake_validation(**kwargs):
+        return (
+            make_validation(kwargs["baseline_config"], kwargs["candidate_config"]),
+            (),
+            False,
+        )
+
+    monkeypatch.setattr(optimizer_module, "_run_stage", fake_stage)
+    monkeypatch.setattr(optimizer_module, "_run_validation", fake_validation)
+    dataset = SyntheticDataset(size=32, feature_dim=4)
+
+    first = optimize(
+        dataset,
+        batch_size=8,
+        device="cpu",
+        repetitions=2,
+        validation_rounds=8,
+        max_batches=3,
+        max_workers=1,
+        cache_policy="hint",
+        cache_directory=tmp_path,
+        seed=4,
+    )
+    stage_configs.clear()
+    hint = optimize(
+        dataset,
+        batch_size=8,
+        device="cpu",
+        repetitions=2,
+        validation_rounds=8,
+        max_batches=3,
+        max_workers=1,
+        cache_policy="hint",
+        cache_directory=tmp_path,
+        seed=4,
+    )
+    assert first.cache["stored"] is True
+    assert hint.cache["hit"] is True
+    assert any(stage.name == "flag_sweep" for stage in hint.search_trace.stages)
+
+    stage_configs.clear()
+    revalidated = optimize(
+        dataset,
+        batch_size=8,
+        device="cpu",
+        repetitions=2,
+        validation_rounds=8,
+        max_batches=3,
+        max_workers=1,
+        cache_policy="revalidate",
+        cache_directory=tmp_path,
+        seed=4,
+    )
+    assert revalidated.cache["hit"] is True
+    assert revalidated.cache["direct_revalidation"] is True
+    assert stage_configs[0] == (baseline, candidate)
+    assert revalidated.search_trace.stages[0].name == "cache_revalidation"
+    assert not any(stage.name == "flag_sweep" for stage in revalidated.search_trace.stages)
+
+
 def test_optimize_stores_and_reuses_confirmed_cache(monkeypatch, tmp_path) -> None:
     baseline = LoaderConfig()
     candidate = LoaderConfig(num_workers=1, prefetch_factor=2)

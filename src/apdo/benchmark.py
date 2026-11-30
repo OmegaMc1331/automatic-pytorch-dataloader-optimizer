@@ -317,6 +317,7 @@ def benchmark_source(
     accumulators = {config: _Accumulator() for config in unique_configs}
     active = set(unique_configs)
     orders: list[RoundOrder] = []
+    budget_exhausted = False
 
     warmup_orders = balanced_orders(
         unique_configs,
@@ -335,6 +336,16 @@ def benchmark_source(
         )
         for config in warmup_order.configs:
             if config not in active:
+                continue
+            if budget is not None and not budget.can_start(
+                budget_category, budget.estimated_next_trial_s or 0.0
+            ):
+                budget_exhausted = True
+                budget.mark_skipped()
+                _emit(
+                    progress,
+                    f"    skipped warmup {config.describe()}: {_budget_stop_label(budget)}",
+                )
                 continue
             executed.append(config)
             _emit(
@@ -355,7 +366,7 @@ def benchmark_source(
                 collect_comparability=False,
             )
             if budget is not None:
-                budget.note_trial(execution.duration_s)
+                budget.note_trial(execution.duration_s, budget_category)
             _record_warmup(accumulators[config], execution)
             if execution.error is not None:
                 accumulators[config].failure = execution.error
@@ -378,7 +389,6 @@ def benchmark_source(
         phase=f"{phase}:measured",
         measured=True,
     )
-    budget_exhausted = False
     for measured_order in planned_orders:
         if not active:
             break
@@ -396,19 +406,31 @@ def benchmark_source(
         for config in measured_order.configs:
             if config not in active:
                 continue
-            if (
-                budget is not None
-                and measured_order.round_index > 0
-                and not budget.can_start(budget_category, budget.estimated_next_trial_s or 0.0)
+            if budget is not None and not budget.can_start(
+                budget_category, budget.estimated_next_trial_s or 0.0
             ):
-                budget_exhausted = True
-                accumulator = accumulators[config]
-                accumulator.budget_limited = True
-                accumulator.skipped = not accumulator.rounds
-                active.discard(config)
-                budget.mark_skipped()
-                _emit(progress, f"    skipped {config.describe()}: budget exhausted")
-                continue
+                priority_baseline = (
+                    measured_order.round_index == 0
+                    and config == unique_configs[0]
+                    and not accumulators[config].rounds
+                    and budget.allow_priority_trial(
+                        budget_category,
+                        budget.estimated_next_trial_s or 0.0,
+                        "minimal baseline trial so a safe fallback can be established",
+                    )
+                )
+                if not priority_baseline:
+                    budget_exhausted = True
+                    accumulator = accumulators[config]
+                    accumulator.budget_limited = True
+                    accumulator.skipped = not accumulator.rounds
+                    active.discard(config)
+                    budget.mark_skipped()
+                    _emit(
+                        progress,
+                        f"    skipped {config.describe()}: {_budget_stop_label(budget)}",
+                    )
+                    continue
             executed.append(config)
             _emit(
                 progress,
@@ -429,7 +451,7 @@ def benchmark_source(
                 collect_comparability=collect_comparability,
             )
             if budget is not None:
-                budget.note_trial(execution.duration_s)
+                budget.note_trial(execution.duration_s, budget_category)
             _record_measured(
                 accumulators[config],
                 execution,
@@ -983,6 +1005,14 @@ def _finalize_measurement(
         training=training,
         budget_limited=budget_limited,
     )
+
+
+def _budget_stop_label(budget: BudgetController | None) -> str:
+    if budget is None:
+        return "budget stopped the trial"
+    if budget.exhausted or (budget.remaining_s or 0.0) <= 0.0:
+        return "budget exhausted"
+    return "budget blocked the trial"
 
 
 def _budget_expired(budget: BudgetController | None, deadline: float | None) -> bool:

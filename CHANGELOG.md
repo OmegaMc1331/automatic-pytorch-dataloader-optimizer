@@ -2,6 +2,42 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.5.1] - 2026-11-30
+
+### Added
+
+- Lifecycle-aware profitability with fixed setup, first-epoch, and subsequent-epoch costs, planned session multiplication, gross and net future savings, adoption benefit, continuous break-even epochs, minimum whole epochs, and break-even sessions.
+- Paired validation observations for economic uncertainty, with conditional single-epoch assumptions and explicit insufficient-data handling.
+- Search-trace selection metric, selection value, sustained and amortized throughput, actual stage rounds, total trials, unique candidates, and truthful `not_promoted` and `promoted` statuses.
+- Budget `blocked` state, priority baseline trial, per-category trial cost, and `budget_overrun_s`.
+- Protocol version 5.1 and additive schema-5 profitability, search-trace, and budget fields.
+
+### Changed
+
+- Baseline retention and unconfirmed gains now report zero gross savings and a negative net equal to the optimization cost.
+- Profitability requires a lifecycle model for multi-epoch projections; truncated epochs and unsupported summary extrapolations report `insufficient_data`.
+- `selection_metric="amortized"` now selects and records amortized throughput instead of sustained throughput.
+- Cache `hint` prioritizes a cached candidate but still runs the configured search; `revalidate` compares the cached candidate directly with the baseline and skips fallback search.
+- Cache entries are accepted only when confirmed, and cache identity includes resource limits, timing profile, selection metric, comparability policy, search strategy, and an optional explicit key.
+- Budget checks cover the first measured trial and warmup boundaries while a documented minimal baseline trial preserves safe fallback.
+- Text and HTML reports show gross savings, lifecycle evidence, assumptions, and break-even sessions; report method text describes protocol 5.1.
+
+### Fixed
+
+- Net savings no longer omit optimization cost.
+- Multi-session fixed costs no longer disappear from projections.
+- Break-even epochs no longer assume uniform savings from the first epoch.
+- Search traces no longer report sustained throughput when amortized selection was requested.
+- Insufficient trial estimates no longer mark a budget exhausted while time remains.
+
+### Known limitations
+
+- Lifecycle projections remain estimates and do not model workload drift, thermal changes, or non-linear training costs.
+- A conditional single-epoch projection is explicitly labeled; it is not equivalent to measured multi-epoch evidence.
+- Cache identity is structural and cannot prove dataset content identity without a user-supplied cache key or fingerprint.
+- The time budget remains cooperative.
+- Windows worker startup can fail under pagefile or memory pressure; qualifications record thread caps and incidents.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added

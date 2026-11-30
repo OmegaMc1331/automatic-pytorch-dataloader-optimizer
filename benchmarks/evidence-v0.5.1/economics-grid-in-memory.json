@@ -1,0 +1,20 @@
+{
+  "workload": "in-memory",
+  "report": "benchmarks/results-v0.5.1-grid-full/in-memory.json",
+  "epochs": 6,
+  "sessions": 2,
+  "repetitions": 3,
+  "baseline_config": "num_workers=0, pin_memory=False",
+  "optimized_config": "num_workers=2, pin_memory=False, prefetch_factor=4, persistent_workers=True",
+  "projected_baseline_s": 1.3419808999169618,
+  "observed_baseline_s": 1.3668969999998808,
+  "baseline_error_s": 0.024916100082919,
+  "projected_optimized_s": 6.252254800172523,
+  "observed_optimized_s": 7.458640800090507,
+  "optimized_error_s": 1.206385999917984,
+  "projected_gross_s": -4.910273900255561,
+  "observed_gross_s": -6.091743800090626,
+  "gross_error_s": -1.181469899835065,
+  "baseline_relative_error": 0.0185666577553084,
+  "optimized_relative_error": 0.19295214902065339
+}

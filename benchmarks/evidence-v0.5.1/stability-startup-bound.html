@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apdo recommendation stability report</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #17202a;
+  --muted: #5b6573;
+  --line: #d7dee7;
+  --bg: #f4f6f9;
+  --card: #fff;
+  --accent: #0f766e;
+}
+* { box-sizing:border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width:1180px; margin:0 auto; padding:36px 24px 56px; }
+section { margin:28px 0; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:22px; }
+h1 { margin:4px 0 8px; }
+h2 { margin-top:0; }
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.09em;
+}
+.muted { color:var(--muted); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.metric {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.metric span { display:block; color:var(--muted); font-size:12px; }
+.metric strong { font-variant-numeric:tabular-nums; }
+.table-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th,td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; }
+th { background:#eef2f6; font-size:12px; text-transform:uppercase; color:var(--muted); }
+code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<main>
+<header class="card">
+<p class="eyebrow">apdo 0.5.1</p>
+<h1>Recommendation stability report</h1>
+<p class="muted">5 independent optimizations from base seed 42,
+started 2026-11-30T21:09:12.752778+00:00, completed in 564.39 s.</p>
+<div class="metrics">
+<div class="metric"><span>Coverage</span><strong>100.0%</strong></div>
+<div class="metric"><span>Succeeded</span>
+<strong>5/5</strong></div>
+<div class="metric"><span>Confirmed gains</span><strong>1</strong></div>
+<div class="metric"><span>Fallbacks</span><strong>2</strong></div>
+<div class="metric"><span>Agreement</span><strong>80.0%</strong></div>
+<div class="metric"><span>Observed median gain</span><strong>+21.3%</strong></div>
+<div class="metric"><span>Confirmed median gain</span>
+<strong>+182.9%</strong></div>
+<div class="metric"><span>Gain interval</span><strong>[+5.4%, +182.9%]</strong></div>
+<div class="metric"><span>Qualification</span><strong>partial</strong></div>
+</div>
+</header>
+<section>
+<h2>Independent runs</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Run</th><th>Seed</th><th>Succeeded</th><th>Validation</th>
+<th>Fallback</th><th>Valid/planned pairs</th>
+<th>Recommended</th><th>Search candidate</th><th>Gain</th>
+<th>Median throughput</th><th>Comparability</th><th>Failure</th></tr></thead>
+<tbody><tr><td>0</td><td>42</td><td>yes</td><td>inconclusive</td><td>yes</td><td>10/10</td><td>num_workers=0, pin_memory=False</td><td>num_workers=0, pin_memory=True</td><td>+5.4%</td><td>32,397.8</td><td>unknown</td><td></td></tr><tr><td>1</td><td>43</td><td>yes</td><td>not_needed</td><td>no</td><td>0/0</td><td>num_workers=0, pin_memory=False</td><td>num_workers=0, pin_memory=False</td><td>n/a</td><td>50,207.4</td><td>n/a</td><td></td></tr><tr><td>2</td><td>44</td><td>yes</td><td>confirmed</td><td>no</td><td>10/10</td><td>num_workers=0, pin_memory=True</td><td>num_workers=0, pin_memory=True</td><td>+182.9%</td><td>46,683.6</td><td>unknown</td><td></td></tr><tr><td>3</td><td>45</td><td>yes</td><td>inconclusive</td><td>yes</td><td>10/10</td><td>num_workers=0, pin_memory=False</td><td>num_workers=0, pin_memory=True</td><td>+21.3%</td><td>22,468.7</td><td>unknown</td><td></td></tr><tr><td>4</td><td>46</td><td>yes</td><td>not_needed</td><td>no</td><td>0/0</td><td>num_workers=0, pin_memory=False</td><td>num_workers=0, pin_memory=False</td><td>n/a</td><td>53,186.4</td><td>n/a</td><td></td></tr></tbody>
+</table></div>
+</section>
+<section>
+<h2>Recommendation frequency</h2>
+<div class="table-wrap"><table><thead><tr><th>Configuration</th><th>Runs</th></tr></thead>
+<tbody><tr><td>num_workers=0, pin_memory=False</td><td>4</td></tr><tr><td>num_workers=0, pin_memory=True</td><td>1</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Search candidate frequency</h2>
+<div class="table-wrap"><table><thead><tr><th>Configuration</th><th>Runs</th></tr></thead>
+<tbody><tr><td>num_workers=0, pin_memory=True</td><td>3</td></tr><tr><td>num_workers=0, pin_memory=False</td><td>2</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Comparability status</h2>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Runs</th></tr></thead>
+<tbody><tr><td>unknown</td><td>3</td></tr><tr><td>unavailable</td><td>2</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Failures</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure</th><th>Runs</th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+<section><h2>Warnings</h2><ul><li>run 0: Loader measurements reuse one DataLoader for 2 epochs; sustained throughput excludes the first epoch.</li><li>run 0: Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.</li><li>run 0: Independent validation did not confirm the search candidate; the initial configuration is retained as the recommendation.</li><li>run 1: Loader measurements reuse one DataLoader for 2 epochs; sustained throughput excludes the first epoch.</li><li>run 1: Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.</li><li>run 2: Loader measurements reuse one DataLoader for 2 epochs; sustained throughput excludes the first epoch.</li><li>run 2: Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.</li><li>run 3: Loader measurements reuse one DataLoader for 2 epochs; sustained throughput excludes the first epoch.</li><li>run 3: Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.</li><li>run 3: Independent validation did not confirm the search candidate; the initial configuration is retained as the recommendation.</li><li>run 4: Loader measurements reuse one DataLoader for 2 epochs; sustained throughput excludes the first epoch.</li><li>run 4: Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.</li><li>2 successful runs had fewer than 8 valid paired validation observations.</li><li>2 successful runs fell back to the initial configuration because validation did not confirm the search candidate. Recommendation agreement that counts fallbacks does not demonstrate a stable optimization benefit.</li></ul></section>
+<footer>Generated locally by apdo 0.5.1. Raw batch data is not stored.</footer>
+</main>
+</body>
+</html>

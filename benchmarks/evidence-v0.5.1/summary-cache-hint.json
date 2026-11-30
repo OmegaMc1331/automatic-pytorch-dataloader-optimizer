@@ -1,0 +1,243 @@
+[
+  {
+    "workload": "in-memory",
+    "mode": "loader",
+    "epochs": 2,
+    "samples": 4096,
+    "batch_size": 32,
+    "batches_per_epoch": 128,
+    "recommended": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+    "selection_metric": "sustained",
+    "validation_status": "confirmed",
+    "validation_improvement_percent": 78.23229455544553,
+    "validation_ci_low_percent": 64.58960665112926,
+    "validation_ci_high_percent": 103.18542642169666,
+    "validation_valid_pairs": 10,
+    "validation_invalid_pairs": 0,
+    "validation_completed_pairs": 10,
+    "validation_planned_pairs": 10,
+    "validation_statistical_p_value": 0.0009765625,
+    "validation_incomplete": false,
+    "search_improvement_percent": 64.72399575830958,
+    "median_throughput": 68009.96626400815,
+    "selection_value": 68009.96626400815,
+    "throughput_kind": "loader",
+    "baseline_throughput": 41287.224700277075,
+    "median_sustained_throughput": 68009.96626400815,
+    "median_amortized_throughput": 1433.48935009959,
+    "median_total_elapsed_s": 5.714782299939543,
+    "comparability": {
+      "status": "unknown",
+      "confidence": "partial",
+      "structural_verified": true,
+      "sample_identity_verified": false,
+      "rounds_compared": 10,
+      "rounds_with_fingerprints": 0,
+      "structural_mismatch_rounds": 0,
+      "different_sample_rounds": 0,
+      "sufficient_for_strict": false,
+      "notes": [
+        "No sample fingerprints were available; structural equality alone cannot verify sample identity."
+      ],
+      "summary": "Batch structures matched in all 10 paired rounds, but sample identity was not verified because no sample fingerprint function was supplied."
+    },
+    "duration_s": 137.75161749997642,
+    "search_strategy": "adaptive",
+    "search_trace": {
+      "strategy": "adaptive",
+      "selection_metric": "sustained",
+      "planned_rounds": 2,
+      "selected_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "fastest_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "cache_hit": true,
+      "candidate_count": 6,
+      "unique_candidates": 6,
+      "total_trials": 12,
+      "measured_count": 6,
+      "skipped_count": 0,
+      "stages": [
+        {
+          "name": "screening",
+          "planned_rounds": 2,
+          "actual_rounds": 2,
+          "budget_exhausted": false,
+          "candidates": [
+            {
+              "config": {
+                "num_workers": 0,
+                "pin_memory": false,
+                "prefetch_factor": null,
+                "persistent_workers": false
+              },
+              "status": "not_promoted",
+              "phase": "worker_scan",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 41287.224700277075,
+              "sustained_throughput": 41287.224700277075,
+              "amortized_throughput": 38827.692176465156,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 2,
+                "persistent_workers": false
+              },
+              "status": "finalist",
+              "phase": "worker_scan",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 68009.96626400815,
+              "sustained_throughput": 68009.96626400815,
+              "amortized_throughput": 1433.48935009959,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 1,
+                "pin_memory": false,
+                "prefetch_factor": 2,
+                "persistent_workers": false
+              },
+              "status": "not_promoted",
+              "phase": "worker_scan",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 50128.91358779521,
+              "sustained_throughput": 50128.91358779521,
+              "amortized_throughput": 1393.86689073845,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "name": "flag_sweep",
+          "planned_rounds": 2,
+          "actual_rounds": 2,
+          "budget_exhausted": false,
+          "candidates": [
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 2,
+                "persistent_workers": true
+              },
+              "status": "promoted",
+              "phase": "flag_sweep",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 53893.47114243891,
+              "sustained_throughput": 53893.47114243891,
+              "amortized_throughput": 2194.9885406492394,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 4,
+                "persistent_workers": false
+              },
+              "status": "promoted",
+              "phase": "flag_sweep",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 67682.54152752814,
+              "sustained_throughput": 67682.54152752814,
+              "amortized_throughput": 1229.2365778258177,
+              "reason": null
+            },
+            {
+              "config": {
+                "num_workers": 2,
+                "pin_memory": false,
+                "prefetch_factor": 4,
+                "persistent_workers": true
+              },
+              "status": "promoted",
+              "phase": "flag_sweep",
+              "measured_rounds": 2,
+              "selection_metric": "sustained",
+              "selection_value": 59110.437175883046,
+              "sustained_throughput": 59110.437175883046,
+              "amortized_throughput": 2391.0218617156597,
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    "budget": {
+      "budget_s": null,
+      "status": "unlimited",
+      "elapsed_s": 137.76007310010027,
+      "remaining_s": null,
+      "available_s": null,
+      "reserved_validation_s": 0.0,
+      "validation_reserve_requested_s": 0.0,
+      "search_elapsed_s": 67.21070840000175,
+      "training_finalist_elapsed_s": 0.0,
+      "validation_elapsed_s": 70.4353116999846,
+      "cleanup_elapsed_s": 0.0,
+      "overhead_elapsed_s": 0.0,
+      "estimated_next_trial_s": 3.439029389998177,
+      "measured_trials": 40,
+      "skipped_trials": 0,
+      "trial_category_elapsed_s": {
+        "search": 67.16605809971225,
+        "validation": 70.39511750021484
+      },
+      "budget_overrun_s": null,
+      "exhausted": false,
+      "blocked": false,
+      "events": []
+    },
+    "profitability": {
+      "status": "not_profitable",
+      "scope": "loader",
+      "baseline_epoch_s": 0.11138018335138138,
+      "optimized_epoch_s": 2.88327653335485,
+      "saved_per_epoch_s": -2.7718963500034683,
+      "optimization_cost_s": 137.75161749997642,
+      "planned_epochs": 6,
+      "planned_sessions": 2,
+      "baseline_future_duration_s": 1.3365622002165765,
+      "optimized_future_duration_s": 34.5993184002582,
+      "gross_future_savings_s": -33.26275620004162,
+      "adoption_benefit_s": -33.26275620004162,
+      "net_savings_s": -171.01437370001804,
+      "conservative_net_savings_s": -173.79708989837673,
+      "optimistic_net_savings_s": -170.0738656994654,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "lifecycle_evidence": "paired_validation",
+      "assumptions": [],
+      "validation_status": "confirmed",
+      "reason": "the validated recommendation did not reduce modeled lifecycle duration"
+    },
+    "cache": {
+      "policy": "hint",
+      "key": "qual-v051-in-memory",
+      "derived_key": false,
+      "hit": true,
+      "direct_revalidation": false,
+      "reason": "cache entry matched",
+      "identity": "2945098d98389d73c6ed9dd088374970018e3b6f7c32f8d950787507dd493d62",
+      "stored": true
+    }
+  }
+]

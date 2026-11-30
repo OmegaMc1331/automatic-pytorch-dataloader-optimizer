@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from apdo.benchmark import StageResult
@@ -40,19 +42,56 @@ def test_search_trace_records_statuses_and_budget_skips() -> None:
         selected_config=selected,
         fastest_config=fastest,
         cache_hit=True,
+        cache_config=baseline,
+        selection_metric="sustained",
     )
 
     assert trace.strategy == "adaptive"
     assert trace.candidate_count == 4
     assert trace.measured_count == 3
+    assert trace.total_trials == 6
     assert trace.cache_hit
     assert trace.stages[0].name == "screening"
+    assert trace.stages[0].actual_rounds == 2
     statuses = {candidate.config: candidate.status for candidate in trace.candidates}
     assert statuses[selected] == "finalist"
     assert statuses[fastest] == "finalist"
     assert statuses[failed.config] == "failed"
-    assert "cache hint used" in trace.summary()
+    assert statuses[baseline] == "not_promoted"
+    assert "cached recommendation used" in trace.summary()
     assert trace.to_dict()["candidate_count"] == 4
+    assert trace.to_dict()["total_trials"] == 6
+    assert trace.to_dict()["selection_metric"] == "sustained"
+
+
+def test_search_trace_selection_value_follows_the_selected_metric() -> None:
+    config = LoaderConfig(num_workers=1, prefetch_factor=2)
+    measurement = make_measurement(config, (100.0, 100.0))
+    summary = measurement.summary_or_raise()
+    measurement = replace(
+        measurement,
+        summary=replace(
+            summary,
+            median_sustained_throughput=100.0,
+            median_amortized_throughput=20.0,
+        ),
+    )
+    stage = StageResult(measurements=(measurement,), orders=())
+
+    trace = build_search_trace(
+        strategy="grid",
+        stages=(("worker_scan", stage),),
+        planned_rounds=2,
+        selected_config=config,
+        fastest_config=config,
+        selection_metric="amortized",
+    )
+
+    candidate = trace.candidates[0]
+    assert candidate.selection_metric == "amortized"
+    assert candidate.selection_value == 20.0
+    assert candidate.sustained_throughput == 100.0
+    assert candidate.amortized_throughput == 20.0
 
 
 def test_search_trace_rejects_unknown_strategy() -> None:

@@ -1,0 +1,115 @@
+{
+    "schema_version":  1,
+    "bundle":  "apdo-v0.5.1-evidence",
+    "apdo_version":  "0.5.1",
+    "benchmark_protocol":  "5.1",
+    "json_schema":  5,
+    "generated_at_utc":  "2026-11-30T21:44:50.0073009Z",
+    "platform":  "Windows 11 x64",
+    "python":  "3.14.5",
+    "torch":  "2.14.0+cu130",
+    "cuda":  "13.0",
+    "device":  "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "cpu_logical":  16,
+    "ram_gib":  15.7,
+    "seeds":  "42-46",
+    "thread_caps":  "OPENBLAS_NUM_THREADS=1; OMP_NUM_THREADS=1",
+    "anonymized":  true,
+    "files":  [
+                  {
+                      "name":  "commands.md",
+                      "bytes":  6458,
+                      "sha256":  "b1f5cd4adb3b21f9fddd355f5fe58115b7b823d551ba4a9ff327323d669bbf76"
+                  },
+                  {
+                      "name":  "cuda-training.json",
+                      "bytes":  100826,
+                      "sha256":  "cf7cdaf31b2e2d02b1a94d9ec62b6b33a4f29c135355628110ceccca7c09d895"
+                  },
+                  {
+                      "name":  "economics-grid-disk-backed.json",
+                      "bytes":  820,
+                      "sha256":  "73f7d190c396bbc939060325496229c1bea303d693539e5ba52d64c2fc44d4e3"
+                  },
+                  {
+                      "name":  "economics-grid-in-memory.json",
+                      "bytes":  814,
+                      "sha256":  "333435f97924eca317ddee292fce98c893e4603b0bffb94e5a3099761bc2d09d"
+                  },
+                  {
+                      "name":  "lifecycle-in-memory.json",
+                      "bytes":  1013,
+                      "sha256":  "63e371dcaa8a333816e29d68d6f2b559f492ee14b5c92e3543f8f1bd2fe6db82"
+                  },
+                  {
+                      "name":  "README.md",
+                      "bytes":  3652,
+                      "sha256":  "8a551360d75b313bbe97c5efce185c7979276acdbf0de6618cb199f9a0d13b6a"
+                  },
+                  {
+                      "name":  "stability-startup-bound.html",
+                      "bytes":  7575,
+                      "sha256":  "59f159b0a648ed208fe791732679f99649d80bec2f825c33e2f56cca73e6c1dd"
+                  },
+                  {
+                      "name":  "stability-startup-bound.json",
+                      "bytes":  26203,
+                      "sha256":  "cb70b0fd9bfc4b4e015d55ebc906d41dc2d42d46d0a6a41b8c50ffaf87ff6069"
+                  },
+                  {
+                      "name":  "summary-adaptive.json",
+                      "bytes":  24866,
+                      "sha256":  "54ee57129bd7380da53b8d544b679d0b898677e68335da66a0fe1db147ca6a7e"
+                  },
+                  {
+                      "name":  "summary-budget-120.json",
+                      "bytes":  8072,
+                      "sha256":  "c63333e9e2391be1e898853498edcbc9453bccb9097673bca2b31f2babec7dd5"
+                  },
+                  {
+                      "name":  "summary-budget-15.json",
+                      "bytes":  6681,
+                      "sha256":  "7e618af2a70663d89f8120e15c49b8cfd7c113a1b719be40cbf9301770bfc32a"
+                  },
+                  {
+                      "name":  "summary-budget-60.json",
+                      "bytes":  8685,
+                      "sha256":  "1e96dc1986e26871945bd6d37346734b7f9ed93b29eac4a9f37fd7ca673bbfe4"
+                  },
+                  {
+                      "name":  "summary-cache-cold.json",
+                      "bytes":  16379,
+                      "sha256":  "41a9a50796b815fc99386fd7933eac481d5cf5366f5901497f72f405170c6b49"
+                  },
+                  {
+                      "name":  "summary-cache-failed.json",
+                      "bytes":  8812,
+                      "sha256":  "6af6b847d64d939e1151dc8e3801c87f245c58b74449ebe9be3fa3bf90bdfe21"
+                  },
+                  {
+                      "name":  "summary-cache-hint.json",
+                      "bytes":  8618,
+                      "sha256":  "24144ae58f3b060a9d62932736da347ba47d5108338daad0f3f5329721054d66"
+                  },
+                  {
+                      "name":  "summary-cache-incompatible.json",
+                      "bytes":  5516,
+                      "sha256":  "cd11de501060f4f1076e36d595fea3045ffa9b36b77f44eb82168898eca8e89a"
+                  },
+                  {
+                      "name":  "summary-cache-revalidate.json",
+                      "bytes":  6066,
+                      "sha256":  "c057c60ad9a7f55fb33506ec2df3cd0a36661977bf02a8c4b878ad0fc18b684d"
+                  },
+                  {
+                      "name":  "summary-cuda-training.json",
+                      "bytes":  12212,
+                      "sha256":  "9af6e85e12a1cc60b80d8cb93499ebabe0b04056cbda3729e1f40c65b31e9cbe"
+                  },
+                  {
+                      "name":  "summary-grid.json",
+                      "bytes":  30151,
+                      "sha256":  "f96f3dfbc6062d9c93e61ecff4ca10b57cff81b66898e86b5d0474de1a4404b4"
+                  }
+              ]
+}

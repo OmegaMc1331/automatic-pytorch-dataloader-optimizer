@@ -55,7 +55,7 @@ def test_json_export(result, tmp_path: Path) -> None:
 
     payload = json.loads(target.read_text(encoding="utf-8"))
     assert payload["schema_version"] == 5
-    assert payload["apdo_version"] == "0.5.0"
+    assert payload["apdo_version"] == "0.5.1"
     assert payload["protocol"]["seed"] == 42
     assert payload["protocol"]["search_rounds"] == 3
     assert payload["recommended"]["config"]["num_workers"] == 1
@@ -123,7 +123,7 @@ def test_report_exposes_v05_sections(result, tmp_path: Path) -> None:
             "measured_trials": 5,
         },
         search_trace=trace,
-        profitability=result.estimate_profitability(planned_epochs=10),
+        profitability=result.estimate_profitability(planned_epochs=1),
         cache={"policy": "hint", "hit": True, "reason": "cache entry matched"},
     )
 
@@ -132,10 +132,22 @@ def test_report_exposes_v05_sections(result, tmp_path: Path) -> None:
     html = result.to_html(tmp_path / "v05.html")
     rendered = (tmp_path / "v05.html").read_text(encoding="utf-8")
 
+    assert payload["protocol"]["protocol_version"] == "5.1"
     assert payload["budget"]["status"] == "available"
     assert payload["search_trace"]["strategy"] == "adaptive"
-    assert payload["profitability"]["planned_epochs"] == 10
+    assert payload["search_trace"]["selection_metric"] == "sustained"
+    assert payload["search_trace"]["stages"][0]["actual_rounds"] == 0
+    assert payload["search_trace"]["total_trials"] == 2
+    assert payload["profitability"]["planned_epochs"] == 1
+    assert "gross_future_savings_s" in payload["profitability"]
+    assert "break_even_sessions" in payload["profitability"]
+    assert "lifecycle_evidence" in payload["profitability"]
+    assert "assumptions" in payload["profitability"]
     assert payload["cache"]["hit"] is True
+    assert "Profitability" in text
+    assert "Lifecycle evidence" in rendered
+    assert "Gross future savings" in rendered
+    assert "Break-even sessions" in rendered
     assert "Search strategy: adaptive" in text
     assert "Budget" in text
     assert "Profitability" in text

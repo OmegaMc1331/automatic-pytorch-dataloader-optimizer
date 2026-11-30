@@ -205,6 +205,7 @@ class MetricsSummary:
     median_worker_shutdown_s: float | None = None
     median_loader_cleanup_s: float | None = None
     median_cuda_execution_s: float | None = None
+    full_epoch: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -245,6 +246,7 @@ class MetricsSummary:
             "median_worker_shutdown_s": self.median_worker_shutdown_s,
             "median_loader_cleanup_s": self.median_loader_cleanup_s,
             "median_cuda_execution_s": self.median_cuda_execution_s,
+            "full_epoch": self.full_epoch,
         }
 
 
@@ -463,6 +465,7 @@ def summarize_passes(
         median_cuda_execution_s=_median_optional(
             [item.cuda_execution_s for item in passes if item.cuda_execution_s is not None]
         ),
+        full_epoch=all(item.full_epoch for item in passes),
     )
 
 

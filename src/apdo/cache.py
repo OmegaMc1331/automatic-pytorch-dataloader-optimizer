@@ -133,6 +133,12 @@ class ConfigCache:
             return CacheLookup(False, None, "cache protocol version does not match")
         if entry.apdo_version != __version__:
             return CacheLookup(False, None, "cache package version does not match")
+        if entry.validation_status != "confirmed":
+            return CacheLookup(
+                False,
+                None,
+                "cache entry was not confirmed by independent validation",
+            )
         return CacheLookup(True, entry, "cache entry matched")
 
     def store(self, entry: CacheEntry) -> Path:

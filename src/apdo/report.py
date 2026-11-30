@@ -31,11 +31,12 @@ from apdo.validation import MIN_CONFIRMATION_PAIRS, STATISTICAL_ALPHA, Validatio
 
 METHOD = {
     "protocol": (
-        "Benchmark protocol 5.0. Search configurations run in loaded, seeded, balanced "
+        "Benchmark protocol 5.1. Search configurations run in loaded, seeded, balanced "
         "rounds. Loader trials reuse one DataLoader across the configured epochs; each "
         "trial is wrapped in global RNG state isolation. Training mode adds an explicit "
-        "end-to-end finalist stage. Iterator initialization, first-batch acquisition, "
-        "worker shutdown, loader cleanup, and total trial wall are recorded separately."
+        "end-to-end finalist stage. Fixed setup, first-epoch cost, subsequent-epoch cost, "
+        "iterator initialization, worker shutdown, loader cleanup, and total trial wall "
+        "are recorded separately for lifecycle-aware economic projections."
     ),
     "search": (
         "Grid search is the default. Adaptive search reduces exploratory worker counts "
@@ -50,14 +51,16 @@ METHOD = {
         "retains the initial configuration instead of confirming partial evidence."
     ),
     "cache": (
-        "The local recommendation cache is opt-in and JSON-only. A cache hit can only "
-        "bias search toward a previously validated configuration; current validation "
-        "evidence is always measured fresh."
+        "The local recommendation cache is opt-in and JSON-only. A hint prioritizes a "
+        "previously validated configuration without suppressing exploration; revalidate "
+        "compares that configuration directly with the baseline and still requires fresh "
+        "validation. Historical measurements never confirm a gain."
     ),
     "profitability": (
-        "Profitability estimates use the validated or observed throughput gain, the "
-        "measured optimization lifecycle, and a user-supplied future epoch and session "
-        "horizon. They are projections, not guarantees."
+        "Profitability estimates use paired lifecycle observations, including fixed setup "
+        "and first-epoch cost, and a user-supplied future epoch and session horizon. Gross "
+        "future savings subtract the optimization cost to produce net savings. They are "
+        "projections, not guarantees."
     ),
     "selection_metric": (
         "The configured selection metric is sustained throughput by default or amortized "
@@ -204,6 +207,11 @@ class OptimizationResult:
             training=training,
         )
         optimized = self._measurement_for(self.best_config)
+        paired_observations = tuple(
+            (observation.baseline, observation.candidate)
+            for observation in self.validation.observations
+            if observation.validity(self.validation.selection_metric)[0]
+        )
         return _estimate_profitability(
             baseline_summary=baseline.summary if baseline is not None else None,
             optimized_summary=optimized.summary,
@@ -215,6 +223,7 @@ class OptimizationResult:
             planned_epochs=planned_epochs,
             planned_sessions=planned_sessions,
             scope="end_to_end_training" if training else "loader",
+            paired_observations=paired_observations,
         )
 
     def summary(self) -> str:
@@ -1000,20 +1009,29 @@ screening and refinement. Cache hits never count as validation evidence.</p>
         scope = escape(estimate.scope)
         cost = escape(_fmt_ms(estimate.optimization_cost_s))
         saved = escape(_fmt_ms(estimate.saved_per_epoch_s))
+        gross = escape(_fmt_ms(estimate.gross_future_savings_s))
         net = escape(_fmt_ms(estimate.net_savings_s))
         break_even = escape(_fmt_optional_number(estimate.break_even_epochs))
+        break_even_sessions = escape(_fmt_optional_number(estimate.break_even_sessions))
+        evidence = escape(estimate.lifecycle_evidence)
         summary = escape(estimate.summary())
+        assumptions = " ".join(escape(item) for item in estimate.assumptions)
+        assumption_html = f"<p>{assumptions}</p>" if assumptions else ""
         return f"""<section>
 <h2>Profitability</h2>
 <div class="metrics">
 <div class="metric"><span>Status</span><strong>{status}</strong></div>
 <div class="metric"><span>Scope</span><strong>{scope}</strong></div>
+<div class="metric"><span>Lifecycle evidence</span><strong>{evidence}</strong></div>
 <div class="metric"><span>Optimization cost</span><strong>{cost}</strong></div>
+<div class="metric"><span>Gross future savings</span><strong>{gross}</strong></div>
 <div class="metric"><span>Saved per epoch</span><strong>{saved}</strong></div>
 <div class="metric"><span>Net savings</span><strong>{net}</strong></div>
 <div class="metric"><span>Break-even epochs</span><strong>{break_even}</strong></div>
+<div class="metric"><span>Break-even sessions</span><strong>{break_even_sessions}</strong></div>
 </div>
 <p>{summary}</p>
+{assumption_html}
 </section>"""
 
     def _cache_html(self) -> str:

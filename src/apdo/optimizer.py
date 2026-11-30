@@ -315,6 +315,12 @@ def optimize(
         mode=mode,
         epochs=resolved_epochs,
     )
+    if cache_hit and cache_policy == "hint":
+        warnings.append(
+            "A matching local cache hint supplied a prioritized candidate; search still "
+            "explored the configured space and the candidate requires fresh independent "
+            "validation."
+        )
     if timing_profile == "detailed":
         warnings.append(
             "Detailed timing adds CUDA-event instrumentation around every transfer and "
@@ -343,8 +349,15 @@ def optimize(
         worker_counts = list(adaptive_worker_counts(worker_counts))
     stage_one = _stage_one_configs(worker_counts, pin_options, initial_config)
     cached_config = cache_lookup.entry.recommended_config if cache_hit and cache_lookup else None
-    if cached_config is not None and cached_config not in stage_one:
+    direct_revalidation = cache_policy == "revalidate" and cached_config is not None
+    if direct_revalidation:
         stage_one = [initial_config, cached_config]
+    elif cached_config is not None and cached_config not in stage_one:
+        stage_one.insert(1, cached_config)
+    elif cached_config is not None and cached_config in stage_one:
+        stage_one = [initial_config, cached_config] + [
+            config for config in stage_one if config not in {initial_config, cached_config}
+        ]
     stage_total = 3 if mode == "training" else 2
     search_epochs = 1 if mode == "training" else resolved_epochs
     screening_rounds = (
@@ -379,7 +392,12 @@ def optimize(
     )
     measurements = list(stage_one_result.measurements)
     orders = list(stage_one_result.orders)
-    stage_one_name = "screening" if search_strategy == "adaptive" else "worker_scan"
+    if direct_revalidation:
+        stage_one_name = "cache_revalidation"
+    elif search_strategy == "adaptive":
+        stage_one_name = "screening"
+    else:
+        stage_one_name = "worker_scan"
     search_stages: list[tuple[str, StageResult]] = [(stage_one_name, stage_one_result)]
     budget_exhausted = stage_one_result.budget_exhausted
     stage_one_successes = [item for item in measurements if item.succeeded]
@@ -440,11 +458,12 @@ def optimize(
                         seen.add(config)
                         stage_two.append(config)
 
-    if cache_hit:
-        _emit(progress, "Stage 2: skipped because a matching cache hint was used")
+    if direct_revalidation:
+        _emit(progress, "Stage 2: skipped for direct cache revalidation")
         warnings.append(
-            "A matching local cache hint supplied the search candidate; the flag sweep "
-            "was skipped and the candidate still requires fresh independent validation."
+            "A matching cache entry was revalidated directly against the initial "
+            "configuration; no fallback search was run, and the candidate still requires "
+            "fresh independent validation."
         )
     elif _budget_expired(budget, deadline):
         budget_exhausted = True
@@ -626,10 +645,16 @@ def optimize(
                 f"{comparison.summary}"
             )
     if budget_exhausted:
-        warnings.append(
-            "The configured time budget was exhausted; some planned measurements were "
-            "skipped and the report marks the validation outcome accordingly."
-        )
+        if budget is not None and budget.exhausted:
+            warnings.append(
+                "The configured time budget was exhausted; some planned measurements were "
+                "skipped and the report marks the validation outcome accordingly."
+            )
+        else:
+            warnings.append(
+                "The configured time budget blocked trials that did not fit in the remaining "
+                "time; completed measurements were retained and the report records the block."
+            )
 
     final_config = final_configuration(initial_config, validation_result)
     final_improvement = (
@@ -683,6 +708,11 @@ def optimize(
     if final_measurement is None:
         final_measurement = baseline
     final_summary = _summary(final_measurement)
+    paired_observations = tuple(
+        (observation.baseline, observation.candidate)
+        for observation in validation_result.observations
+        if observation.validity(validation_result.selection_metric)[0]
+    )
     profitability = estimate_profitability(
         baseline_summary=baseline_summary if baseline is not None else None,
         optimized_summary=final_summary,
@@ -694,7 +724,16 @@ def optimize(
         planned_epochs=planned_epochs,
         planned_sessions=planned_sessions,
         scope="end_to_end_training" if training else "loader",
+        paired_observations=paired_observations,
     )
+    stage_planned_rounds = []
+    for name, _ in search_stages:
+        if name == "screening":
+            stage_planned_rounds.append(screening_rounds)
+        elif name == "training_finalists":
+            stage_planned_rounds.append(training_rounds_value)
+        else:
+            stage_planned_rounds.append(effective_rounds)
     search_trace = build_search_trace(
         strategy=search_strategy,
         stages=search_stages,
@@ -702,6 +741,9 @@ def optimize(
         selected_config=selection.selected.config,
         fastest_config=selection.fastest.config,
         cache_hit=cache_hit,
+        cache_config=cached_config,
+        selection_metric=selection_metric,
+        stage_planned_rounds=tuple(stage_planned_rounds),
     )
     cache_lookup_key = cache_key or cache_identity_value
     cache_payload = {
@@ -709,6 +751,7 @@ def optimize(
         "key": cache_key,
         "derived_key": cache_key is None,
         "hit": cache_hit,
+        "direct_revalidation": direct_revalidation,
         "reason": cache_lookup.reason if cache_lookup is not None else "cache disabled",
         "identity": cache_identity_value,
     }
@@ -1512,6 +1555,11 @@ def _build_cache_identity(
         ),
         "drop_last": template.drop_last if template is not None else None,
         "timeout": template.timeout if template is not None else None,
+        "collate_fn": (
+            f"{type(template.collate_fn).__module__}.{type(template.collate_fn).__qualname__}"
+            if template is not None and template.collate_fn is not None
+            else None
+        ),
         "reproducibility": source.isolation.status,
     }
     environment_payload = {
@@ -1542,6 +1590,7 @@ def _build_cache_identity(
         "rounds": settings.rounds,
         "warmup_runs": settings.warmup_runs,
         "max_batches": settings.max_batches,
+        "max_ram_gb": settings.max_ram_gb,
         "expected_batches": plan.batches,
         "max_workers": resolved_max_workers,
         "device": settings.device,
@@ -1554,6 +1603,7 @@ def _build_cache_identity(
         "comparability_policy": settings.comparability_policy,
         "sample_fingerprint": settings.sample_fingerprint,
         "search_strategy": settings.search_strategy,
+        "cache_key": settings.cache_key,
     }
     return cache_identity(
         {

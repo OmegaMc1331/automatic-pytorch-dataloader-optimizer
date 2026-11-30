@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
+from statistics import median
 from typing import Any
 
-from apdo.metrics import MetricsSummary
+from apdo.metrics import MetricsSummary, PassMetrics, bootstrap_median_ci
 
 PROFITABILITY_STATUSES = (
     "profitable",
@@ -14,6 +16,22 @@ PROFITABILITY_STATUSES = (
     "insufficient_data",
     "not_evaluated",
 )
+
+
+@dataclass(frozen=True, slots=True)
+class LifecycleProfile:
+    fixed_setup_s: float
+    first_epoch_s: float
+    subsequent_epoch_s: float
+    measured_epochs: int
+    full_epoch: bool
+    evidence: str
+    assumptions: tuple[str, ...] = ()
+
+    def session_duration(self, epochs: int) -> float:
+        if epochs < 1:
+            raise ValueError("epochs must be at least 1")
+        return self.fixed_setup_s + self.first_epoch_s + (epochs - 1) * self.subsequent_epoch_s
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +50,14 @@ class ProfitabilityEstimate:
     break_even_epochs: float | None
     validation_status: str
     reason: str
+    baseline_future_duration_s: float | None = None
+    optimized_future_duration_s: float | None = None
+    gross_future_savings_s: float | None = None
+    adoption_benefit_s: float | None = None
+    break_even_min_epochs: int | None = None
+    break_even_sessions: float | None = None
+    lifecycle_evidence: str = "unavailable"
+    assumptions: tuple[str, ...] = ()
 
     @property
     def profitable(self) -> bool:
@@ -47,10 +73,18 @@ class ProfitabilityEstimate:
             "optimization_cost_s": self.optimization_cost_s,
             "planned_epochs": self.planned_epochs,
             "planned_sessions": self.planned_sessions,
+            "baseline_future_duration_s": self.baseline_future_duration_s,
+            "optimized_future_duration_s": self.optimized_future_duration_s,
+            "gross_future_savings_s": self.gross_future_savings_s,
+            "adoption_benefit_s": self.adoption_benefit_s,
             "net_savings_s": self.net_savings_s,
             "conservative_net_savings_s": self.conservative_net_savings_s,
             "optimistic_net_savings_s": self.optimistic_net_savings_s,
             "break_even_epochs": self.break_even_epochs,
+            "break_even_min_epochs": self.break_even_min_epochs,
+            "break_even_sessions": self.break_even_sessions,
+            "lifecycle_evidence": self.lifecycle_evidence,
+            "assumptions": list(self.assumptions),
             "validation_status": self.validation_status,
             "reason": self.reason,
         }
@@ -67,6 +101,8 @@ class ProfitabilityEstimate:
             f"Profitability: {self.status}",
             f"optimization cost {self.optimization_cost_s:.2f} s",
         ]
+        if self.gross_future_savings_s is not None:
+            parts.append(f"gross {self.gross_future_savings_s:.2f} s")
         if self.saved_per_epoch_s is not None:
             parts.append(f"saved {self.saved_per_epoch_s:.4f} s/epoch")
         if self.net_savings_s is not None:
@@ -88,12 +124,16 @@ def estimate_profitability(
     planned_epochs: int | None,
     planned_sessions: int = 1,
     scope: str = "loader",
+    paired_observations: Sequence[Any] | None = None,
 ) -> ProfitabilityEstimate:
     cost = max(0.0, float(optimization_cost_s))
     if planned_sessions < 1:
         raise ValueError("planned_sessions must be at least 1")
     if planned_epochs is not None and planned_epochs < 1:
         raise ValueError("planned_epochs must be at least 1")
+    if epochs < 1:
+        raise ValueError("epochs must be at least 1")
+
     if candidate_is_baseline:
         baseline_epoch = _epoch_time(baseline_summary, epochs)
         return _estimate(
@@ -107,34 +147,35 @@ def estimate_profitability(
             validation_status=validation_status,
             reason="the recommendation is the initial configuration, so no gain is available",
             saved_per_epoch_s=0.0,
-            net_savings_s=0.0,
-            conservative_net_savings_s=0.0,
-            optimistic_net_savings_s=0.0,
+            gross_future_savings_s=0.0,
+            adoption_benefit_s=0.0,
+            net_savings_s=-cost,
+            conservative_net_savings_s=-cost,
+            optimistic_net_savings_s=-cost,
+            lifecycle_evidence="baseline_retained",
         )
-    if baseline_summary is None or optimized_summary is None:
-        return _estimate(
-            status="insufficient_data",
-            scope=scope,
-            baseline_epoch_s=None,
-            optimized_epoch_s=None,
-            optimization_cost_s=cost,
-            planned_epochs=planned_epochs,
-            planned_sessions=planned_sessions,
-            validation_status=validation_status,
-            reason="baseline or optimized timing is unavailable",
-        )
+
     if not confirmed:
+        baseline_epoch = _epoch_time(baseline_summary, epochs)
+        optimized_epoch = _epoch_time(optimized_summary, epochs)
         return _estimate(
             status="no_confirmed_gain",
             scope=scope,
-            baseline_epoch_s=_epoch_time(baseline_summary, epochs),
-            optimized_epoch_s=_epoch_time(optimized_summary, epochs),
+            baseline_epoch_s=baseline_epoch,
+            optimized_epoch_s=optimized_epoch,
             optimization_cost_s=cost,
             planned_epochs=planned_epochs,
             planned_sessions=planned_sessions,
             validation_status=validation_status,
             reason="independent validation did not confirm the recommendation",
+            gross_future_savings_s=0.0,
+            adoption_benefit_s=0.0,
+            net_savings_s=-cost,
+            conservative_net_savings_s=-cost,
+            optimistic_net_savings_s=-cost,
+            lifecycle_evidence="unconfirmed_candidate",
         )
+
     if planned_epochs is None:
         return _estimate(
             status="not_evaluated",
@@ -146,56 +187,70 @@ def estimate_profitability(
             planned_sessions=planned_sessions,
             validation_status=validation_status,
             reason="a planned epoch horizon is required for a net-savings estimate",
+            lifecycle_evidence="unavailable",
         )
 
-    baseline_epoch = _epoch_time(baseline_summary, epochs)
-    optimized_epoch = _epoch_time(optimized_summary, epochs)
-    if baseline_epoch is None or optimized_epoch is None or baseline_epoch <= 0.0:
+    profiles = _lifecycle_profiles(
+        paired_observations=paired_observations,
+        baseline_summary=baseline_summary,
+        optimized_summary=optimized_summary,
+        epochs=epochs,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    if profiles is None:
         return _estimate(
             status="insufficient_data",
             scope=scope,
-            baseline_epoch_s=baseline_epoch,
-            optimized_epoch_s=optimized_epoch,
+            baseline_epoch_s=_epoch_time(baseline_summary, epochs),
+            optimized_epoch_s=_epoch_time(optimized_summary, epochs),
             optimization_cost_s=cost,
             planned_epochs=planned_epochs,
             planned_sessions=planned_sessions,
             validation_status=validation_status,
-            reason="epoch timing is missing or non-positive",
+            reason=(
+                "a lifecycle model with a measured fixed setup and full epoch timing is "
+                "required for a multi-epoch economic projection"
+            ),
+            lifecycle_evidence="unavailable",
         )
 
-    saved = baseline_epoch - optimized_epoch
+    baseline_future, optimized_future, savings, evidence, assumptions, deltas = profiles
     horizon_epochs = planned_epochs * planned_sessions
-    net = saved * horizon_epochs - cost
-    conservative_saved = _conservative_saved_per_epoch(
-        baseline_summary,
-        optimized_summary,
-        baseline_epoch,
-        epochs,
-    )
-    optimistic_saved = _optimistic_saved_per_epoch(
-        baseline_summary,
-        optimized_summary,
-        baseline_epoch,
-        epochs,
-    )
-    conservative_net = (
-        None if conservative_saved is None else conservative_saved * horizon_epochs - cost
-    )
-    optimistic_net = None if optimistic_saved is None else optimistic_saved * horizon_epochs - cost
-    break_even = cost / (saved * planned_sessions) if saved > 0.0 else None
+    gross = baseline_future - optimized_future
+    net = gross - cost
+    conservative_savings = min(savings) if savings is not None else None
+    optimistic_savings = max(savings) if savings is not None else None
+    conservative_net = None if conservative_savings is None else conservative_savings - cost
+    optimistic_net = None if optimistic_savings is None else optimistic_savings - cost
+    if conservative_net is not None and conservative_net > net:
+        conservative_net = net
+    if optimistic_net is not None and optimistic_net < net:
+        optimistic_net = net
 
-    if saved <= 0.0:
+    baseline_epoch = baseline_future / horizon_epochs
+    optimized_epoch = optimized_future / horizon_epochs
+    saved_per_epoch = gross / horizon_epochs
+    break_even, break_even_min, break_even_sessions = _break_even(
+        cost=cost,
+        planned_sessions=planned_sessions,
+        baseline_future=baseline_future,
+        optimized_future=optimized_future,
+        deltas=deltas,
+    )
+
+    if gross <= 0.0:
         status = "not_profitable"
-        reason = "the validated recommendation did not reduce modeled epoch time"
+        reason = "the validated recommendation did not reduce modeled lifecycle duration"
     elif net <= 0.0:
         status = "not_profitable"
-        reason = "the optimization cost exceeds modeled savings over the planned horizon"
+        reason = "the optimization cost exceeds modeled lifecycle savings over the planned horizon"
     elif conservative_net is not None and conservative_net <= 0.0:
         status = "uncertain"
         reason = "point-estimate savings are positive but the conservative bound is not"
     else:
         status = "profitable"
-        reason = "modeled savings exceed the optimization cost over the planned horizon"
+        reason = "modeled lifecycle savings exceed the optimization cost over the planned horizon"
 
     return _estimate(
         status=status,
@@ -205,14 +260,243 @@ def estimate_profitability(
         optimization_cost_s=cost,
         planned_epochs=planned_epochs,
         planned_sessions=planned_sessions,
-        saved_per_epoch_s=saved,
+        saved_per_epoch_s=saved_per_epoch,
+        baseline_future_duration_s=baseline_future,
+        optimized_future_duration_s=optimized_future,
+        gross_future_savings_s=gross,
+        adoption_benefit_s=gross,
         net_savings_s=net,
         conservative_net_savings_s=conservative_net,
         optimistic_net_savings_s=optimistic_net,
         break_even_epochs=break_even,
+        break_even_min_epochs=break_even_min,
+        break_even_sessions=break_even_sessions,
+        lifecycle_evidence=evidence,
+        assumptions=assumptions,
         validation_status=validation_status,
         reason=reason,
     )
+
+
+def _lifecycle_profiles(
+    *,
+    paired_observations: Sequence[Any] | None,
+    baseline_summary: MetricsSummary | None,
+    optimized_summary: MetricsSummary | None,
+    epochs: int,
+    planned_epochs: int,
+    planned_sessions: int,
+) -> (
+    tuple[
+        float,
+        float,
+        tuple[float, ...] | None,
+        str,
+        tuple[str, ...],
+        tuple[float, float, float],
+    ]
+    | None
+):
+    if paired_observations:
+        baseline_futures: list[float] = []
+        optimized_futures: list[float] = []
+        savings: list[float] = []
+        baseline_profiles: list[LifecycleProfile] = []
+        candidate_profiles: list[LifecycleProfile] = []
+        evidence: set[str] = set()
+        assumptions: list[str] = []
+        for pair in paired_observations:
+            baseline_pass, candidate_pass = _pair_passes(pair)
+            if baseline_pass is None or candidate_pass is None:
+                continue
+            baseline_profile = _profile_from_pass(baseline_pass, planned_epochs)
+            candidate_profile = _profile_from_pass(candidate_pass, planned_epochs)
+            if baseline_profile is None or candidate_profile is None:
+                continue
+            baseline_duration = baseline_profile.session_duration(planned_epochs)
+            candidate_duration = candidate_profile.session_duration(planned_epochs)
+            if planned_sessions > 1:
+                baseline_duration *= planned_sessions
+                candidate_duration *= planned_sessions
+            baseline_futures.append(baseline_duration)
+            optimized_futures.append(candidate_duration)
+            savings.append(baseline_duration - candidate_duration)
+            baseline_profiles.append(baseline_profile)
+            candidate_profiles.append(candidate_profile)
+            evidence.add(baseline_profile.evidence)
+            evidence.add(candidate_profile.evidence)
+            assumptions.extend(baseline_profile.assumptions)
+            assumptions.extend(candidate_profile.assumptions)
+        if not savings:
+            return None
+        savings_ci: tuple[float, ...] | None = None
+        if len(savings) >= 2:
+            low, high = bootstrap_median_ci(savings, confidence=0.95, resamples=2000, seed=0)
+            point = median(savings)
+            savings_ci = (min(low, point), max(high, point))
+        label = (
+            "conditional_single_epoch"
+            if "conditional_single_epoch" in evidence
+            else "paired_validation"
+        )
+        deltas = (
+            median(item.fixed_setup_s for item in baseline_profiles)
+            - median(item.fixed_setup_s for item in candidate_profiles),
+            median(item.first_epoch_s for item in baseline_profiles)
+            - median(item.first_epoch_s for item in candidate_profiles),
+            median(item.subsequent_epoch_s for item in baseline_profiles)
+            - median(item.subsequent_epoch_s for item in candidate_profiles),
+        )
+        return (
+            median(baseline_futures),
+            median(optimized_futures),
+            savings_ci,
+            label,
+            tuple(dict.fromkeys(assumptions)),
+            deltas,
+        )
+
+    baseline_profile = _profile_from_summary(baseline_summary, epochs, planned_epochs)
+    optimized_profile = _profile_from_summary(optimized_summary, epochs, planned_epochs)
+    if (
+        baseline_profile is None
+        or optimized_profile is None
+        or planned_sessions != 1
+        or planned_epochs != epochs
+    ):
+        return None
+    baseline_future = baseline_profile.session_duration(planned_epochs)
+    optimized_future = optimized_profile.session_duration(planned_epochs)
+    assumptions = tuple(dict.fromkeys(baseline_profile.assumptions + optimized_profile.assumptions))
+    return (
+        baseline_future,
+        optimized_future,
+        None,
+        "summary_average",
+        assumptions,
+        (
+            baseline_profile.fixed_setup_s - optimized_profile.fixed_setup_s,
+            baseline_profile.first_epoch_s - optimized_profile.first_epoch_s,
+            baseline_profile.subsequent_epoch_s - optimized_profile.subsequent_epoch_s,
+        ),
+    )
+
+
+def _pair_passes(pair: Any) -> tuple[PassMetrics | None, PassMetrics | None]:
+    if isinstance(pair, tuple) and len(pair) == 2:
+        baseline, candidate = pair
+        if isinstance(baseline, PassMetrics) and isinstance(candidate, PassMetrics):
+            return baseline, candidate
+    baseline = getattr(pair, "baseline", None)
+    candidate = getattr(pair, "candidate", None)
+    if isinstance(baseline, PassMetrics) and isinstance(candidate, PassMetrics):
+        return baseline, candidate
+    return None, None
+
+
+def _profile_from_pass(metrics: PassMetrics, planned_epochs: int) -> LifecycleProfile | None:
+    if not metrics.full_epoch or not metrics.cycles:
+        return None
+    if any(not cycle.full_epoch for cycle in metrics.cycles):
+        return None
+    total = metrics.total_elapsed_s
+    if total is None or not math.isfinite(total) or total <= 0.0:
+        return None
+    walls = [cycle.cycle_wall_s for cycle in metrics.cycles]
+    if any(not math.isfinite(value) or value <= 0.0 for value in walls):
+        return None
+    fixed = max(0.0, total - sum(walls))
+    first = walls[0]
+    assumptions: tuple[str, ...] = ()
+    evidence = "paired_validation"
+    if len(walls) == 1 and planned_epochs > 1:
+        subsequent = first
+        evidence = "conditional_single_epoch"
+        assumptions = (
+            "Only one full epoch was measured; subsequent epochs are assumed to cost the "
+            "same as the first, excluding fixed setup and cleanup.",
+        )
+    elif len(walls) == 1:
+        subsequent = first
+    else:
+        subsequent = sum(walls[1:]) / len(walls[1:])
+        if not math.isfinite(subsequent) or subsequent <= 0.0:
+            return None
+    return LifecycleProfile(
+        fixed_setup_s=fixed,
+        first_epoch_s=first,
+        subsequent_epoch_s=subsequent,
+        measured_epochs=len(walls),
+        full_epoch=True,
+        evidence=evidence,
+        assumptions=assumptions,
+    )
+
+
+def _profile_from_summary(
+    summary: MetricsSummary | None,
+    epochs: int,
+    planned_epochs: int,
+) -> LifecycleProfile | None:
+    if (
+        summary is None
+        or not summary.full_epoch
+        or summary.median_total_elapsed_s is None
+        or planned_epochs != epochs
+    ):
+        return None
+    total = summary.median_total_elapsed_s
+    if not math.isfinite(total) or total <= 0.0:
+        return None
+    average = total / epochs
+    return LifecycleProfile(
+        fixed_setup_s=0.0,
+        first_epoch_s=average,
+        subsequent_epoch_s=average,
+        measured_epochs=epochs,
+        full_epoch=True,
+        evidence="summary_average",
+        assumptions=(
+            "Only aggregate timing was available; the average per-epoch time is applied "
+            "without a separate fixed-cost or first-epoch model.",
+        ),
+    )
+
+
+def _break_even(
+    *,
+    cost: float,
+    planned_sessions: int,
+    baseline_future: float,
+    optimized_future: float,
+    deltas: tuple[float, float, float],
+) -> tuple[float | None, int | None, float | None]:
+    if cost <= 0.0:
+        return 0.0, 0, 0.0
+    if baseline_future <= optimized_future or planned_sessions < 1:
+        return None, None, None
+    savings_per_session = (baseline_future - optimized_future) / planned_sessions
+    if savings_per_session <= 0.0:
+        return None, None, None
+    required_per_session = cost / planned_sessions
+    delta_fixed, delta_first, delta_subsequent = deltas
+    savings_at_first = delta_fixed + delta_first
+    epochs: float | None
+    if savings_at_first >= required_per_session:
+        if delta_first > 0.0:
+            epochs = max(0.0, (required_per_session - delta_fixed) / delta_first)
+        elif delta_fixed >= required_per_session:
+            epochs = 0.0
+        else:
+            epochs = None
+    elif delta_subsequent > 0.0:
+        epochs = 1.0 + (required_per_session - savings_at_first) / delta_subsequent
+    else:
+        epochs = None
+    if epochs is None:
+        return None, None, cost / savings_per_session
+    epochs = max(0.0, epochs)
+    return epochs, max(0, math.ceil(epochs)), cost / savings_per_session
 
 
 def _estimate(
@@ -227,10 +511,18 @@ def _estimate(
     validation_status: str,
     reason: str,
     saved_per_epoch_s: float | None = None,
+    baseline_future_duration_s: float | None = None,
+    optimized_future_duration_s: float | None = None,
+    gross_future_savings_s: float | None = None,
+    adoption_benefit_s: float | None = None,
     net_savings_s: float | None = None,
     conservative_net_savings_s: float | None = None,
     optimistic_net_savings_s: float | None = None,
     break_even_epochs: float | None = None,
+    break_even_min_epochs: int | None = None,
+    break_even_sessions: float | None = None,
+    lifecycle_evidence: str = "unavailable",
+    assumptions: tuple[str, ...] = (),
 ) -> ProfitabilityEstimate:
     if saved_per_epoch_s is None and baseline_epoch_s is not None and optimized_epoch_s is not None:
         saved_per_epoch_s = baseline_epoch_s - optimized_epoch_s
@@ -249,6 +541,14 @@ def _estimate(
         break_even_epochs=break_even_epochs,
         validation_status=validation_status,
         reason=reason,
+        baseline_future_duration_s=baseline_future_duration_s,
+        optimized_future_duration_s=optimized_future_duration_s,
+        gross_future_savings_s=gross_future_savings_s,
+        adoption_benefit_s=adoption_benefit_s,
+        break_even_min_epochs=break_even_min_epochs,
+        break_even_sessions=break_even_sessions,
+        lifecycle_evidence=lifecycle_evidence,
+        assumptions=assumptions,
     )
 
 
@@ -257,47 +557,3 @@ def _epoch_time(summary: MetricsSummary | None, epochs: int) -> float | None:
         return None
     value = summary.median_total_elapsed_s / max(1, epochs)
     return value if math.isfinite(value) and value > 0.0 else None
-
-
-def _conservative_saved_per_epoch(
-    baseline: MetricsSummary,
-    optimized: MetricsSummary,
-    baseline_epoch_s: float,
-    epochs: int,
-) -> float | None:
-    candidate_low = optimized.ci_low_throughput
-    baseline_throughput = baseline.median_throughput
-    if (
-        candidate_low is None
-        or not math.isfinite(candidate_low)
-        or candidate_low <= 0.0
-        or baseline_throughput <= 0.0
-    ):
-        return None
-    conservative_speedup = candidate_low / baseline_throughput
-    if conservative_speedup <= 1.0:
-        return 0.0
-    conservative_epoch = baseline_epoch_s / conservative_speedup
-    return max(0.0, baseline_epoch_s - conservative_epoch)
-
-
-def _optimistic_saved_per_epoch(
-    baseline: MetricsSummary,
-    optimized: MetricsSummary,
-    baseline_epoch_s: float,
-    epochs: int,
-) -> float | None:
-    candidate_high = optimized.ci_high_throughput
-    baseline_throughput = baseline.median_throughput
-    if (
-        candidate_high is None
-        or not math.isfinite(candidate_high)
-        or candidate_high <= 0.0
-        or baseline_throughput <= 0.0
-    ):
-        return None
-    speedup = candidate_high / baseline_throughput
-    if speedup <= 1.0:
-        return 0.0
-    optimistic_epoch = baseline_epoch_s / speedup
-    return max(0.0, baseline_epoch_s - optimistic_epoch)

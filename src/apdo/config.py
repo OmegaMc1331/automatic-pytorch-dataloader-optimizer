@@ -5,7 +5,7 @@ from typing import Any
 
 from apdo.errors import ConfigurationError
 
-BENCHMARK_PROTOCOL_VERSION = "5.0"
+BENCHMARK_PROTOCOL_VERSION = "5.1"
 BENCHMARK_MODES = ("loader", "training")
 VALIDATION_POLICIES = ("minimum", "positive")
 TIMING_PROFILES = ("standard", "detailed")
