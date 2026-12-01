@@ -24,3 +24,15 @@ class FingerprintError(ApdoError, ValueError):
 
 class BudgetExhausted(ApdoError, RuntimeError):
     pass
+
+
+class IntegrationError(ApdoError):
+    pass
+
+
+class IntegrationUnavailableError(IntegrationError, ImportError):
+    pass
+
+
+class UnsupportedIntegrationError(IntegrationError, ValueError):
+    pass

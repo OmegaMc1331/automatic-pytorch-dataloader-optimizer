@@ -46,7 +46,8 @@ def test_confirmed_gain_can_be_profitable() -> None:
     assert result.gross_future_savings_s == 5.0
     assert result.adoption_benefit_s == 5.0
     assert result.net_savings_s == 3.0
-    assert result.break_even_epochs == 0.4
+    assert result.break_even_epochs == 1.0
+    assert result.break_even_sessions == pytest.approx(0.4)
     assert result.break_even_min_epochs == 1
     assert "profitable" in result.summary()
 
@@ -142,6 +143,102 @@ def test_break_even_distinguishes_sessions_and_epochs() -> None:
     assert result.break_even_sessions == pytest.approx(20.0 / 14.0)
     assert result.break_even_epochs == pytest.approx(6.0)
     assert result.break_even_min_epochs == 6
+
+
+def test_break_even_uses_lifecycle_when_current_horizon_is_negative() -> None:
+    baseline = make_lifecycle_pass((10.0,) * 5, fixed_s=0.0)
+    candidate = make_lifecycle_pass((8.0,) * 5, fixed_s=30.0)
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=((baseline, candidate),),
+        optimization_cost_s=60.0,
+        planned_epochs=5,
+        planned_sessions=1,
+        epochs=5,
+    )
+
+    assert result.status == "not_profitable"
+    assert result.gross_future_savings_s == pytest.approx(-20.0)
+    assert result.net_savings_s == pytest.approx(-80.0)
+    assert result.break_even_epochs == pytest.approx(45.0)
+    assert result.break_even_min_epochs == 45
+    assert result.break_even_sessions is None
+
+
+def test_break_even_with_zero_recurring_savings() -> None:
+    baseline = make_lifecycle_pass((10.0,) * 3, fixed_s=0.0)
+    candidate = make_lifecycle_pass((10.0, 10.0, 10.0), fixed_s=1.0)
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=((baseline, candidate),),
+        optimization_cost_s=0.5,
+        planned_epochs=3,
+        planned_sessions=1,
+        epochs=3,
+    )
+
+    assert result.break_even_epochs is None
+    assert result.break_even_min_epochs is None
+    assert result.break_even_sessions is None
+
+
+def test_break_even_with_negative_recurring_savings_has_limited_horizon() -> None:
+    baseline = make_lifecycle_pass((10.0, 2.0, 2.0, 2.0), fixed_s=0.0)
+    candidate = make_lifecycle_pass((1.0, 3.0, 3.0, 3.0), fixed_s=0.0)
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=((baseline, candidate),),
+        optimization_cost_s=5.0,
+        planned_epochs=10,
+        planned_sessions=1,
+        epochs=4,
+    )
+
+    assert result.break_even_epochs == pytest.approx(1.0)
+    assert result.break_even_min_epochs == 1
+    assert result.break_even_sessions is None
+
+
+def test_mean_paired_savings_define_the_economic_estimate() -> None:
+    pairs = (
+        (
+            make_lifecycle_pass((11.0, 11.0), fixed_s=0.0),
+            make_lifecycle_pass((10.0, 10.0), fixed_s=0.0),
+        ),
+        (
+            make_lifecycle_pass((12.0, 12.0), fixed_s=0.0),
+            make_lifecycle_pass((10.0, 10.0), fixed_s=0.0),
+        ),
+        (
+            make_lifecycle_pass((200.0, 200.0), fixed_s=0.0),
+            make_lifecycle_pass((100.0, 100.0), fixed_s=0.0),
+        ),
+    )
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=pairs,
+        optimization_cost_s=0.0,
+        planned_epochs=2,
+        planned_sessions=1,
+        epochs=2,
+    )
+
+    baseline_future = (22.0 + 24.0 + 400.0) / 3.0
+    optimized_future = (20.0 + 20.0 + 200.0) / 3.0
+    gross = baseline_future - optimized_future
+    assert result.baseline_future_duration_s == pytest.approx(baseline_future)
+    assert result.optimized_future_duration_s == pytest.approx(optimized_future)
+    assert result.gross_future_savings_s == pytest.approx(gross)
+    assert result.net_savings_s == pytest.approx(gross)
+    assert result.saved_per_epoch_s == pytest.approx(gross / 2.0)
 
 
 def test_uncertainty_uses_paired_lifecycle_savings() -> None:

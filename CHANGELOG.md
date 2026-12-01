@@ -2,6 +2,38 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.6.0] - 2026-12-01
+
+### Added
+
+- Optional `apdo[lightning]`, `apdo[transformers]`, and `apdo[integrations]` adapters for `LightningDataModule` and Transformers `TrainingArguments`.
+- `apdo.integrations.optimize_datamodule` and `apdo.integrations.optimize_training_arguments`, both delegating to the core optimizer without duplicating search, validation, or profitability logic.
+- Framework integration metadata in JSON and HTML reports: framework and version, compatibility and application status, measurement scope, original and recommended loader configuration, proposed framework-setting changes, shared settings, unmodified settings, and warnings.
+- Framework-aware cache identity through the public `cache_identity_context` option.
+- A real-framework qualification runner at `benchmarks/qualify_integrations.py` that measures controlled loaders and executes Lightning `Trainer.fit` and Transformers `Trainer.train` with the recommended settings on CPU and CUDA.
+- CI job for the optional integration extras and qualification smoke path.
+
+### Changed
+
+- Economic central estimates and gross future savings now use the mean paired lifecycle savings.
+- Economic uncertainty now uses a percentile bootstrap interval of the mean paired lifecycle savings instead of a median interval forced to contain the point estimate.
+- Break-even derivation handles fixed, first-epoch, and recurring deltas independently of current-horizon profitability.
+- Benchmark protocol advances to `6.0`. JSON schema remains `5` with additive integration fields.
+- The core package imports without Lightning or Transformers; distributed and multi-device training remain out of scope.
+
+### Fixed
+
+- Economic intervals are no longer artificially widened to include the central estimate.
+- Break-even no longer assumes uniformly positive recurring savings or a one-epoch minimum horizon.
+- Integration failures distinguish a missing optional dependency from a broken framework installation.
+
+### Known limitations
+
+- Integrations support one process and one device. DDP, FSDP, DeepSpeed, multi-GPU launches, and Accelerate-prepared loaders are rejected.
+- Adapters measure DataLoader behavior only; they do not measure framework training throughput and do not start training automatically.
+- Framework versions are constrained to the locally qualified ranges: Lightning `2.6.x` and Transformers `5.14.x`.
+- Real-framework qualification uses a controlled micro-workload and is not a general performance benchmark.
+
 ## [0.5.1] - 2026-12-01
 
 ### Added

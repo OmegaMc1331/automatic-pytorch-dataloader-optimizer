@@ -20,7 +20,10 @@ from apdo.errors import (
     ConfigurationError,
     DatasetError,
     FingerprintError,
+    IntegrationError,
+    IntegrationUnavailableError,
     MemoryLimitExceeded,
+    UnsupportedIntegrationError,
 )
 from apdo.isolation import ReproducibilityInfo
 from apdo.loader import LoaderFactory, LoaderSource, LoaderTemplate
@@ -59,6 +62,9 @@ __all__ = [
     "CycleMetrics",
     "DatasetError",
     "FingerprintError",
+    "IntegrationError",
+    "IntegrationUnavailableError",
+    "UnsupportedIntegrationError",
     "EnvironmentInfo",
     "GpuInfo",
     "LoaderConfig",

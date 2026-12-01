@@ -7,6 +7,7 @@ import pytest
 from apdo.metrics import (
     CycleMetrics,
     PassMetrics,
+    bootstrap_mean_ci,
     bootstrap_median_ci,
     mean,
     median,
@@ -69,6 +70,17 @@ def test_bootstrap_is_deterministic() -> None:
 
 def test_bootstrap_single_value() -> None:
     assert bootstrap_median_ci([42.0]) == (42.0, 42.0)
+    assert bootstrap_mean_ci([42.0]) == (42.0, 42.0)
+
+
+def test_bootstrap_mean_interval_is_deterministic() -> None:
+    values = [1.0, 2.0, 100.0]
+
+    first = bootstrap_mean_ci(values, resamples=500, seed=7)
+    second = bootstrap_mean_ci(values, resamples=500, seed=7)
+
+    assert first == second
+    assert first[0] <= mean(values) <= first[1]
 
 
 def test_summarize_passes() -> None:

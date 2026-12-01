@@ -34,6 +34,21 @@ dev = [
     "ruff>=0.9",
     "twine>=5",
 ]
+lightning = [
+    "lightning>=2.6.6,<2.7",
+    "packaging>=23",
+]
+transformers = [
+    "accelerate>=1.16,<1.17",
+    "packaging>=23",
+    "transformers>=5.14,<5.15",
+]
+integrations = [
+    "accelerate>=1.16,<1.17",
+    "lightning>=2.6.6,<2.7",
+    "packaging>=23",
+    "transformers>=5.14,<5.15",
+]
 
 [project.urls]
 Homepage = "https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer"
@@ -56,6 +71,7 @@ include = [
     "/tests",
     "/examples",
     "/benchmarks/__init__.py",
+    "/benchmarks/qualify_integrations.py",
     "/benchmarks/run_workloads.py",
     "/benchmarks/workloads.py",
     "/benchmarks/verify_economics.py",

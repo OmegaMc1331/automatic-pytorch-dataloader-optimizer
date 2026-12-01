@@ -31,7 +31,7 @@ from apdo.validation import MIN_CONFIRMATION_PAIRS, STATISTICAL_ALPHA, Validatio
 
 METHOD = {
     "protocol": (
-        "Benchmark protocol 5.1. Search configurations run in loaded, seeded, balanced "
+        "Benchmark protocol 6.0. Search configurations run in loaded, seeded, balanced "
         "rounds. Loader trials reuse one DataLoader across the configured epochs; each "
         "trial is wrapped in global RNG state isolation. Training mode adds an explicit "
         "end-to-end finalist stage. Fixed setup, first-epoch cost, subsequent-epoch cost, "
@@ -56,10 +56,20 @@ METHOD = {
         "compares that configuration directly with the baseline and still requires fresh "
         "validation. Historical measurements never confirm a gain."
     ),
+    "integration": (
+        "Optional Lightning and Transformers adapters call the same core optimizer and "
+        "never duplicate search or validation logic. They record the framework and "
+        "version, the original and recommended loader configuration, the measurement "
+        "scope, unsupported distributed or non-standard settings, and whether the "
+        "recommendation can be applied automatically. Adapters do not train or modify "
+        "the user's model, optimizer, scheduler, precision, or device policy."
+    ),
     "profitability": (
         "Profitability estimates use paired lifecycle observations, including fixed setup "
-        "and first-epoch cost, and a user-supplied future epoch and session horizon. Gross "
-        "future savings subtract the optimization cost to produce net savings. They are "
+        "and first-epoch cost, and a user-supplied future epoch and session horizon. The "
+        "central future duration and gross savings use the mean paired lifecycle savings; "
+        "the economic interval is a percentile bootstrap of that mean. Gross future "
+        "savings subtract the optimization cost to produce net savings. They are "
         "projections, not guarantees."
     ),
     "selection_metric": (
@@ -70,7 +80,8 @@ METHOD = {
     "uncertainty": (
         "95% percentile bootstrap interval of the median throughput from measured "
         "rounds. Validation uses a paired bootstrap interval of per-round relative gains "
-        "and an exact one-sided paired sign test."
+        "and an exact one-sided paired sign test. Economic uncertainty uses a percentile "
+        "bootstrap interval of the mean paired lifecycle savings."
     ),
     "selection_rule": (
         "The search favors the simplest configuration whose selected metric is within "
@@ -129,6 +140,10 @@ LIMITATIONS = (
     "Profitability estimates depend on the supplied future horizon and on observed "
     "throughput; they do not model workload drift, changing hardware, or non-linear "
     "training costs.",
+    "Lightning and Transformers adapters measure only standard single-device, "
+    "single-process DataLoader behavior. Distributed, multi-device, tensor-parallel, "
+    "custom batch-sampler, and framework-managed stateful pipelines are rejected or "
+    "reported rather than optimized.",
     "High recommendation agreement across independent stability runs does not by itself "
     "demonstrate that the workload is stable. Runs that fall back to the initial "
     "configuration are reported separately.",
@@ -172,6 +187,7 @@ class OptimizationResult:
     search_trace: SearchTrace | None = None
     profitability: ProfitabilityEstimate | None = None
     cache: dict[str, Any] = field(default_factory=dict)
+    integration: dict[str, Any] | None = None
     version: str = __version__
 
     @property
@@ -301,6 +317,21 @@ class OptimizationResult:
                     f"  policy: {self.cache.get('policy', 'off')}; status: {cache_text}",
                 ]
             )
+        if self.integration:
+            integration = self.integration
+            lines.extend(
+                [
+                    "",
+                    "Integration",
+                    f"  framework: {integration.get('framework', 'unknown')} "
+                    f"{integration.get('framework_version', 'unknown')}",
+                    f"  compatibility: {integration.get('compatibility_status', 'unknown')}",
+                    f"  measurement scope: {integration.get('measurement_scope', 'unknown')}",
+                    f"  application: {integration.get('application_status', 'unknown')}",
+                ]
+            )
+            for warning in integration.get("warnings", ()):  # type: ignore[union-attr]
+                lines.append(f"  - {warning}")
         lines.extend(
             [
                 "",
@@ -461,6 +492,7 @@ class OptimizationResult:
                 self.profitability.to_dict() if self.profitability is not None else None
             ),
             "cache": self.cache,
+            "integration": self.integration,
             "benchmark_mode": self.settings.benchmark_mode,
             "epochs": self.settings.epochs,
             "environment": self.environment.to_dict(),
@@ -831,6 +863,7 @@ class OptimizationResult:
         budget_html = self._budget_html()
         profitability_html = self._profitability_html()
         cache_html = self._cache_html()
+        integration_html = self._integration_html()
         timing_html = self._timing_html()
         comparability_html = self._comparability_html()
         order_html = self._order_html()
@@ -872,6 +905,8 @@ mode {escape(self.settings.benchmark_mode)} &middot;
 {profitability_html}
 
 {cache_html}
+
+{integration_html}
 
 {comparability_html}
 
@@ -1047,6 +1082,50 @@ screening and refinement. Cache hits never count as validation evidence.</p>
 <tr><th>Key</th><td>{escape(str(self.cache.get("key") or "derived"))}</td></tr>
 <tr><th>Stored</th><td>{escape(str(self.cache.get("stored", "not written")))}</td></tr>
 </tbody></table></div>
+</section>"""
+
+    def _integration_html(self) -> str:
+        if not self.integration:
+            return ""
+        escape = html.escape
+        data = self.integration
+        rows = [
+            (
+                "Framework",
+                f"{data.get('framework', 'unknown')} {data.get('framework_version', '')}".strip(),
+            ),
+            ("Integration protocol", str(data.get("integration_version", "unknown"))),
+            ("Compatibility", str(data.get("compatibility_status", "unknown"))),
+            ("Measurement scope", str(data.get("measurement_scope", "unknown"))),
+            ("Application", str(data.get("application_status", "unknown"))),
+            ("Original loader", str(data.get("original_loader", "unknown"))),
+            ("Recommended loader", str(data.get("recommended_loader", "unknown"))),
+            ("Shared settings", ", ".join(data.get("shared_settings", ())) or "none"),
+            ("Unmodified settings", ", ".join(data.get("unmodified_settings", ())) or "none"),
+        ]
+        rows_html = "\n".join(
+            f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>" for label, value in rows
+        )
+        changes = data.get("proposed_changes", ())
+        changes_html = ""
+        if changes:
+            items = "\n".join(
+                f"<li><code>{escape(str(item.get('setting', 'unknown')))}</code>: "
+                f"{escape(str(item.get('original', 'unknown')))} &rarr; "
+                f"{escape(str(item.get('recommended', 'unknown')))}</li>"
+                for item in changes
+            )
+            changes_html = f"<h3>Proposed changes</h3><ul>{items}</ul>"
+        warnings = data.get("warnings", ())
+        warnings_html = ""
+        if warnings:
+            items = "\n".join(f"<li>{escape(str(item))}</li>" for item in warnings)
+            warnings_html = f"<h3>Integration warnings</h3><ul>{items}</ul>"
+        return f"""<section>
+<h2>Framework integration</h2>
+<div class="table-wrap"><table class="kv"><tbody>{rows_html}</tbody></table></div>
+{changes_html}
+{warnings_html}
 </section>"""
 
     def _validation_html(self) -> str:

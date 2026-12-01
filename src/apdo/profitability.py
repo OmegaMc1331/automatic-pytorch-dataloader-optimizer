@@ -3,10 +3,9 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from statistics import median
 from typing import Any
 
-from apdo.metrics import MetricsSummary, PassMetrics, bootstrap_median_ci
+from apdo.metrics import MetricsSummary, PassMetrics, bootstrap_mean_ci, mean
 
 PROFITABILITY_STATUSES = (
     "profitable",
@@ -219,14 +218,8 @@ def estimate_profitability(
     horizon_epochs = planned_epochs * planned_sessions
     gross = baseline_future - optimized_future
     net = gross - cost
-    conservative_savings = min(savings) if savings is not None else None
-    optimistic_savings = max(savings) if savings is not None else None
-    conservative_net = None if conservative_savings is None else conservative_savings - cost
-    optimistic_net = None if optimistic_savings is None else optimistic_savings - cost
-    if conservative_net is not None and conservative_net > net:
-        conservative_net = net
-    if optimistic_net is not None and optimistic_net < net:
-        optimistic_net = net
+    conservative_net = None if savings is None else savings[0] - cost
+    optimistic_net = None if savings is None else savings[1] - cost
 
     baseline_epoch = baseline_future / horizon_epochs
     optimized_epoch = optimized_future / horizon_epochs
@@ -234,8 +227,7 @@ def estimate_profitability(
     break_even, break_even_min, break_even_sessions = _break_even(
         cost=cost,
         planned_sessions=planned_sessions,
-        baseline_future=baseline_future,
-        optimized_future=optimized_future,
+        planned_epochs=planned_epochs,
         deltas=deltas,
     )
 
@@ -331,25 +323,28 @@ def _lifecycle_profiles(
             return None
         savings_ci: tuple[float, ...] | None = None
         if len(savings) >= 2:
-            low, high = bootstrap_median_ci(savings, confidence=0.95, resamples=2000, seed=0)
-            point = median(savings)
-            savings_ci = (min(low, point), max(high, point))
+            savings_ci = bootstrap_mean_ci(
+                savings,
+                confidence=0.95,
+                resamples=2000,
+                seed=0,
+            )
         label = (
             "conditional_single_epoch"
             if "conditional_single_epoch" in evidence
             else "paired_validation"
         )
         deltas = (
-            median(item.fixed_setup_s for item in baseline_profiles)
-            - median(item.fixed_setup_s for item in candidate_profiles),
-            median(item.first_epoch_s for item in baseline_profiles)
-            - median(item.first_epoch_s for item in candidate_profiles),
-            median(item.subsequent_epoch_s for item in baseline_profiles)
-            - median(item.subsequent_epoch_s for item in candidate_profiles),
+            mean([item.fixed_setup_s for item in baseline_profiles])
+            - mean([item.fixed_setup_s for item in candidate_profiles]),
+            mean([item.first_epoch_s for item in baseline_profiles])
+            - mean([item.first_epoch_s for item in candidate_profiles]),
+            mean([item.subsequent_epoch_s for item in baseline_profiles])
+            - mean([item.subsequent_epoch_s for item in candidate_profiles]),
         )
         return (
-            median(baseline_futures),
-            median(optimized_futures),
+            mean(baseline_futures),
+            mean(optimized_futures),
             savings_ci,
             label,
             tuple(dict.fromkeys(assumptions)),
@@ -467,36 +462,23 @@ def _break_even(
     *,
     cost: float,
     planned_sessions: int,
-    baseline_future: float,
-    optimized_future: float,
+    planned_epochs: int,
     deltas: tuple[float, float, float],
 ) -> tuple[float | None, int | None, float | None]:
     if cost <= 0.0:
         return 0.0, 0, 0.0
-    if baseline_future <= optimized_future or planned_sessions < 1:
-        return None, None, None
-    savings_per_session = (baseline_future - optimized_future) / planned_sessions
-    if savings_per_session <= 0.0:
-        return None, None, None
-    required_per_session = cost / planned_sessions
+    required = cost / planned_sessions
     delta_fixed, delta_first, delta_subsequent = deltas
-    savings_at_first = delta_fixed + delta_first
-    epochs: float | None
-    if savings_at_first >= required_per_session:
-        if delta_first > 0.0:
-            epochs = max(0.0, (required_per_session - delta_fixed) / delta_first)
-        elif delta_fixed >= required_per_session:
-            epochs = 0.0
-        else:
-            epochs = None
-    elif delta_subsequent > 0.0:
-        epochs = 1.0 + (required_per_session - savings_at_first) / delta_subsequent
-    else:
-        epochs = None
-    if epochs is None:
-        return None, None, cost / savings_per_session
-    epochs = max(0.0, epochs)
-    return epochs, max(0, math.ceil(epochs)), cost / savings_per_session
+    at_first_epoch = delta_fixed + delta_first
+    savings_per_session = delta_fixed + delta_first + (planned_epochs - 1) * delta_subsequent
+    break_even_sessions = cost / savings_per_session if savings_per_session > 0.0 else None
+
+    if at_first_epoch >= required:
+        return 1.0, 1, break_even_sessions
+    if delta_subsequent <= 0.0:
+        return None, None, break_even_sessions
+    epochs = 1.0 + (required - at_first_epoch) / delta_subsequent
+    return max(1.0, epochs), max(1, math.ceil(epochs)), break_even_sessions
 
 
 def _estimate(

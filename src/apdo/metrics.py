@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -283,15 +283,16 @@ def stdev(values: Sequence[float]) -> float:
     return math.sqrt(variance)
 
 
-def bootstrap_median_ci(
+def _bootstrap_ci(
     values: Sequence[float],
+    statistic: Callable[[Sequence[float]], float],
     *,
-    confidence: float = 0.95,
-    resamples: int = 2000,
-    seed: int = 0,
+    confidence: float,
+    resamples: int,
+    seed: int,
 ) -> tuple[float, float]:
     if not values:
-        raise ValueError("bootstrap_median_ci requires at least one value")
+        raise ValueError("bootstrap requires at least one value")
     if not 0.0 < confidence < 1.0:
         raise ValueError("confidence must be between 0 and 1")
     if resamples < 1:
@@ -303,10 +304,42 @@ def bootstrap_median_ci(
     bootstrapped: list[float] = []
     for _ in range(resamples):
         sample = [values[rng.randrange(len(values))] for _ in values]
-        bootstrapped.append(median(sample))
+        bootstrapped.append(statistic(sample))
 
     alpha = (1.0 - confidence) / 2.0
     return percentile(bootstrapped, alpha), percentile(bootstrapped, 1.0 - alpha)
+
+
+def bootstrap_median_ci(
+    values: Sequence[float],
+    *,
+    confidence: float = 0.95,
+    resamples: int = 2000,
+    seed: int = 0,
+) -> tuple[float, float]:
+    return _bootstrap_ci(
+        values,
+        median,
+        confidence=confidence,
+        resamples=resamples,
+        seed=seed,
+    )
+
+
+def bootstrap_mean_ci(
+    values: Sequence[float],
+    *,
+    confidence: float = 0.95,
+    resamples: int = 2000,
+    seed: int = 0,
+) -> tuple[float, float]:
+    return _bootstrap_ci(
+        values,
+        mean,
+        confidence=confidence,
+        resamples=resamples,
+        seed=seed,
+    )
 
 
 def validate_selection_metric(selection_metric: str) -> str:

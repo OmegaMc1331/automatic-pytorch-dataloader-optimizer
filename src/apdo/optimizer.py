@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import json
 import math
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
@@ -125,6 +126,7 @@ def optimize(
     planned_sessions: int = 1,
     cache_policy: str = "off",
     cache_key: str | None = None,
+    cache_identity_context: Mapping[str, Any] | None = None,
     cache_directory: str | Path | None = None,
     sample_count_fn: Callable[[Any], int] | None = None,
     progress: Callable[[str], None] | None = None,
@@ -155,6 +157,8 @@ def optimize(
         if not isinstance(cache_key, str) or not cache_key.strip():
             raise ConfigurationError("cache_key must be a non-empty string or None")
         cache_key = cache_key.strip()
+    if cache_identity_context is not None:
+        cache_identity_context = _normalize_cache_identity_context(cache_identity_context)
     if cache_directory is not None:
         if not isinstance(cache_directory, (str, Path)):
             raise ConfigurationError("cache_directory must be a path-like value or None")
@@ -294,6 +298,7 @@ def optimize(
         settings=settings,
         plan=plan,
         resolved_max_workers=resolved_max_workers,
+        context=cache_identity_context,
     )
     cache_lookup = (
         cache.lookup(cache_key or cache_identity_value, cache_identity_value)
@@ -754,6 +759,7 @@ def optimize(
         "direct_revalidation": direct_revalidation,
         "reason": cache_lookup.reason if cache_lookup is not None else "cache disabled",
         "identity": cache_identity_value,
+        "identity_context": cache_identity_context,
     }
     result = OptimizationResult(
         best_config=final_config,
@@ -1529,6 +1535,7 @@ def _build_cache_identity(
     settings: BenchmarkSettings,
     plan: BatchPlan,
     resolved_max_workers: int,
+    context: dict[str, Any] | None = None,
 ) -> str:
     template = source.template
     dataset = template.dataset if template is not None else None
@@ -1605,13 +1612,34 @@ def _build_cache_identity(
         "search_strategy": settings.search_strategy,
         "cache_key": settings.cache_key,
     }
-    return cache_identity(
-        {
-            "source": source_payload,
-            "environment": environment_payload,
-            "settings": settings_payload,
-        }
-    )
+    payload: dict[str, Any] = {
+        "source": source_payload,
+        "environment": environment_payload,
+        "settings": settings_payload,
+    }
+    if context is not None:
+        payload["context"] = context
+    return cache_identity(payload)
+
+
+def _normalize_cache_identity_context(value: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(value, Mapping):
+        raise ConfigurationError("cache_identity_context must be a JSON-serializable mapping")
+    try:
+        normalized = json.loads(
+            json.dumps(dict(value), sort_keys=True, allow_nan=False, default=_reject_context)
+        )
+    except (TypeError, ValueError) as exc:
+        raise ConfigurationError(
+            f"cache_identity_context must be JSON-serializable: {exc}"
+        ) from exc
+    if not isinstance(normalized, dict):
+        raise ConfigurationError("cache_identity_context must serialize to a JSON object")
+    return normalized
+
+
+def _reject_context(value: Any) -> Any:
+    raise TypeError(f"unsupported cache identity context value {type(value).__name__}")
 
 
 def _resolve_max_workers(requested: int | None, cpu_count: int) -> int:

@@ -181,7 +181,7 @@ def make_settings(
         time_budget_s=None,
         initial_config=initial_config or LoaderConfig(),
         input_kind="dataset",
-        protocol_version="5.1",
+        protocol_version="6.0",
         expected_batches=8,
     )
 

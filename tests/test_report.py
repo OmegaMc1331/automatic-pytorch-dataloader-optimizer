@@ -55,7 +55,7 @@ def test_json_export(result, tmp_path: Path) -> None:
 
     payload = json.loads(target.read_text(encoding="utf-8"))
     assert payload["schema_version"] == 5
-    assert payload["apdo_version"] == "0.5.1"
+    assert payload["apdo_version"] == "0.6.0"
     assert payload["protocol"]["seed"] == 42
     assert payload["protocol"]["search_rounds"] == 3
     assert payload["recommended"]["config"]["num_workers"] == 1
@@ -132,7 +132,7 @@ def test_report_exposes_v05_sections(result, tmp_path: Path) -> None:
     html = result.to_html(tmp_path / "v05.html")
     rendered = (tmp_path / "v05.html").read_text(encoding="utf-8")
 
-    assert payload["protocol"]["protocol_version"] == "5.1"
+    assert payload["protocol"]["protocol_version"] == "6.0"
     assert payload["budget"]["status"] == "available"
     assert payload["search_trace"]["strategy"] == "adaptive"
     assert payload["search_trace"]["selection_metric"] == "sustained"
@@ -228,3 +228,33 @@ def test_training_report_exposes_end_to_end_metrics(tmp_path: Path) -> None:
     assert "epochs: 3" in text
     assert "End-to-End Training" in html
     assert "Reproducibility" in html
+
+
+def test_report_serializes_integration_metadata(tmp_path: Path) -> None:
+    config = LoaderConfig()
+    result = make_result((make_measurement(config, (100.0, 100.0, 100.0)),), config, config)
+    integration = {
+        "framework": "lightning",
+        "framework_version": "2.6.6",
+        "integration_version": "1",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_status": "manual",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=1, pin_memory=False",
+        "shared_settings": ["batch_size"],
+        "unmodified_settings": ["model", "optimizer"],
+        "proposed_changes": [{"setting": "num_workers", "original": 0, "recommended": 1}],
+        "warnings": ["Adapters do not start training."],
+    }
+    result = replace(result, integration=integration)
+    json_path = tmp_path / "integration.json"
+    html_path = tmp_path / "integration.html"
+
+    result.to_json(json_path)
+    result.to_html(html_path)
+
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload["integration"]["framework"] == "lightning"
+    assert payload["integration"]["application_status"] == "manual"
+    assert "Framework integration" in html_path.read_text(encoding="utf-8")

@@ -3,8 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from apdo.cache import ConfigCache, build_cache_entry, cache_identity
 from apdo.config import BENCHMARK_PROTOCOL_VERSION, LoaderConfig
+from apdo.errors import ConfigurationError
+from apdo.optimizer import _normalize_cache_identity_context
 
 
 def make_entry():
@@ -89,3 +93,21 @@ def test_cache_clear_only_removes_apdo_entries(tmp_path: Path) -> None:
     assert cache.clear() == 1
     assert unrelated.is_file()
     assert cache.list_entries() == ()
+
+
+def test_cache_identity_context_is_normalized_and_validated() -> None:
+    normalized = _normalize_cache_identity_context(
+        {"framework": "lightning", "version": "2.6.6", "nested": {"enabled": True}}
+    )
+
+    assert normalized == {
+        "framework": "lightning",
+        "version": "2.6.6",
+        "nested": {"enabled": True},
+    }
+    assert _normalize_cache_identity_context({"tuple": (1, 2)}) == {"tuple": [1, 2]}
+
+
+def test_cache_identity_context_rejects_non_json_values() -> None:
+    with pytest.raises(ConfigurationError, match="JSON-serializable"):
+        _normalize_cache_identity_context({"bad": object()})
