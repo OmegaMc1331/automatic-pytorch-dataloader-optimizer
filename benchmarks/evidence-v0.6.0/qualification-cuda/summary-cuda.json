@@ -1,0 +1,205 @@
+{
+  "qualification": "v0.6.0",
+  "generated_at_utc": "2026-12-01T19:42:24.978642+00:00",
+  "device": "cuda",
+  "settings": {
+    "rounds": 2,
+    "validation_rounds": 4,
+    "max_workers": 1,
+    "max_batches": 2,
+    "epochs": 1,
+    "train_steps": 2,
+    "limit_batches": 2,
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "records": [
+    {
+      "framework": "lightning",
+      "device": "cuda",
+      "status": "passed",
+      "framework_version": "2.6.6",
+      "training": {
+        "global_step": 2,
+        "finished": true,
+        "trainer_status": "TrainerStatus.FINISHED",
+        "recommended_num_workers": 0,
+        "recommended_pin_memory": false
+      },
+      "recommended": "num_workers=0, pin_memory=False",
+      "original": "num_workers=0, pin_memory=False",
+      "integration": {
+        "framework": "lightning",
+        "framework_version": "2.6.6",
+        "integration_version": "1",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_status": "manual",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=0, pin_memory=False",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "proposed_changes": [],
+        "shared_settings": [
+          "batch_size",
+          "drop_last",
+          "dataset",
+          "sampler",
+          "collate_fn"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "strategy",
+          "devices",
+          "callbacks",
+          "logger"
+        ],
+        "warnings": [
+          "APDO measured only the DataLoader returned by train_dataloader(); it did not call Trainer.fit and did not measure the model or Lightning training loop.",
+          "The DataModule was not modified. Apply the recommendation by returning result.build_dataloader() from train_dataloader() or by applying result.best_config to your own loader construction."
+        ],
+        "framework_arguments": {},
+        "details": {
+          "datamodule_class": "__main__._lightning_classes.<locals>.TinyDataModule",
+          "trainer_attached": false,
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          }
+        }
+      },
+      "validation_status": "not_possible",
+      "report_json": "benchmarks\\results\\integrations-v0.6.0-cuda\\lightning-cuda.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.0-cuda\\lightning-cuda.html",
+      "report_json_sha256": "87e63619f17ed82b6dad1273e6bbddae00650da95717cdff6601b36107c921e0",
+      "report_html_sha256": "5b47cfc8f85ce7db4e390f2281bb9de94cb76174355b433ed17e0940cc77a466"
+    },
+    {
+      "framework": "transformers",
+      "device": "cuda",
+      "status": "passed",
+      "framework_version": "5.14.1",
+      "training": {
+        "global_step": 2,
+        "epoch": 0.25,
+        "training_loss": 3.0207901000976562,
+        "recommended_num_workers": 0,
+        "recommended_pin_memory": false,
+        "trainer_loader_num_workers": 0,
+        "original_num_workers": 0,
+        "original_unchanged": true
+      },
+      "recommended": "num_workers=0, pin_memory=False",
+      "original": "num_workers=0, pin_memory=False",
+      "integration": {
+        "framework": "transformers",
+        "framework_version": "5.14.1",
+        "integration_version": "1",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_status": "manual",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=0, pin_memory=False",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "proposed_changes": [],
+        "shared_settings": [
+          "batch_size",
+          "dataset",
+          "sampler",
+          "collate_fn",
+          "dataloader_drop_last"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "device",
+          "seed",
+          "gradient_accumulation_steps",
+          "max_steps"
+        ],
+        "warnings": [
+          "APDO measured only the supplied DataLoader; it did not create a Trainer, run training, or measure model, optimizer, scheduler, or precision behavior.",
+          "TrainingArguments are not modified in place. Call result.build_training_arguments() and pass the returned object to Trainer."
+        ],
+        "framework_arguments": {
+          "original": {
+            "dataloader_num_workers": 0,
+            "dataloader_prefetch_factor": null,
+            "dataloader_persistent_workers": false,
+            "dataloader_pin_memory": false
+          },
+          "recommended": {
+            "dataloader_num_workers": 0,
+            "dataloader_pin_memory": false,
+            "dataloader_prefetch_factor": null,
+            "dataloader_persistent_workers": false
+          }
+        },
+        "details": {
+          "training_arguments_class": "transformers.training_args.TrainingArguments",
+          "supported_fields": [
+            "num_workers",
+            "persistent_workers",
+            "pin_memory",
+            "prefetch_factor"
+          ],
+          "unsupported_fields": [],
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          }
+        }
+      },
+      "validation_status": "not_needed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.0-cuda\\transformers-cuda.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.0-cuda\\transformers-cuda.html",
+      "report_json_sha256": "fbe348fad28702259df45aceb60a882d1284398ff551112eb7582ac1042c2585",
+      "report_html_sha256": "d67dd8397ddac133dfedc8c5269267c65944dde9b07d0557a24c277448a55196"
+    }
+  ]
+}

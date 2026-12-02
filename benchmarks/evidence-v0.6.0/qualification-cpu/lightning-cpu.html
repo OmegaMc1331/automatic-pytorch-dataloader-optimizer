@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="apdo 0.6.0">
+<title>DataLoader benchmark report</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #17202a;
+  --muted: #5b6573;
+  --line: #d7dee7;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --accent: #0f766e;
+  --accent-soft: #e7f4f1;
+  --failed: #a61b1b;
+  --warning: #8a5a00;
+  --warning-soft: #fff4d6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+main { max-width: 1180px; margin: 0 auto; padding: 40px 24px 56px; }
+header { margin-bottom: 28px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 8px; letter-spacing: -0.02em; }
+h2 { font-size: 20px; margin: 0 0 14px; letter-spacing: -0.01em; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+section { margin: 28px 0; }
+p { margin: 10px 0; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.92em; }
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.muted { color: var(--muted); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 22px;
+}
+.card.accent { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+.card.validation { border-left: 4px solid #355070; background: #f5f7fb; }
+.card h2 { margin-top: 6px; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.metric {
+  background: rgba(255,255,255,0.72);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.metric span { display: block; font-size: 12px; color: var(--muted); }
+.metric strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.table-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: #eef2f6;
+}
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+tr.recommended td { background: #f0faf7; }
+td.rank { font-weight: 700; color: var(--accent); }
+table.kv th { width: 210px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.error { color: var(--failed); white-space: pre-wrap; }
+.status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.status-confirmed { background: #d7f1e8; color: #0b5d4f; }
+.status-inconclusive { background: var(--warning-soft); color: var(--warning); }
+.status-regression { background: #f9dddd; color: var(--failed); }
+.status-not_needed { background: #e3e8ef; color: #445064; }
+.status-not_possible { background: #f1e6f8; color: #64327e; }
+ul { margin: 8px 0; padding-left: 22px; }
+li { margin: 7px 0; }
+footer {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  main { padding: 24px 14px 40px; }
+  h1 { font-size: 24px; }
+  th, td { padding: 8px 9px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">apdo 0.6.0</p>
+<h1>PyTorch DataLoader benchmark report</h1>
+<p class="muted">Started 2026-12-01T19:33:47.821425+00:00 &middot;
+completed in 34.97 s &middot;
+mode loader &middot;
+1 epoch(s)</p>
+</header>
+
+<section class="card accent">
+<p class="eyebrow">Recommended configuration</p>
+<h2><code>num_workers=0, pin_memory=False</code></h2>
+<div class="metrics"><div class="metric"><span>Median throughput</span><strong>25,345.0 samples/s</strong></div>
+<div class="metric"><span>Selected sustained throughput</span><strong>25,345.0 samples/s</strong></div>
+<div class="metric"><span>Median batch latency</span><strong>0.219 ms</strong></div>
+<div class="metric"><span>p95 batch latency</span><strong>0.257 ms</strong></div>
+<div class="metric"><span>Median startup</span><strong>0.435 ms</strong></div>
+<div class="metric"><span>Cold start</span><strong>0.930 ms</strong></div>
+<div class="metric"><span>Observed memory</span><strong>peak process RSS 761.6 MiB; peak system memory increase 0.4 MiB</strong></div>
+<div class="metric"><span>Amortized trial throughput</span><strong>2,730.7 samples/s</strong></div>
+<div class="metric"><span>Median total trial wall</span><strong>5.879 ms</strong></div>
+<div class="metric"><span>First batch</span><strong>0.313 ms</strong></div>
+<div class="metric"><span>Worker shutdown</span><strong>0.001 ms</strong></div>
+<div class="metric"><span>Loader cleanup</span><strong>0.002 ms</strong></div></div>
+<p><strong>No validated gain.</strong> The initial configuration is retained. The search selected the initial configuration, so independent validation was not required.</p>
+
+</section>
+
+<section class="card validation">
+<p class="eyebrow">Recommendation Validation</p>
+<p><span class="status status-not_needed">not_needed</span></p>
+<div class="metrics">
+<div class="metric"><span>Initial configuration</span>
+<strong><code>num_workers=0, pin_memory=False</code></strong></div>
+<div class="metric"><span>Search candidate</span>
+<strong><code>num_workers=0, pin_memory=False</code></strong></div>
+<div class="metric"><span>Initial sustained throughput</span>
+<strong>n/a</strong></div>
+<div class="metric"><span>Candidate sustained throughput</span>
+<strong>n/a</strong></div>
+<div class="metric"><span>Observed gain</span>
+<strong>n/a</strong></div>
+<div class="metric"><span>95% interval</span>
+<strong>n/a</strong></div>
+<div class="metric"><span>Valid pairs</span>
+<strong>0 / 0 completed
+(minimum 8; planned 0)</strong></div>
+<div class="metric"><span>Rejected pairs</span>
+<strong>0</strong></div>
+</div>
+<p><strong>Selection metric:</strong> sustained throughput</p>
+<p><strong>Validation policy:</strong> minimum</p>
+<p><strong>Minimum practical gain:</strong>
+5.0%</p>
+<p><strong>Statistical test:</strong> exact one-sided paired sign test; no valid paired sample</p>
+<p><strong>95% lower bound meets minimum:</strong>
+no</p>
+<p><strong>Validation complete:</strong>
+yes</p>
+<p><strong>Decision:</strong> The search selected the initial configuration, so independent validation was not required.</p>
+<p><strong>Final recommendation:</strong>
+<code>num_workers=0, pin_memory=False</code></p>
+
+
+
+
+</section>
+
+<section>
+<h2>Search strategy</h2>
+<p>Search strategy: grid; selection metric: sustained; 5 candidates; 5 measured; 10 trials.</p>
+<p class="muted">Adaptive search promotes promising configurations through deterministic
+screening and refinement. Cache hits never count as validation evidence.</p>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Configuration</th><th>Status</th><th>Measured rounds</th><th>Reason</th></tr></thead><tbody><tr><td>worker_scan</td><td><code>num_workers=0, pin_memory=False</code></td><td>finalist</td><td>2</td><td></td></tr><tr><td>worker_scan</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td><td>screened</td><td>2</td><td></td></tr><tr><td>flag_sweep</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True</code></td><td>screened</td><td>2</td><td></td></tr><tr><td>flag_sweep</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=False</code></td><td>screened</td><td>2</td><td></td></tr><tr><td>flag_sweep</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=True</code></td><td>screened</td><td>2</td><td></td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>Budget</h2>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><th>Status</th><td>unlimited</td></tr>
+<tr><th>Total budget</th><td>unlimited (unlimited)</td></tr>
+<tr><th>Estimated next trial</th><td>2,324.782 ms</td></tr>
+<tr><th>Measured trials</th><td>15</td></tr>
+<tr><th>Skipped trials</th><td>0</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>Profitability</h2>
+<div class="metrics">
+<div class="metric"><span>Status</span><strong>not_profitable</strong></div>
+<div class="metric"><span>Scope</span><strong>loader</strong></div>
+<div class="metric"><span>Lifecycle evidence</span><strong>baseline_retained</strong></div>
+<div class="metric"><span>Optimization cost</span><strong>34,973.541 ms</strong></div>
+<div class="metric"><span>Gross future savings</span><strong>0.000 ms</strong></div>
+<div class="metric"><span>Saved per epoch</span><strong>0.000 ms</strong></div>
+<div class="metric"><span>Net savings</span><strong>-34,973.541 ms</strong></div>
+<div class="metric"><span>Break-even epochs</span><strong>n/a</strong></div>
+<div class="metric"><span>Break-even sessions</span><strong>n/a</strong></div>
+</div>
+<p>Profitability: not_profitable; optimization cost 34.97 s; gross 0.00 s; saved 0.0000 s/epoch; net -34.97 s over the planned horizon.</p>
+
+</section>
+
+<section>
+<h2>Cache</h2>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><th>Policy</th><td>off</td></tr>
+<tr><th>Status</th><td>cache disabled</td></tr>
+<tr><th>Key</th><td>derived</td></tr>
+<tr><th>Stored</th><td>not written</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>Framework integration</h2>
+<div class="table-wrap"><table class="kv"><tbody><tr><th>Framework</th><td>lightning 2.6.6</td></tr>
+<tr><th>Integration protocol</th><td>1</td></tr>
+<tr><th>Compatibility</th><td>verified</td></tr>
+<tr><th>Measurement scope</th><td>single_process_single_device_data_loading</td></tr>
+<tr><th>Application</th><td>manual</td></tr>
+<tr><th>Original loader</th><td>num_workers=0, pin_memory=False</td></tr>
+<tr><th>Recommended loader</th><td>num_workers=0, pin_memory=False</td></tr>
+<tr><th>Shared settings</th><td>batch_size, drop_last, dataset, sampler, collate_fn</td></tr>
+<tr><th>Unmodified settings</th><td>model, optimizer, lr_scheduler, precision, strategy, devices, callbacks, logger</td></tr></tbody></table></div>
+
+<h3>Integration warnings</h3><ul><li>APDO measured only the DataLoader returned by train_dataloader(); it did not call Trainer.fit and did not measure the model or Lightning training loop.</li>
+<li>The DataModule was not modified. Apply the recommendation by returning result.build_dataloader() from train_dataloader() or by applying result.best_config to your own loader construction.</li></ul>
+</section>
+
+<section><h2>Batch Comparability</h2><p>No comparison was produced under the <code>warn</code> policy.</p></section>
+
+<section><h2>Timing Breakdown</h2><p class="muted">The total trial wall includes construction, every epoch startup and shutdown, and final loader cleanup. Sustained throughput excludes the first loader batch; amortized throughput uses the total wall.</p><div class="table-wrap"><table class="kv"><tbody><tr><th>Timing profile</th><td>standard</td></tr><tr><th>Selection metric</th><td>sustained</td></tr><tr><th>Median sustained throughput</th><td>25,345.0 samples/s</td></tr><tr><th>Median sustained throughput</th><td>25,345.0 samples/s</td></tr><tr><th>Median total trial wall</th><td>5.879 ms</td></tr><tr><th>Median amortized throughput</th><td>2,730.7 samples/s</td></tr><tr><th>Amortized 95% interval</th><td>[2,572.1, 2,889.3] samples/s</td></tr><tr><th>Loader construction</th><td>0.060 ms</td></tr><tr><th>Training setup</th><td>n/a</td></tr><tr><th>Iterator initialization</th><td>0.122 ms</td></tr><tr><th>First batch acquisition</th><td>0.313 ms</td></tr><tr><th>Startup to first batch</th><td>0.435 ms</td></tr><tr><th>Worker shutdown</th><td>0.001 ms</td></tr><tr><th>Loader cleanup</th><td>0.002 ms</td></tr><tr><th>CUDA execution</th><td>n/a</td></tr><tr><th>Device transfer</th><td>n/a</td></tr><tr><th>Step device time</th><td>n/a</td></tr></tbody></table></div></section>
+
+
+
+<section>
+<h2>Reproducibility</h2>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><th>Status</th><td><code>verified</code></td></tr>
+<tr><th>Managed state</th><td>global_rng, sampler</td></tr>
+<tr><th>Training allowed</th><td>True</td></tr>
+</tbody></table></div>
+<p>Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.</p>
+
+</section>
+
+<section><h2>Warnings</h2><ul><li>Only 2 batches are processed per pass; results may be unstable.</li></ul></section>
+
+<section>
+<h2>Ranking</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Rank</th><th>Configuration</th><th>Median sustained</th>
+<th>Selected metric</th><th>Median amortized</th><th>CV</th>
+<th>Median batch</th><th>p95 batch</th><th>Startup</th><th>Peak RSS</th>
+</tr></thead>
+<tbody><tr class="recommended"><td class="rank">1</td><td><code>num_workers=0, pin_memory=False</code></td><td>25,345.0</td><td>25,345.0 samples/s</td><td>2,730.7 samples/s</td><td>18.5%</td><td>0.219 ms</td><td>0.257 ms</td><td>0.435 ms</td><td>761.6 MiB</td></tr><tr><td class="rank">2</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=True</code></td><td>22,933.3</td><td>22,933.3 samples/s</td><td>6.1 samples/s</td><td>0.8%</td><td>0.281 ms</td><td>0.286 ms</td><td>2,290.965 ms</td><td>761.9 MiB</td></tr><tr><td class="rank">3</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True</code></td><td>17,025.3</td><td>17,025.3 samples/s</td><td>5.8 samples/s</td><td>0.7%</td><td>0.390 ms</td><td>0.396 ms</td><td>2,407.539 ms</td><td>761.9 MiB</td></tr><tr><td class="rank">4</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td><td>16,915.8</td><td>16,915.8 samples/s</td><td>4.9 samples/s</td><td>27.3%</td><td>0.402 ms</td><td>0.484 ms</td><td>2,841.717 ms</td><td>761.7 MiB</td></tr><tr><td class="rank">5</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=False</code></td><td>15,491.7</td><td>15,491.7 samples/s</td><td>6.0 samples/s</td><td>46.4%</td><td>0.501 ms</td><td>0.672 ms</td><td>2,309.914 ms</td><td>762.0 MiB</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section><h2>Measured execution order</h2><p class="muted">Warmup rounds are discarded and listed in the JSON report.</p><div class="table-wrap"><table><thead><tr><th>Phase</th><th>Round</th><th>Configurations in execution order</th></tr></thead><tbody><tr><td>worker_scan</td><td>1</td><td><code>num_workers=0, pin_memory=False</code><br><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td></tr><tr><td>worker_scan</td><td>2</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code><br><code>num_workers=0, pin_memory=False</code></td></tr><tr><td>flag_sweep</td><td>1</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True</code><br><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=False</code><br><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=True</code></td></tr><tr><td>flag_sweep</td><td>2</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=False</code><br><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=True</code><br><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True</code></td></tr></tbody></table></div></section>
+
+<section><h2>Epoch measurements</h2><div class="table-wrap"><table><thead><tr><th>Round</th><th>Epoch</th><th>Batches</th><th>Samples</th><th>Samples/s</th><th>Startup</th><th>Data wait</th><th>Transfer</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2</td><td>16</td><td>28,663.6</td><td>0.411 ms</td><td>n/a</td><td>n/a</td></tr><tr><td>2</td><td>1</td><td>2</td><td>16</td><td>22,026.4</td><td>0.460 ms</td><td>n/a</td><td>n/a</td></tr></tbody></table></div></section>
+
+
+
+<section>
+<h2>Environment</h2>
+<div class="table-wrap"><table class="kv"><tbody><tr><th>Python</th><td>3.14.5 (CPython)</td></tr>
+<tr><th>PyTorch</th><td>2.14.0+cu130</td></tr>
+<tr><th>Platform</th><td>Windows-11-10.0.26200-SP0</td></tr>
+<tr><th>Machine</th><td>AMD64</td></tr>
+<tr><th>Processor</th><td>Intel64 Family 6 Model 154 Stepping 3, GenuineIntel</td></tr>
+<tr><th>CPU count</th><td>16</td></tr>
+<tr><th>CPU affinity</th><td>n/a</td></tr>
+<tr><th>Effective CPUs</th><td>16</td></tr>
+<tr><th>Multiprocessing</th><td>default</td></tr>
+<tr><th>Cgroup memory limit</th><td>n/a</td></tr>
+<tr><th>Cgroup CPU limit</th><td>n/a</td></tr>
+<tr><th>System memory</th><td>16,024.4 MiB</td></tr>
+<tr><th>CUDA</th><td>13.0 (available)</td></tr>
+<tr><th>CUDA devices</th><td>NVIDIA GeForce RTX 4060 Laptop GPU (8,187.5 MiB)</td></tr>
+<tr><th>Torch threads</th><td>1</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>Benchmark settings</h2>
+<div class="table-wrap"><table class="kv"><tbody><tr><th>Protocol</th><td>6.0</td></tr>
+<tr><th>Mode</th><td>loader</td></tr>
+<tr><th>Epochs</th><td>1</td></tr>
+<tr><th>Input</th><td>dataloader</td></tr>
+<tr><th>Loader dataset</th><td>TensorDataset</td></tr>
+<tr><th>Loader sampler</th><td>SequentialSampler</td></tr>
+<tr><th>Loader batch sampler</th><td>none</td></tr>
+<tr><th>Loader collate</th><td>default_collate</td></tr>
+<tr><th>Loader drop_last</th><td>False</td></tr>
+<tr><th>Loader timeout</th><td>0</td></tr>
+<tr><th>Seed</th><td>42</td></tr>
+<tr><th>Device</th><td>cpu</td></tr>
+<tr><th>Requested device</th><td>cpu</td></tr>
+<tr><th>Dataset size</th><td>64 samples</td></tr>
+<tr><th>Batch size</th><td>8</td></tr>
+<tr><th>Batches per pass</th><td>2</td></tr>
+<tr><th>Search rounds</th><td>2</td></tr>
+<tr><th>Training rounds</th><td>2</td></tr>
+<tr><th>Training validation rounds</th><td>4</td></tr>
+<tr><th>Validation rounds</th><td>4</td></tr>
+<tr><th>Warmup rounds</th><td>1</td></tr>
+<tr><th>Validation policy</th><td>minimum</td></tr>
+<tr><th>Timing profile</th><td>standard</td></tr>
+<tr><th>Selection metric</th><td>sustained</td></tr>
+<tr><th>Search strategy</th><td>grid</td></tr>
+<tr><th>Comparability policy</th><td>warn</td></tr>
+<tr><th>Sample fingerprint</th><td>disabled</td></tr>
+<tr><th>Cache policy</th><td>off</td></tr>
+<tr><th>Planned epochs</th><td>1</td></tr>
+<tr><th>Planned sessions</th><td>1</td></tr>
+<tr><th>Reproducibility</th><td>verified</td></tr>
+<tr><th>Minimum improvement</th><td>5.0%</td></tr>
+<tr><th>Worker search limit</th><td>1</td></tr>
+<tr><th>max_ram_gb</th><td>none</td></tr>
+<tr><th>Time budget</th><td>none</td></tr>
+<tr><th>Budget exhausted</th><td>no</td></tr>
+<tr><th>Duration</th><td>34.97 s</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>Method</h2>
+<ul><li><strong>Protocol:</strong> Benchmark protocol 6.0. Search configurations run in loaded, seeded, balanced rounds. Loader trials reuse one DataLoader across the configured epochs; each trial is wrapped in global RNG state isolation. Training mode adds an explicit end-to-end finalist stage. Fixed setup, first-epoch cost, subsequent-epoch cost, iterator initialization, worker shutdown, loader cleanup, and total trial wall are recorded separately for lifecycle-aware economic projections.</li>
+<li><strong>Search:</strong> Grid search is the default. Adaptive search reduces exploratory worker counts and records deterministic screening and refinement stages before the same independent validation gate. Training finalists contain the initial configuration, the loader-selected candidate, the loader-fastest candidate, and the fastest remaining configurations up to the configured limit.</li>
+<li><strong>Budget:</strong> A cooperative time budget is checked at measured round boundaries. Reserved validation capacity protects the final confirmation stage; an exhausted budget retains the initial configuration instead of confirming partial evidence.</li>
+<li><strong>Cache:</strong> The local recommendation cache is opt-in and JSON-only. A hint prioritizes a previously validated configuration without suppressing exploration; revalidate compares that configuration directly with the baseline and still requires fresh validation. Historical measurements never confirm a gain.</li>
+<li><strong>Integration:</strong> Optional Lightning and Transformers adapters call the same core optimizer and never duplicate search or validation logic. They record the framework and version, the original and recommended loader configuration, the measurement scope, unsupported distributed or non-standard settings, and whether the recommendation can be applied automatically. Adapters do not train or modify the user&#x27;s model, optimizer, scheduler, precision, or device policy.</li>
+<li><strong>Profitability:</strong> Profitability estimates use paired lifecycle observations, including fixed setup and first-epoch cost, and a user-supplied future epoch and session horizon. The central future duration and gross savings use the mean paired lifecycle savings; the economic interval is a percentile bootstrap of that mean. Gross future savings subtract the optimization cost to produce net savings. They are projections, not guarantees.</li>
+<li><strong>Selection metric:</strong> The configured selection metric is sustained throughput by default or amortized total-trial throughput when requested. The same metric ranks loader candidates, training finalists, report rankings, and validation gains.</li>
+<li><strong>Uncertainty:</strong> 95% percentile bootstrap interval of the median throughput from measured rounds. Validation uses a paired bootstrap interval of per-round relative gains and an exact one-sided paired sign test. Economic uncertainty uses a percentile bootstrap interval of the mean paired lifecycle savings.</li>
+<li><strong>Selection rule:</strong> The search favors the simplest configuration whose selected metric is within 5% of the fastest and whose bootstrap interval overlaps the fastest interval. The search candidate then faces at least 8 valid fresh paired validation rounds. A candidate is recommended only if the observed median reaches the configured minimum, the chosen validation policy is satisfied, and an exact one-sided paired sign test returns a p-value below 0.05. By default the lower 95% bound must also reach the minimum; the positive policy requires only an interval strictly above zero.</li>
+<li><strong>Validation:</strong> Validation uses fresh measurements, not search results. The initial and candidate configurations run in alternating balanced order for at least 8 valid paired rounds by default. Invalid observations are excluded and reported; paired relative throughput gains are summarized by their median, a 95% percentile bootstrap interval, and an exact one-sided paired sign test.</li>
+<li><strong>Throughput scope:</strong> Loader mode measures data loading plus host-to-device tensor copies when the resolved device is CUDA. Training mode measures the complete explicit forward, loss, backward, and optimizer step around the loader. Standard timing uses whole-cycle CUDA Events; detailed timing adds transfer and per-step device events without per-batch synchronization.</li></ul>
+</section>
+
+<section>
+<h2>Limitations</h2>
+<ul><li>Loader throughput is not training throughput. Training throughput depends on the user-supplied training_step_factory and cannot be generalized beyond that workload.</li>
+<li>The training factory must create a fresh model, optimizer, and training environment for each invocation. Reusing mutated model or optimizer state invalidates comparisons.</li>
+<li>max_ram_gb is a sampled system-memory guard, not a hard limit. Allocations can occur between samples, and unrelated processes affect the observed value.</li>
+<li>Balanced rounds and randomized order reduce simple ordering bias but do not remove operating-system caches, dataset caches, storage warm-up, CPU load drift, thermal effects, or memory retained between configurations.</li>
+<li>Warmup rounds are discarded and measured rounds are reported separately. A single loader is reused within a trial across epochs; each trial still pays its own construction and worker startup costs.</li>
+<li>Supported generator, sampler, batch-sampler, and global RNG state are isolated per trial. Undetected mutable state inside arbitrary datasets, transforms, collate functions, worker_init_fn, or user factories can still reduce comparability.</li>
+<li>Confidence intervals reflect variation across rounds only. A sign test assumes independent paired rounds from the measured process; it is not a universal guarantee or formal proof of future performance.</li>
+<li>Validation requires at least eight valid paired rounds for confirmation. Shorter experiments are mechanism checks; they cannot confirm a candidate.</li>
+<li>Adaptive screening reduces trials but does not remove measurement noise. A candidate that is eliminated early might have performed better under more rounds.</li>
+<li>The time budget is cooperative. Trials already running are allowed to finish when safe, and partial evidence is never treated as confirmation.</li>
+<li>Cached recommendations are historical evidence only. Cache hits must still pass fresh validation for the current workload and environment.</li>
+<li>Profitability estimates depend on the supplied future horizon and on observed throughput; they do not model workload drift, changing hardware, or non-linear training costs.</li>
+<li>Lightning and Transformers adapters measure only standard single-device, single-process DataLoader behavior. Distributed, multi-device, tensor-parallel, custom batch-sampler, and framework-managed stateful pipelines are rejected or reported rather than optimized.</li>
+<li>High recommendation agreement across independent stability runs does not by itself demonstrate that the workload is stable. Runs that fall back to the initial configuration are reported separately.</li>
+<li>APDO supports standard map-style DataLoaders with finite samplers and an explicit dataloader_factory contract for pipelines that need independent construction.</li>
+<li>Process RSS covers the parent process and is absolute, so it can include memory retained from earlier configurations. Worker memory is reflected only indirectly by system-wide memory availability. These memory observations are implemented for Windows and Linux.</li>
+<li>Variable-size batches are supported through actual sample counting, but the count must be inferable from tensor leading dimensions or supplied by sample_count_fn.</li>
+<li>Comparability diagnostics hash batch structure and optional sample fingerprints. They can detect supported differences in sampled content and order, but they are not a proof that arbitrary data pipelines are equivalent.</li></ul>
+</section>
+
+<footer>
+Generated locally by apdo 0.6.0. This report is self-contained and
+requires no network access. Throughput is samples/s in
+loader mode.
+</footer>
+</main>
+</body>
+</html>
