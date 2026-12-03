@@ -8,7 +8,7 @@
   "source_commit": "9929441135da43d7f8cea3923030f5255eea1296",
   "release_tag": "v0.6.1",
   "tag_object": "77785cc3c8d7ae36b7e5b6257c39bca4a43bb81f",
-  "generated_at_utc": "2026-12-03T05:44:14.060776+00:00",
+  "generated_at_utc": "2026-12-03T05:47:43.450952+00:00",
   "platform": "Windows 11 x64",
   "python": "3.14.5",
   "torch": "2.14.0+cu130",
@@ -32,18 +32,18 @@
     },
     {
       "name": "build-metadata.txt",
-      "bytes": 885,
-      "sha256": "3c8f9381ee96b1c63d99b630d4281931daafc3082c73eb63ae2ef6b7f8bd2f94"
+      "bytes": 909,
+      "sha256": "a443907d430ed9625e10ddd08c0fc6146d4aaaf6a7fca8c7c9d5f518c1694baa"
     },
     {
       "name": "commands.md",
-      "bytes": 2197,
-      "sha256": "28bf63c47355ae2903c597eb98492f35706aacc33d95ff989b84190fc5c8cc9d"
+      "bytes": 2274,
+      "sha256": "c62c2f4c22ee7889d06b08b71a434d5afce95ddf1f816e42749a8821897401ab"
     },
     {
       "name": "install-smoke.txt",
-      "bytes": 383,
-      "sha256": "c3e048e1c780aa89ba3c3320eb498e5d05a8132f1714029b5c7f507fadf70570"
+      "bytes": 396,
+      "sha256": "506adbd0ae665aa0d174c1fe13ff506c11e615577d3e27accaf0a8f3c3fc9341"
     },
     {
       "name": "qualification-cpu/lightning_controlled_application-cpu.html",
@@ -197,23 +197,23 @@
     },
     {
       "name": "README.md",
-      "bytes": 4307,
-      "sha256": "bb08d0c97ffb464511d1f5294bfdc7734e379b2df9c6dc5708b4d10f67b65f0c"
+      "bytes": 4385,
+      "sha256": "edc9ecad2f73bb76acf3c76ece09057995a29946d2f1b9ab85fed51772600740"
     },
     {
       "name": "ruff-check.txt",
-      "bytes": 68,
-      "sha256": "19e8788482564bf3927622ea7daf1dd468bdc977753dfd9936b7c06201242178"
+      "bytes": 70,
+      "sha256": "52484962dd88e334da16da2f6b0097c735e512e2f77352f383f2848e64ebf4fc"
     },
     {
       "name": "ruff-format.txt",
-      "bytes": 84,
-      "sha256": "d801855779f830456287d1c160cd3d59850644107305013bb9e4af1f6ab2c11d"
+      "bytes": 86,
+      "sha256": "2acc8d00ddf3fa059ebc19255e6b4b43eb2288ee4e05108ed3a8fb04902378db"
     },
     {
       "name": "test-summary.txt",
-      "bytes": 632,
-      "sha256": "26a59a37cdcac0bcca6671d455d678f5778ca96c01b6d3d8f683c6ba58152f50"
+      "bytes": 642,
+      "sha256": "3f2c76f0626dbb15ac4764a689c96674c072fc1478267215243dca8b18f251be"
     }
   ]
 }
