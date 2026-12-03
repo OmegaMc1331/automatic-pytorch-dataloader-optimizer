@@ -1,0 +1,2183 @@
+{
+  "qualification": "v0.6.1",
+  "profile": "full",
+  "generated_at_utc": "2026-12-02T21:15:12.673382+00:00",
+  "device": "cpu",
+  "settings": {
+    "rounds": 3,
+    "validation_rounds": 10,
+    "max_workers": 2,
+    "max_batches": null,
+    "epochs": 3,
+    "limit_batches": null,
+    "seed": 42,
+    "torch_num_threads": 1
+  },
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "incidents": [],
+  "records": [
+    {
+      "scenario": "lightning_worker_bound",
+      "framework": "lightning",
+      "device": "cpu",
+      "status": "passed",
+      "controlled_application": false,
+      "applied": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "applied_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "runtime_status": "runtime_verified",
+      "elapsed_s": 4.0726192999864,
+      "training": {
+        "epochs": 3,
+        "global_step": 48,
+        "finished": true
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "torch.utils.data.dataloader.DataLoader",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "mismatches": []
+      },
+      "pipeline_runtime": {
+        "supplied_batch": null,
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": true,
+        "observed_sequence_lengths": [],
+        "dynamic_padding_observed": null,
+        "mismatches": [],
+        "expected_mismatch": false
+      },
+      "integration": {
+        "framework": "lightning",
+        "framework_version": "2.6.6",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_verified",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "proposed_changes": [
+          {
+            "setting": "num_workers",
+            "original": 0,
+            "recommended": 2
+          },
+          {
+            "setting": "prefetch_factor",
+            "original": null,
+            "recommended": 2
+          },
+          {
+            "setting": "persistent_workers",
+            "original": false,
+            "recommended": true
+          }
+        ],
+        "shared_settings": [
+          "batch_size",
+          "drop_last",
+          "dataset",
+          "sampler",
+          "collate_fn"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "strategy",
+          "devices",
+          "callbacks",
+          "logger"
+        ],
+        "warnings": [
+          "APDO measured only the DataLoader returned by train_dataloader(); it did not call Trainer.fit and did not measure the model or Lightning training loop.",
+          "The DataModule was not modified. Apply the recommendation by returning result.build_dataloader() from train_dataloader() or by applying result.best_config to your own loader construction.",
+          "Only train_dataloader() is in scope; validation, test, and predict loaders are not measured or updated.",
+          "Lightning may wrap the loader, replace its sampler, inject callbacks, or move batches to the device; these runtime effects were not verified."
+        ],
+        "framework_arguments": {},
+        "baseline_alignment": {
+          "status": "not_applicable",
+          "fields": {
+            "datamodule_prepared": false,
+            "trainer_attached": false,
+            "use_distributed_sampler": null
+          },
+          "normalizations": [],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "structural_only",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "loader configuration applied through build_dataloader()"
+          ],
+          "unverified": [
+            "Lightning Trainer loader wrapping",
+            "Lightning sampler replacement",
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "validation, test, and predict loaders",
+            "callbacks that mutate batches or loaders",
+            "device transfer behavior"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_verified",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "torch.utils.data.dataloader.DataLoader",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "mismatches": [],
+          "supplied_batch": null,
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": true,
+          "observed_sequence_lengths": [],
+          "dynamic_padding_observed": null,
+          "expected_mismatch": false
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "validation, test, and predict loaders",
+          "active Trainer lifecycle",
+          "Trainer.use_distributed_sampler=True"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [],
+        "details": {
+          "datamodule_class": "__main__._lightning_classes.<locals>.SlowDataModule",
+          "trainer_attached": false,
+          "datamodule_prepared": false,
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          }
+        }
+      },
+      "recommended": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "confirmed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\lightning_worker_bound-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\lightning_worker_bound-cpu.html",
+      "report_json_sha256": "087713060eb84253a84b25ed59a44b0c9d92ea6a991049a902061aaa78bf73a9",
+      "report_html_sha256": "08ae65f3e672fdec84858dff737a7eee73c2848e91b2248e14859054da9de7c4"
+    },
+    {
+      "scenario": "lightning_persistent_workers",
+      "framework": "lightning",
+      "device": "cpu",
+      "status": "passed",
+      "controlled_application": false,
+      "applied": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "applied_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "runtime_status": "runtime_verified",
+      "elapsed_s": 4.250734000001103,
+      "training": {
+        "epochs": 5,
+        "global_step": 80,
+        "finished": true
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "torch.utils.data.dataloader.DataLoader",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "mismatches": []
+      },
+      "pipeline_runtime": {
+        "supplied_batch": null,
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": true,
+        "observed_sequence_lengths": [],
+        "dynamic_padding_observed": null,
+        "mismatches": [],
+        "expected_mismatch": false
+      },
+      "integration": {
+        "framework": "lightning",
+        "framework_version": "2.6.6",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_verified",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "proposed_changes": [
+          {
+            "setting": "num_workers",
+            "original": 0,
+            "recommended": 2
+          },
+          {
+            "setting": "prefetch_factor",
+            "original": null,
+            "recommended": 2
+          },
+          {
+            "setting": "persistent_workers",
+            "original": false,
+            "recommended": true
+          }
+        ],
+        "shared_settings": [
+          "batch_size",
+          "drop_last",
+          "dataset",
+          "sampler",
+          "collate_fn"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "strategy",
+          "devices",
+          "callbacks",
+          "logger"
+        ],
+        "warnings": [
+          "APDO measured only the DataLoader returned by train_dataloader(); it did not call Trainer.fit and did not measure the model or Lightning training loop.",
+          "The DataModule was not modified. Apply the recommendation by returning result.build_dataloader() from train_dataloader() or by applying result.best_config to your own loader construction.",
+          "Only train_dataloader() is in scope; validation, test, and predict loaders are not measured or updated.",
+          "Lightning may wrap the loader, replace its sampler, inject callbacks, or move batches to the device; these runtime effects were not verified."
+        ],
+        "framework_arguments": {},
+        "baseline_alignment": {
+          "status": "not_applicable",
+          "fields": {
+            "datamodule_prepared": false,
+            "trainer_attached": false,
+            "use_distributed_sampler": null
+          },
+          "normalizations": [],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "structural_only",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "loader configuration applied through build_dataloader()"
+          ],
+          "unverified": [
+            "Lightning Trainer loader wrapping",
+            "Lightning sampler replacement",
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "validation, test, and predict loaders",
+            "callbacks that mutate batches or loaders",
+            "device transfer behavior"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_verified",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "torch.utils.data.dataloader.DataLoader",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "mismatches": [],
+          "supplied_batch": null,
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": true,
+          "observed_sequence_lengths": [],
+          "dynamic_padding_observed": null,
+          "expected_mismatch": false
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "validation, test, and predict loaders",
+          "active Trainer lifecycle",
+          "Trainer.use_distributed_sampler=True"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [],
+        "details": {
+          "datamodule_class": "__main__._lightning_classes.<locals>.SlowDataModule",
+          "trainer_attached": false,
+          "datamodule_prepared": false,
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          }
+        }
+      },
+      "recommended": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "confirmed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\lightning_persistent_workers-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\lightning_persistent_workers-cpu.html",
+      "report_json_sha256": "e854ad58e328bc1cd3e456f9b34c49883c6d1c3f7818e2d5158b4f50bdb45308",
+      "report_html_sha256": "eb060a96ae07c80eadcc6b0f435ff90adc3768001eb07ed005cf0de8ef4acca5"
+    },
+    {
+      "scenario": "lightning_controlled_application",
+      "framework": "lightning",
+      "device": "cpu",
+      "status": "passed",
+      "controlled_application": true,
+      "applied": "num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "applied_config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "runtime_status": "runtime_verified",
+      "elapsed_s": 4.684080800041556,
+      "training": {
+        "epochs": 5,
+        "global_step": 80,
+        "finished": true
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "torch.utils.data.dataloader.DataLoader",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "mismatches": [],
+        "controlled_config": {
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        }
+      },
+      "pipeline_runtime": {
+        "supplied_batch": null,
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "features",
+              "targets"
+            ],
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": true,
+        "observed_sequence_lengths": [],
+        "dynamic_padding_observed": null,
+        "mismatches": [],
+        "expected_mismatch": false
+      },
+      "integration": {
+        "framework": "lightning",
+        "framework_version": "2.6.6",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_verified",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=0, pin_memory=False",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "proposed_changes": [],
+        "shared_settings": [
+          "batch_size",
+          "drop_last",
+          "dataset",
+          "sampler",
+          "collate_fn"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "strategy",
+          "devices",
+          "callbacks",
+          "logger"
+        ],
+        "warnings": [
+          "APDO measured only the DataLoader returned by train_dataloader(); it did not call Trainer.fit and did not measure the model or Lightning training loop.",
+          "The DataModule was not modified. Apply the recommendation by returning result.build_dataloader() from train_dataloader() or by applying result.best_config to your own loader construction.",
+          "Only train_dataloader() is in scope; validation, test, and predict loaders are not measured or updated.",
+          "Lightning may wrap the loader, replace its sampler, inject callbacks, or move batches to the device; these runtime effects were not verified."
+        ],
+        "framework_arguments": {},
+        "baseline_alignment": {
+          "status": "not_applicable",
+          "fields": {
+            "datamodule_prepared": false,
+            "trainer_attached": false,
+            "use_distributed_sampler": null
+          },
+          "normalizations": [],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "structural_only",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "loader configuration applied through build_dataloader()"
+          ],
+          "unverified": [
+            "Lightning Trainer loader wrapping",
+            "Lightning sampler replacement",
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "validation, test, and predict loaders",
+            "callbacks that mutate batches or loaders",
+            "device transfer behavior"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_verified",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "torch.utils.data.dataloader.DataLoader",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "mismatches": [],
+          "controlled_config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "supplied_batch": null,
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "features",
+                "targets"
+              ],
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": true,
+          "observed_sequence_lengths": [],
+          "dynamic_padding_observed": null,
+          "expected_mismatch": false
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "validation, test, and predict loaders",
+          "active Trainer lifecycle",
+          "Trainer.use_distributed_sampler=True"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [],
+        "details": {
+          "datamodule_class": "__main__._lightning_classes.<locals>.SlowDataModule",
+          "trainer_attached": false,
+          "datamodule_prepared": false,
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          }
+        }
+      },
+      "recommended": "num_workers=0, pin_memory=False",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\lightning_controlled_application-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\lightning_controlled_application-cpu.html",
+      "report_json_sha256": "c8f169086ddfedb95a1c4de2c646f35f93925d7d9704ed5bf3e5c7627ada8c9d",
+      "report_html_sha256": "6b1302d8dd4c6b25874e5903b636a29a5f1793c425bd25415a829191dcda3399"
+    },
+    {
+      "scenario": "transformers_fixed_length",
+      "framework": "transformers",
+      "device": "cpu",
+      "status": "passed",
+      "controlled_application": false,
+      "applied": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "applied_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "runtime_status": "runtime_verified",
+      "training_arguments": {
+        "remove_unused_columns": false,
+        "train_sampling_strategy": "sequential"
+      },
+      "elapsed_s": 10.745442499988712,
+      "training": {
+        "epochs": 3.0,
+        "global_step": 48,
+        "loss": null
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "mismatches": []
+      },
+      "pipeline_runtime": {
+        "supplied_batch": {
+          "kind": "dict",
+          "keys": [
+            "attention_mask",
+            "extra",
+            "input_ids",
+            "labels"
+          ],
+          "sequence_length": 16,
+          "batch_size": 8
+        },
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 16,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 16,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 16,
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": true,
+        "observed_sequence_lengths": [
+          16
+        ],
+        "dynamic_padding_observed": null,
+        "mismatches": [],
+        "expected_mismatch": false
+      },
+      "integration": {
+        "framework": "transformers",
+        "framework_version": "5.14.1",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_verified",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "proposed_changes": [
+          {
+            "setting": "dataloader_num_workers",
+            "original": 0,
+            "recommended": 2
+          },
+          {
+            "setting": "dataloader_prefetch_factor",
+            "original": null,
+            "recommended": 2
+          },
+          {
+            "setting": "dataloader_persistent_workers",
+            "original": false,
+            "recommended": true
+          }
+        ],
+        "shared_settings": [
+          "batch_size",
+          "dataset",
+          "sampler",
+          "collate_fn",
+          "dataloader_drop_last"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "device",
+          "seed",
+          "gradient_accumulation_steps",
+          "max_steps"
+        ],
+        "warnings": [
+          "APDO measured only the supplied DataLoader; it did not create a Trainer, run training, or measure model, optimizer, scheduler, or precision behavior.",
+          "TrainingArguments are not modified in place. Call result.build_training_arguments() and pass the returned object to Trainer.",
+          "Only the training DataLoader is in scope. TrainingArguments dataloader_* settings also apply to evaluation loaders, so evaluation loader behavior can change without evaluation measurement."
+        ],
+        "framework_arguments": {
+          "original": {
+            "dataloader_num_workers": 0,
+            "dataloader_prefetch_factor": null,
+            "dataloader_persistent_workers": false,
+            "dataloader_pin_memory": false
+          },
+          "recommended": {
+            "dataloader_num_workers": 2,
+            "dataloader_prefetch_factor": 2,
+            "dataloader_persistent_workers": true
+          }
+        },
+        "baseline_alignment": {
+          "status": "aligned",
+          "fields": {
+            "loader_batch_size": 8,
+            "per_device_train_batch_size": 8,
+            "loader_drop_last": false,
+            "dataloader_drop_last": false,
+            "train_sampling_strategy": "sequential",
+            "loader_sampler": "SequentialSampler",
+            "loader_sampler_generator": null,
+            "data_seed": 42,
+            "seed": 42,
+            "gradient_accumulation_steps": 1,
+            "world_size": 1,
+            "effective_train_batch_size": 8,
+            "loader_config": {
+              "num_workers": 0,
+              "pin_memory": false,
+              "prefetch_factor": null,
+              "persistent_workers": false
+            }
+          },
+          "normalizations": [
+            "The Trainer may seed RandomSampler from data_seed; the supplied loader sampler has no generator, so exact permutation identity is not confirmed."
+          ],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "user_asserted",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "TrainingArguments train_sampling_strategy",
+            "batch_size",
+            "drop_last",
+            "sampler_class",
+            "dataset_length",
+            "collate_fn",
+            "shuffle",
+            "remove_unused_columns"
+          ],
+          "unverified": [
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "remove_unused_columns effects",
+            "sampler permutation and generator seed",
+            "evaluation, test, and prediction loaders",
+            "custom Trainer loader overrides",
+            "asserted dynamic padding semantics were not independently verified"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_verified",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "mismatches": [],
+          "supplied_batch": {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 16,
+            "batch_size": 8
+          },
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 16,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 16,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 16,
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": true,
+          "observed_sequence_lengths": [
+            16
+          ],
+          "dynamic_padding_observed": null,
+          "expected_mismatch": false
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "Trainer evaluation, test, and prediction loaders",
+          "Custom Trainer loader overrides",
+          "Accelerate-prepared loaders"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [
+          "TrainingArguments dataloader_* settings apply to evaluation loaders as well.",
+          "Evaluation loader throughput, sampler behavior, and column removal were not measured or validated."
+        ],
+        "details": {
+          "training_arguments_class": "transformers.training_args.TrainingArguments",
+          "supported_fields": [
+            "num_workers",
+            "persistent_workers",
+            "pin_memory",
+            "prefetch_factor"
+          ],
+          "unsupported_fields": [],
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          },
+          "effective_train_batch_size": 8
+        }
+      },
+      "recommended": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "confirmed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_fixed_length-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_fixed_length-cpu.html",
+      "report_json_sha256": "1a2b1c1395b78d03a1da54fcf6a2562ac6ed49b8aac23cc0012f06946f0d4272",
+      "report_html_sha256": "3e20a15e263adc3ad0a5539c682b7954d46eff525fe6ff3ebc2ce114056dcede"
+    },
+    {
+      "scenario": "transformers_dynamic_padding",
+      "framework": "transformers",
+      "device": "cpu",
+      "status": "passed",
+      "controlled_application": false,
+      "applied": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "applied_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "runtime_status": "runtime_verified",
+      "training_arguments": {
+        "remove_unused_columns": false,
+        "train_sampling_strategy": "sequential"
+      },
+      "elapsed_s": 33.27937440003734,
+      "training": {
+        "epochs": 3.0,
+        "global_step": 48,
+        "loss": null
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "mismatches": []
+      },
+      "pipeline_runtime": {
+        "supplied_batch": {
+          "kind": "dict",
+          "keys": [
+            "attention_mask",
+            "extra",
+            "input_ids",
+            "labels"
+          ],
+          "sequence_length": 8,
+          "batch_size": 8
+        },
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 12,
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": true,
+        "observed_sequence_lengths": [
+          8,
+          12,
+          16,
+          20,
+          24
+        ],
+        "dynamic_padding_observed": true,
+        "mismatches": [],
+        "expected_mismatch": false
+      },
+      "integration": {
+        "framework": "transformers",
+        "framework_version": "5.14.1",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_verified",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "proposed_changes": [
+          {
+            "setting": "dataloader_num_workers",
+            "original": 0,
+            "recommended": 2
+          },
+          {
+            "setting": "dataloader_prefetch_factor",
+            "original": null,
+            "recommended": 2
+          },
+          {
+            "setting": "dataloader_persistent_workers",
+            "original": false,
+            "recommended": true
+          }
+        ],
+        "shared_settings": [
+          "batch_size",
+          "dataset",
+          "sampler",
+          "collate_fn",
+          "dataloader_drop_last"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "device",
+          "seed",
+          "gradient_accumulation_steps",
+          "max_steps"
+        ],
+        "warnings": [
+          "APDO measured only the supplied DataLoader; it did not create a Trainer, run training, or measure model, optimizer, scheduler, or precision behavior.",
+          "TrainingArguments are not modified in place. Call result.build_training_arguments() and pass the returned object to Trainer.",
+          "Only the training DataLoader is in scope. TrainingArguments dataloader_* settings also apply to evaluation loaders, so evaluation loader behavior can change without evaluation measurement."
+        ],
+        "framework_arguments": {
+          "original": {
+            "dataloader_num_workers": 0,
+            "dataloader_prefetch_factor": null,
+            "dataloader_persistent_workers": false,
+            "dataloader_pin_memory": false
+          },
+          "recommended": {
+            "dataloader_num_workers": 2,
+            "dataloader_prefetch_factor": 2,
+            "dataloader_persistent_workers": true
+          }
+        },
+        "baseline_alignment": {
+          "status": "aligned",
+          "fields": {
+            "loader_batch_size": 8,
+            "per_device_train_batch_size": 8,
+            "loader_drop_last": false,
+            "dataloader_drop_last": false,
+            "train_sampling_strategy": "sequential",
+            "loader_sampler": "SequentialSampler",
+            "loader_sampler_generator": null,
+            "data_seed": 42,
+            "seed": 42,
+            "gradient_accumulation_steps": 1,
+            "world_size": 1,
+            "effective_train_batch_size": 8,
+            "loader_config": {
+              "num_workers": 0,
+              "pin_memory": false,
+              "prefetch_factor": null,
+              "persistent_workers": false
+            }
+          },
+          "normalizations": [
+            "The Trainer may seed RandomSampler from data_seed; the supplied loader sampler has no generator, so exact permutation identity is not confirmed."
+          ],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "user_asserted",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "TrainingArguments train_sampling_strategy",
+            "batch_size",
+            "drop_last",
+            "sampler_class",
+            "dataset_length",
+            "collate_fn",
+            "shuffle",
+            "remove_unused_columns"
+          ],
+          "unverified": [
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "remove_unused_columns effects",
+            "sampler permutation and generator seed",
+            "evaluation, test, and prediction loaders",
+            "custom Trainer loader overrides",
+            "asserted dynamic padding semantics were not independently verified"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_verified",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "mismatches": [],
+          "supplied_batch": {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 8,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 8,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 12,
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": true,
+          "observed_sequence_lengths": [
+            8,
+            12,
+            16,
+            20,
+            24
+          ],
+          "dynamic_padding_observed": true,
+          "expected_mismatch": false
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "Trainer evaluation, test, and prediction loaders",
+          "Custom Trainer loader overrides",
+          "Accelerate-prepared loaders"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [
+          "TrainingArguments dataloader_* settings apply to evaluation loaders as well.",
+          "Evaluation loader throughput, sampler behavior, and column removal were not measured or validated."
+        ],
+        "details": {
+          "training_arguments_class": "transformers.training_args.TrainingArguments",
+          "supported_fields": [
+            "num_workers",
+            "persistent_workers",
+            "pin_memory",
+            "prefetch_factor"
+          ],
+          "unsupported_fields": [],
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          },
+          "effective_train_batch_size": 8
+        }
+      },
+      "recommended": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "confirmed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_dynamic_padding-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_dynamic_padding-cpu.html",
+      "report_json_sha256": "6ea0311e0889431d1c4672f6fea0b94766f52d3b760801078321f57f2968bbd6",
+      "report_html_sha256": "7c5f44de5a7dfa27c9e359f5d8e6350f4f65cdfbfaed59facc4ffc0adc000827"
+    },
+    {
+      "scenario": "transformers_controlled_application",
+      "framework": "transformers",
+      "device": "cpu",
+      "status": "passed",
+      "controlled_application": true,
+      "applied": "num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+      "applied_config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "runtime_status": "runtime_verified",
+      "training_arguments": {
+        "remove_unused_columns": false,
+        "train_sampling_strategy": "sequential"
+      },
+      "elapsed_s": 7.407347900094464,
+      "training": {
+        "epochs": 5.0,
+        "global_step": 80,
+        "loss": null
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "mismatches": [],
+        "controlled_config": {
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        }
+      },
+      "pipeline_runtime": {
+        "supplied_batch": {
+          "kind": "dict",
+          "keys": [
+            "attention_mask",
+            "extra",
+            "input_ids",
+            "labels"
+          ],
+          "sequence_length": 8,
+          "batch_size": 8
+        },
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 12,
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": true,
+        "observed_sequence_lengths": [
+          8,
+          12,
+          16,
+          20,
+          24
+        ],
+        "dynamic_padding_observed": true,
+        "mismatches": [],
+        "expected_mismatch": false
+      },
+      "integration": {
+        "framework": "transformers",
+        "framework_version": "5.14.1",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_verified",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": true
+        },
+        "proposed_changes": [],
+        "shared_settings": [
+          "batch_size",
+          "dataset",
+          "sampler",
+          "collate_fn",
+          "dataloader_drop_last"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "device",
+          "seed",
+          "gradient_accumulation_steps",
+          "max_steps"
+        ],
+        "warnings": [
+          "APDO measured only the supplied DataLoader; it did not create a Trainer, run training, or measure model, optimizer, scheduler, or precision behavior.",
+          "TrainingArguments are not modified in place. Call result.build_training_arguments() and pass the returned object to Trainer.",
+          "Only the training DataLoader is in scope. TrainingArguments dataloader_* settings also apply to evaluation loaders, so evaluation loader behavior can change without evaluation measurement."
+        ],
+        "framework_arguments": {
+          "original": {
+            "dataloader_num_workers": 0,
+            "dataloader_prefetch_factor": null,
+            "dataloader_persistent_workers": false,
+            "dataloader_pin_memory": false
+          },
+          "recommended": {}
+        },
+        "baseline_alignment": {
+          "status": "aligned",
+          "fields": {
+            "loader_batch_size": 8,
+            "per_device_train_batch_size": 8,
+            "loader_drop_last": false,
+            "dataloader_drop_last": false,
+            "train_sampling_strategy": "sequential",
+            "loader_sampler": "SequentialSampler",
+            "loader_sampler_generator": null,
+            "data_seed": 42,
+            "seed": 42,
+            "gradient_accumulation_steps": 1,
+            "world_size": 1,
+            "effective_train_batch_size": 8,
+            "loader_config": {
+              "num_workers": 0,
+              "pin_memory": false,
+              "prefetch_factor": null,
+              "persistent_workers": false
+            }
+          },
+          "normalizations": [
+            "The Trainer may seed RandomSampler from data_seed; the supplied loader sampler has no generator, so exact permutation identity is not confirmed."
+          ],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "user_asserted",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "TrainingArguments train_sampling_strategy",
+            "batch_size",
+            "drop_last",
+            "sampler_class",
+            "dataset_length",
+            "collate_fn",
+            "shuffle",
+            "remove_unused_columns"
+          ],
+          "unverified": [
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "remove_unused_columns effects",
+            "sampler permutation and generator seed",
+            "evaluation, test, and prediction loaders",
+            "custom Trainer loader overrides",
+            "asserted dynamic padding semantics were not independently verified"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_verified",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "mismatches": [],
+          "controlled_config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "supplied_batch": {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 8,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 8,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "extra",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 12,
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": true,
+          "observed_sequence_lengths": [
+            8,
+            12,
+            16,
+            20,
+            24
+          ],
+          "dynamic_padding_observed": true,
+          "expected_mismatch": false
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "Trainer evaluation, test, and prediction loaders",
+          "Custom Trainer loader overrides",
+          "Accelerate-prepared loaders"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [
+          "TrainingArguments dataloader_* settings apply to evaluation loaders as well.",
+          "Evaluation loader throughput, sampler behavior, and column removal were not measured or validated."
+        ],
+        "details": {
+          "training_arguments_class": "transformers.training_args.TrainingArguments",
+          "supported_fields": [
+            "num_workers",
+            "persistent_workers",
+            "pin_memory",
+            "prefetch_factor"
+          ],
+          "unsupported_fields": [],
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          },
+          "effective_train_batch_size": 8
+        }
+      },
+      "recommended": "num_workers=0, pin_memory=False",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_controlled_application-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_controlled_application-cpu.html",
+      "report_json_sha256": "77f7a3e30545359bec1dad843b5033105ef1517bd8627cdb533c8f280e2ac140",
+      "report_html_sha256": "470e4c5a6a404b65ab8967bd991a9527878a5c96548f6f66f0d00fcac4756e49"
+    },
+    {
+      "scenario": "transformers_column_removal",
+      "framework": "transformers",
+      "device": "cpu",
+      "status": "expected_mismatch",
+      "controlled_application": false,
+      "applied": "num_workers=0, pin_memory=False",
+      "applied_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "runtime_status": "runtime_mismatch",
+      "training_arguments": {
+        "remove_unused_columns": true,
+        "train_sampling_strategy": "sequential"
+      },
+      "elapsed_s": 0.38868500001262873,
+      "training": {
+        "epochs": 1.0,
+        "global_step": 16,
+        "loss": null
+      },
+      "runtime_application": {
+        "status": "runtime_verified",
+        "matched": true,
+        "observed": {
+          "loader_type": "torch.utils.data.dataloader.DataLoader",
+          "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "expected": {
+          "batch_size": 8,
+          "drop_last": false,
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "mismatches": []
+      },
+      "pipeline_runtime": {
+        "supplied_batch": {
+          "kind": "dict",
+          "keys": [
+            "attention_mask",
+            "extra",
+            "input_ids",
+            "labels"
+          ],
+          "sequence_length": 8,
+          "batch_size": 8
+        },
+        "captured_batches": [
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 12,
+            "batch_size": 8
+          }
+        ],
+        "batch_keys_match": false,
+        "observed_sequence_lengths": [
+          8,
+          12,
+          16,
+          20,
+          24
+        ],
+        "dynamic_padding_observed": true,
+        "mismatches": [
+          "batch keys: supplied ['attention_mask', 'extra', 'input_ids', 'labels'], actual ['attention_mask', 'input_ids', 'labels']"
+        ],
+        "expected_mismatch": true
+      },
+      "integration": {
+        "framework": "transformers",
+        "framework_version": "5.14.1",
+        "integration_version": "2",
+        "compatibility_status": "verified",
+        "measurement_scope": "single_process_single_device_data_loading",
+        "application_scope": "loader_only",
+        "application_status": "runtime_mismatch",
+        "original_loader": "num_workers=0, pin_memory=False",
+        "recommended_loader": "num_workers=0, pin_memory=False",
+        "original_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "recommended_loader_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "proposed_changes": [],
+        "shared_settings": [
+          "batch_size",
+          "dataset",
+          "sampler",
+          "collate_fn",
+          "dataloader_drop_last"
+        ],
+        "unmodified_settings": [
+          "model",
+          "optimizer",
+          "lr_scheduler",
+          "precision",
+          "device",
+          "seed",
+          "gradient_accumulation_steps",
+          "max_steps"
+        ],
+        "warnings": [
+          "APDO measured only the supplied DataLoader; it did not create a Trainer, run training, or measure model, optimizer, scheduler, or precision behavior.",
+          "TrainingArguments are not modified in place. Call result.build_training_arguments() and pass the returned object to Trainer.",
+          "Only the training DataLoader is in scope. TrainingArguments dataloader_* settings also apply to evaluation loaders, so evaluation loader behavior can change without evaluation measurement."
+        ],
+        "framework_arguments": {
+          "original": {
+            "dataloader_num_workers": 0,
+            "dataloader_prefetch_factor": null,
+            "dataloader_persistent_workers": false,
+            "dataloader_pin_memory": false
+          },
+          "recommended": {}
+        },
+        "baseline_alignment": {
+          "status": "aligned",
+          "fields": {
+            "loader_batch_size": 8,
+            "per_device_train_batch_size": 8,
+            "loader_drop_last": false,
+            "dataloader_drop_last": false,
+            "train_sampling_strategy": "sequential",
+            "loader_sampler": "SequentialSampler",
+            "loader_sampler_generator": null,
+            "data_seed": 42,
+            "seed": 42,
+            "gradient_accumulation_steps": 1,
+            "world_size": 1,
+            "effective_train_batch_size": 8,
+            "loader_config": {
+              "num_workers": 0,
+              "pin_memory": false,
+              "prefetch_factor": null,
+              "persistent_workers": false
+            }
+          },
+          "normalizations": [
+            "The Trainer may seed RandomSampler from data_seed; the supplied loader sampler has no generator, so exact permutation identity is not confirmed."
+          ],
+          "mismatches": []
+        },
+        "pipeline_fidelity": {
+          "status": "user_asserted",
+          "verified": [
+            "loader batch size",
+            "loader drop_last",
+            "loader sampler class",
+            "TrainingArguments train_sampling_strategy",
+            "batch_size",
+            "drop_last",
+            "sampler_class",
+            "dataset_length",
+            "collate_fn",
+            "shuffle",
+            "remove_unused_columns"
+          ],
+          "unverified": [
+            "dataset identity and content",
+            "collate_fn behavior",
+            "dynamic padding semantics",
+            "remove_unused_columns effects",
+            "sampler permutation and generator seed",
+            "evaluation, test, and prediction loaders",
+            "custom Trainer loader overrides",
+            "asserted dynamic padding semantics were not independently verified"
+          ],
+          "mismatches": []
+        },
+        "runtime_application": {
+          "status": "runtime_mismatch",
+          "matched": true,
+          "observed": {
+            "loader_type": "torch.utils.data.dataloader.DataLoader",
+            "wrapper_type": "accelerate.data_loader.DataLoaderShard",
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "expected": {
+            "batch_size": 8,
+            "drop_last": false,
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "mismatches": [
+            "batch keys: supplied ['attention_mask', 'extra', 'input_ids', 'labels'], actual ['attention_mask', 'input_ids', 'labels']"
+          ],
+          "supplied_batch": {
+            "kind": "dict",
+            "keys": [
+              "attention_mask",
+              "extra",
+              "input_ids",
+              "labels"
+            ],
+            "sequence_length": 8,
+            "batch_size": 8
+          },
+          "captured_batches": [
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 8,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 8,
+              "batch_size": 8
+            },
+            {
+              "kind": "dict",
+              "keys": [
+                "attention_mask",
+                "input_ids",
+                "labels"
+              ],
+              "sequence_length": 12,
+              "batch_size": 8
+            }
+          ],
+          "batch_keys_match": false,
+          "observed_sequence_lengths": [
+            8,
+            12,
+            16,
+            20,
+            24
+          ],
+          "dynamic_padding_observed": true,
+          "expected_mismatch": true
+        },
+        "unsupported_features": [
+          "distributed or multi-device training",
+          "custom batch samplers",
+          "IterableDataset streaming",
+          "Trainer evaluation, test, and prediction loaders",
+          "Custom Trainer loader overrides",
+          "Accelerate-prepared loaders"
+        ],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [
+          "TrainingArguments dataloader_* settings apply to evaluation loaders as well.",
+          "Evaluation loader throughput, sampler behavior, and column removal were not measured or validated."
+        ],
+        "details": {
+          "training_arguments_class": "transformers.training_args.TrainingArguments",
+          "supported_fields": [
+            "num_workers",
+            "persistent_workers",
+            "pin_memory",
+            "prefetch_factor"
+          ],
+          "unsupported_fields": [],
+          "loader_isolation": {
+            "status": "verified",
+            "managed": [
+              "global_rng",
+              "sampler"
+            ],
+            "risks": [],
+            "reason": "Supported loader generator, sampler, batch sampler, and global RNG state are isolated for each trial. Undetected mutation inside arbitrary dataset or transform code cannot be excluded.",
+            "training_allowed": true
+          },
+          "effective_train_batch_size": 8
+        }
+      },
+      "recommended": "num_workers=0, pin_memory=False",
+      "original": "num_workers=0, pin_memory=False",
+      "validation_status": "regression",
+      "report_json": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_column_removal-cpu.json",
+      "report_html": "benchmarks\\results\\integrations-v0.6.1-cpu\\transformers_column_removal-cpu.html",
+      "report_json_sha256": "66393697dc208ef492d02066b43c1d732d1b50cceac7a6468c15668256d8f9ca",
+      "report_html_sha256": "3053a29be9617bd789f54a85b09ba2d7fc42e193c67a1f9f5b89af0fc7a017dd"
+    }
+  ]
+}

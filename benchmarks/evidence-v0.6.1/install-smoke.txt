@@ -1,0 +1,13 @@
+APDO v0.6.1 clean wheel installation smoke test
+
+Environment: temporary virtual environment with system site packages available for PyTorch.
+Installed artifact: apdo-0.6.1-py3-none-any.whl
+Install mode: pip install --no-deps
+
+Checks:
+- apdo.__version__: 0.6.1
+- integration protocol: 2
+- import path: <temp-venv>/Lib/site-packages/apdo/__init__.py
+- CLI: apdo 0.6.1
+
+Result: passed.

@@ -1,0 +1,24 @@
+APDO v0.6.1 build metadata
+
+Build command: python -m build --outdir dist-v0.6.1
+Build result: Successfully built apdo-0.6.1.tar.gz and apdo-0.6.1-py3-none-any.whl
+Twine command: python -m twine check dist-v0.6.1/apdo-0.6.1-py3-none-any.whl dist-v0.6.1/apdo-0.6.1.tar.gz
+Twine result: PASSED for wheel and sdist
+
+Distribution: apdo-0.6.1-py3-none-any.whl
+Bytes: 114901
+SHA-256: 0b40d64214fc78e14e33eaea31c682e6bf726453b6b557d7ca397bb1ed5e05ca
+
+Distribution: apdo-0.6.1.tar.gz
+Bytes: 211501
+SHA-256: 03dcd05dc181961eb0489b4ae1fa0f28c71951fb4edffe59294aa01bb6823aeb
+
+Metadata checks:
+- Name: apdo
+- Version: 0.6.1
+- Requires-Dist: torch>=2.10
+- Extras: dev, integrations, lightning, transformers
+- Wheel contains apdo/integrations/__init__.py
+- Wheel contains apdo/integrations/_compat.py
+- Wheel contains apdo/integrations/lightning.py
+- Wheel contains apdo/integrations/transformers.py
