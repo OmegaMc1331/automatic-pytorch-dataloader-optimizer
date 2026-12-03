@@ -465,18 +465,20 @@ def _break_even(
     planned_epochs: int,
     deltas: tuple[float, float, float],
 ) -> tuple[float | None, int | None, float | None]:
-    if cost <= 0.0:
-        return 0.0, 0, 0.0
     required = cost / planned_sessions
     delta_fixed, delta_first, delta_subsequent = deltas
     at_first_epoch = delta_fixed + delta_first
     savings_per_session = delta_fixed + delta_first + (planned_epochs - 1) * delta_subsequent
     break_even_sessions = cost / savings_per_session if savings_per_session > 0.0 else None
 
-    if at_first_epoch >= required:
+    if at_first_epoch <= 0.0 and delta_subsequent <= 0.0:
+        return None, None, break_even_sessions
+    if at_first_epoch > 0.0 and at_first_epoch >= required:
         return 1.0, 1, break_even_sessions
     if delta_subsequent <= 0.0:
         return None, None, break_even_sessions
+    if at_first_epoch == 0.0 and required <= 0.0:
+        return 2.0, 2, break_even_sessions
     epochs = 1.0 + (required - at_first_epoch) / delta_subsequent
     return max(1.0, epochs), max(1, math.ceil(epochs)), break_even_sessions
 

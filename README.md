@@ -16,7 +16,7 @@ DataLoader throughput depends on the dataset, storage, preprocessing cost, CPU t
 
 APDO runs the real loader, records repeated measurements, validates the search recommendation with fresh measurements, and retains the initial configuration when a gain is not confirmed. It does not estimate performance from hardware specifications and does not call a cloud service.
 
-## Features in v0.6.0
+## Features in v0.6.1
 
 - Optimizes a map-style dataset with a batch size, an existing `DataLoader`, or a config-aware loader factory.
 - Measures repeated epochs in one trial and reports iterator initialization, first-batch acquisition, worker shutdown, loader cleanup, epoch transitions, sustained throughput, and total trial wall separately.
@@ -41,23 +41,25 @@ APDO runs the real loader, records repeated measurements, validates the search r
 - Supports an opt-in local JSON cache (`off`, `hint`, `revalidate`) whose hits prioritize or directly revalidate a recommendation but never replace fresh validation.
 - Supports custom sample counting for unusual collate functions.
 - Provides optional Lightning `LightningDataModule` and Transformers `TrainingArguments` adapters that reuse the same optimizer, record framework versions and compatibility status, and never modify model, optimizer, scheduler, precision, or device policy.
+- Verifies Transformers baseline alignment before measurement, reports unsupported integration features, separates loader-only scope from evaluation effects, and records runtime loader settings observed in real framework training.
+- Supports structural or user-asserted pipeline contracts for dynamic padding, column removal, dataset identity, collate functions, and sampler behavior without claiming unverified semantics.
 - Generates a schema-v5 JSON report and a self-contained HTML report with lifecycle timing, comparability, search trace, budget, profitability, cache, training metrics, reproducibility, validation, ranking, execution order, environment, method, and limitations.
 - Provides six deterministic local workloads, including startup-bound, compute-bound, and real training workloads, without adding slow benchmarks to CI.
 
 ## Installation
 
-v0.6.0 is distributed through GitHub Releases. PyPI publication is not part of this release.
+v0.6.1 is distributed through GitHub Releases. PyPI publication is not part of this release.
 
 ```bash
-pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.0"
+pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.1"
 ```
 
 Optional framework adapters:
 
 ```bash
-pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.0"
-pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.0"
-pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.0"
+pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.1"
+pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.1"
+pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.6.1"
 ```
 
 For development from a clone:
@@ -239,7 +241,7 @@ print(result.summary())
 optimized_train_loader = result.build_dataloader()
 ```
 
-`optimize_datamodule` calls `datamodule.train_dataloader()` once, measures that standard single-process `DataLoader`, and returns an `IntegrationResult`. The adapter does not call `Trainer.fit` and does not modify the DataModule. Apply the recommendation by returning `result.build_dataloader()` from `train_dataloader()` or by applying `result.best_config` in your own loader construction.
+`optimize_datamodule` calls `datamodule.train_dataloader()` once, measures that standard single-process `DataLoader`, and returns an `IntegrationResult`. The adapter does not call `Trainer.fit` and does not modify the DataModule. Apply the recommendation by returning `result.build_dataloader()` from `train_dataloader()` or by applying `result.best_config` in your own loader construction. A DataModule that defines `setup()` must be prepared first, or the call must explicitly pass `datamodule_prepared=True`. An attached Lightning `Trainer` that is training or using `use_distributed_sampler=True` is rejected.
 
 ### Transformers
 
@@ -451,7 +453,7 @@ Useful options:
 JSON reports use schema version 5 and include:
 
 - APDO version, start time, duration, protocol version 6.0, benchmark mode, epochs, seed, rounds, timing profile, selection metric, comparability policy, search strategy, cache policy, budget state, and executed search/validation orders.
-- Optional integration metadata covering framework and version, compatibility and application status, measurement scope, original and recommended loader configuration, proposed framework-setting changes, shared and unmodified settings, and warnings.
+- Optional integration metadata covering framework and version, integration protocol `2`, compatibility and application status, baseline alignment, pipeline fidelity, runtime application evidence, unsupported features, evaluation scope and side effects, measurement scope, original and recommended loader configuration, proposed framework-setting changes, shared and unmodified settings, and warnings.
 - Lifecycle timing for construction, iterator initialization, first batch, worker shutdown, loader cleanup, total trial wall, sustained throughput, and amortized throughput.
 - Search strategy, per-stage candidate statuses, budget status and category timing, profitability bounds, and cache status.
 - Batch structure and optional sample-fingerprint comparability results.
@@ -513,8 +515,8 @@ Generated data and reports are written to ignored directories under `benchmarks/
 Framework integrations have a separate qualification runner that measures a controlled loader and executes real Lightning and Transformers training steps with the recommended settings:
 
 ```bash
-python benchmarks/qualify_integrations.py --device cpu --framework all
-python benchmarks/qualify_integrations.py --device cuda --framework all
+python benchmarks/qualify_integrations.py --profile full --device cpu --framework all
+python benchmarks/qualify_integrations.py --profile full --device cuda --framework all --rounds 2 --max-workers 1
 ```
 
 Install the optional adapters first with `python -m pip install -e ".[integrations]"`.
@@ -550,6 +552,7 @@ python -m twine check dist/*
 - v0.5.0 adds adaptive screening, cooperative budget categories and validation reservation, profitability estimates, an opt-in local JSON cache, search traces, schema version 5, and protocol version 5.0.
 - v0.5.1 corrects net economic accounting, adds lifecycle-aware projections and paired uncertainty, makes selection-metric handling truthful in the search trace, distinguishes blocked budget trials from exhaustion, hardens cache revalidation and identity, and records protocol version 5.1.
 - v0.6.0 adds optional Lightning and Transformers adapters, framework-aware cache identity, paired mean lifecycle economics with bootstrap mean intervals, and protocol version 6.0. It does not add distributed training support.
+- v0.6.1 hardens the optional integrations: Transformers baseline alignment and loader-only scope, structural or user-asserted pipeline contracts, runtime application evidence, explicit evaluation effects, Lightning prepared-DataModule and distributed-sampler guards, zero-cost break-even corrections, and integration protocol `2`.
 - The grid or adaptive search, bootstrap selection, memory guard, CUDA transfer measurement, CLI, and reports remain available.
 - Only map-style datasets with `__len__` and `__getitem__` are supported.
 - Loader mode measures data loading; it does not measure model training. Training mode measures the user-supplied model step, so model architecture and device work affect the result.
@@ -558,7 +561,9 @@ python -m twine check dist/*
 - Training mode refuses loaders whose detected isolation status is not reproducible enough. Factory-managed state is the user's responsibility.
 - `max_ram_gb` is a sampled guard, not a hard memory limit.
 - macOS is not covered by CI in this release.
-- Lightning and Transformers integrations support one process and one device. DDP, FSDP, DeepSpeed, Accelerate-prepared loaders, and multi-GPU launches are out of scope for v0.6.0.
+- Lightning and Transformers integrations support one process and one device. DDP, FSDP, DeepSpeed, Accelerate-prepared loaders, and multi-GPU launches are out of scope for v0.6.1.
+- Integration pipeline checks are structural or user-asserted; arbitrary collate, dataset, and model-input semantics are not proven. Transformers evaluation loaders are out of scope.
+- CUDA qualification on Windows uses `--rounds 2 --max-workers 1` because repeated worker startup can hang under pagefile pressure; the full worker search is qualified on CPU.
 
 See `CHANGELOG.md` for release history. Licensed under MIT.
 

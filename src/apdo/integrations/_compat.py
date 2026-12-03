@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib import metadata
 from typing import Any
 
@@ -21,8 +21,24 @@ from apdo.errors import (
 from apdo.loader import LoaderTemplate
 from apdo.report import OptimizationResult
 
-INTEGRATION_PROTOCOL_VERSION = "1"
+INTEGRATION_PROTOCOL_VERSION = "2"
 MEASUREMENT_SCOPE = "single_process_single_device_data_loading"
+APPLICATION_SCOPE = "loader_only"
+PIPELINE_FIDELITY_STATUSES = (
+    "structural_only",
+    "user_asserted",
+    "verified",
+    "mismatch",
+    "unknown",
+)
+APPLICATION_STATUSES = (
+    "manual",
+    "no_changes",
+    "runtime_verified",
+    "runtime_mismatch",
+    "not_applied",
+    "blocked",
+)
 LOADER_FIELDS = ("num_workers", "pin_memory", "prefetch_factor", "persistent_workers")
 
 
@@ -210,13 +226,22 @@ def integration_payload(
     warnings: tuple[str, ...],
     framework_arguments: Mapping[str, Any] | None = None,
     details: Mapping[str, Any] | None = None,
+    baseline_alignment: Mapping[str, Any] | None = None,
+    pipeline_fidelity: Mapping[str, Any] | None = None,
+    runtime_application: Mapping[str, Any] | None = None,
+    unsupported_features: tuple[str, ...] = (),
+    evaluation_scope: str = "not_applicable",
+    evaluation_side_effects: tuple[str, ...] = (),
 ) -> dict[str, Any]:
+    if application_status not in APPLICATION_STATUSES:
+        raise ConfigurationError(f"unknown application status {application_status!r}")
     return {
         "framework": framework,
         "framework_version": framework_version,
         "integration_version": INTEGRATION_PROTOCOL_VERSION,
         "compatibility_status": compatibility_status,
         "measurement_scope": MEASUREMENT_SCOPE,
+        "application_scope": APPLICATION_SCOPE,
         "application_status": application_status,
         "original_loader": original_loader_config.describe(),
         "recommended_loader": recommended_loader_config.describe(),
@@ -227,6 +252,12 @@ def integration_payload(
         "unmodified_settings": list(unmodified_settings),
         "warnings": list(warnings),
         "framework_arguments": dict(framework_arguments or {}),
+        "baseline_alignment": dict(baseline_alignment or {}),
+        "pipeline_fidelity": dict(pipeline_fidelity or {}),
+        "runtime_application": dict(runtime_application or {}),
+        "unsupported_features": list(unsupported_features),
+        "evaluation_scope": evaluation_scope,
+        "evaluation_side_effects": list(evaluation_side_effects),
         "details": dict(details or {}),
     }
 
@@ -244,8 +275,6 @@ def compose_cache_identity_context(
 
 
 def attach_integration(result: OptimizationResult, payload: dict[str, Any]) -> OptimizationResult:
-    from dataclasses import replace
-
     return replace(result, integration=payload)
 
 
@@ -283,6 +312,23 @@ class IntegrationResult:
 
     def to_html(self, path: Any) -> None:
         self.optimization.to_html(path)
+
+    def record_runtime_application(
+        self, *, status: str, evidence: Mapping[str, Any]
+    ) -> IntegrationResult:
+        if status not in {"runtime_verified", "runtime_mismatch", "not_applied"}:
+            raise ConfigurationError(f"invalid runtime application status {status!r}")
+        integration = dict(self.optimization.integration or {})
+        runtime = dict(integration.get("runtime_application") or {})
+        runtime.update(dict(evidence))
+        runtime["status"] = status
+        integration["runtime_application"] = runtime
+        integration["application_status"] = status
+        return replace(
+            self,
+            optimization=replace(self.optimization, integration=integration),
+            application_status=status,
+        )
 
 
 def _safe_int(value: Any) -> int:

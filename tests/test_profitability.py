@@ -310,3 +310,60 @@ def test_summary_only_multi_epoch_projection_is_insufficient() -> None:
 
     assert result.status == "insufficient_data"
     assert "lifecycle" in result.reason.lower()
+
+
+def test_zero_cost_never_slower_candidate_has_no_break_even() -> None:
+    baseline = make_lifecycle_pass((10.0,) * 5, fixed_s=0.0)
+    candidate = make_lifecycle_pass((12.0,) * 5, fixed_s=0.0)
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=((baseline, candidate),),
+        optimization_cost_s=0.0,
+        planned_epochs=5,
+        planned_sessions=1,
+        epochs=5,
+    )
+
+    assert result.status == "not_profitable"
+    assert result.break_even_epochs is None
+    assert result.break_even_min_epochs is None
+    assert result.break_even_sessions is None
+
+
+def test_zero_cost_fixed_overhead_amortizes_to_a_finite_break_even() -> None:
+    baseline = make_lifecycle_pass((10.0,) * 5, fixed_s=0.0)
+    candidate = make_lifecycle_pass((8.0,) * 5, fixed_s=30.0)
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=((baseline, candidate),),
+        optimization_cost_s=0.0,
+        planned_epochs=20,
+        planned_sessions=1,
+        epochs=5,
+    )
+
+    assert result.break_even_epochs == pytest.approx(15.0)
+    assert result.break_even_min_epochs == 15
+    assert result.break_even_sessions == 0.0
+
+
+def test_zero_cost_equal_first_epoch_counts_first_positive_epoch() -> None:
+    baseline = make_lifecycle_pass((10.0,) * 3, fixed_s=0.0)
+    candidate = make_lifecycle_pass((10.0, 8.0, 8.0), fixed_s=0.0)
+
+    result = estimate(
+        baseline_summary=None,
+        optimized_summary=None,
+        paired_observations=((baseline, candidate),),
+        optimization_cost_s=0.0,
+        planned_epochs=3,
+        planned_sessions=1,
+        epochs=3,
+    )
+
+    assert result.break_even_epochs == pytest.approx(2.0)
+    assert result.break_even_min_epochs == 2

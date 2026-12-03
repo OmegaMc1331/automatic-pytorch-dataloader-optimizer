@@ -6,6 +6,7 @@ import pytest
 import torch
 from torch.utils.data import DataLoader, DistributedSampler, TensorDataset
 
+import apdo.integrations.transformers as transformers_integration
 from apdo.config import LoaderConfig
 from apdo.errors import IntegrationError, UnsupportedIntegrationError
 from apdo.integrations._compat import (
@@ -17,6 +18,7 @@ from apdo.integrations._compat import (
 from apdo.integrations.transformers import (
     _config_from_training_arguments,
     _training_argument_updates,
+    optimize_training_arguments,
 )
 from tests.helpers import make_measurement, make_result
 
@@ -125,3 +127,246 @@ def test_integration_errors_are_public() -> None:
     assert PublicIntegrationError is IntegrationError
     assert issubclass(IntegrationUnavailableError, ImportError)
     assert issubclass(UnsupportedIntegrationError, ValueError)
+
+
+def _training_arguments(tmp_path, **overrides):
+    transformers = pytest.importorskip("transformers")
+    values = {
+        "output_dir": str(tmp_path),
+        "use_cpu": True,
+        "report_to": [],
+        "per_device_train_batch_size": 8,
+        "dataloader_num_workers": 0,
+        "dataloader_pin_memory": False,
+        "remove_unused_columns": False,
+        "save_strategy": "no",
+        "logging_steps": 1,
+        "disable_tqdm": True,
+    }
+    values.update(overrides)
+    return transformers.TrainingArguments(**values)
+
+
+class _CollatorDataset(torch.utils.data.Dataset):
+    def __init__(self) -> None:
+        self.rows = [
+            {
+                "input_ids": torch.tensor([index % 8 + 1]),
+                "labels": torch.tensor([index % 8 + 1]),
+            }
+            for index in range(32)
+        ]
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
+        return self.rows[index]
+
+
+def _text_loader(*, batch_size=8, shuffle=True):
+    from transformers import default_data_collator
+
+    return DataLoader(
+        _CollatorDataset(),
+        batch_size=batch_size,
+        shuffle=shuffle,
+        collate_fn=default_data_collator,
+    )
+
+
+def test_transformers_rejects_batch_size_mismatch_before_benchmarking(tmp_path) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader(batch_size=4)
+
+    with pytest.raises(UnsupportedIntegrationError, match="batch size mismatch"):
+        optimize_training_arguments(args, loader, validation=False, rounds=2)
+
+
+def test_transformers_rejects_sampler_mismatch_before_benchmarking(tmp_path) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader(batch_size=8, shuffle=False)
+
+    with pytest.raises(UnsupportedIntegrationError, match="sampler mismatch"):
+        optimize_training_arguments(args, loader, validation=False, rounds=2)
+
+
+def test_transformers_rejects_training_scope(tmp_path) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader()
+
+    with pytest.raises(UnsupportedIntegrationError, match="behavior only"):
+        optimize_training_arguments(
+            args,
+            loader,
+            mode="training",
+            training_step_factory=lambda value: value,
+        )
+
+
+def _install_recommendation(monkeypatch, config: LoaderConfig) -> None:
+    def fake_optimize(**kwargs):
+        del kwargs
+        return make_result(
+            (make_measurement(config, (100.0, 100.0, 100.0)),),
+            config,
+            config,
+        )
+
+    monkeypatch.setattr(transformers_integration, "optimize", fake_optimize)
+
+
+def test_transformers_no_change_returns_original_arguments(tmp_path, monkeypatch) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader()
+    _install_recommendation(monkeypatch, LoaderConfig())
+
+    result = optimize_training_arguments(
+        args,
+        loader,
+        device="cpu",
+        rounds=2,
+        validation=False,
+        max_batches=2,
+        max_workers=1,
+    )
+
+    assert result.best_config == result.original_loader_config
+    assert result.training_argument_updates == {}
+    assert result.application_status == "no_changes"
+    assert result.build_training_arguments() is args
+    assert args.dataloader_num_workers == 0
+
+
+def test_transformers_applies_only_changed_normalized_fields(tmp_path, monkeypatch) -> None:
+    args = _training_arguments(tmp_path, dataloader_num_workers=2)
+    loader = _text_loader()
+    _install_recommendation(monkeypatch, LoaderConfig())
+
+    result = optimize_training_arguments(
+        args,
+        loader,
+        device="cpu",
+        rounds=2,
+        validation=False,
+        max_batches=2,
+        max_workers=1,
+    )
+
+    built = result.build_training_arguments()
+    assert args.dataloader_num_workers == 2
+    assert built is not args
+    assert built.dataloader_num_workers == 0
+    assert result.application_status == "manual"
+    assert "dataloader_pin_memory" not in result.training_argument_updates
+
+
+def test_transformers_pipeline_contract_is_user_asserted(tmp_path, monkeypatch) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader()
+    _install_recommendation(monkeypatch, LoaderConfig())
+
+    result = optimize_training_arguments(
+        args,
+        loader,
+        device="cpu",
+        rounds=2,
+        validation=False,
+        max_batches=2,
+        max_workers=1,
+        pipeline_contract={
+            "batch_size": 8,
+            "drop_last": False,
+            "sampler_class": "RandomSampler",
+            "dataset_length": 32,
+            "shuffle": True,
+            "remove_unused_columns": False,
+            "dynamic_padding": True,
+        },
+    )
+
+    fidelity = result.optimization.integration["pipeline_fidelity"]
+    assert fidelity["status"] == "user_asserted"
+    assert any("dynamic padding" in item for item in fidelity["unverified"])
+
+
+def test_transformers_pipeline_contract_mismatch_is_rejected(tmp_path) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader()
+
+    with pytest.raises(UnsupportedIntegrationError, match="pipeline_contract"):
+        optimize_training_arguments(
+            args,
+            loader,
+            pipeline_contract={"batch_size": 4},
+        )
+
+
+def test_lightning_rejects_training_scope() -> None:
+    from apdo.integrations.lightning import optimize_datamodule
+
+    pytest.importorskip("lightning")
+    datamodule = SimpleNamespace(
+        train_dataloader=lambda: DataLoader(TensorDataset(torch.arange(8)))
+    )
+
+    with pytest.raises(UnsupportedIntegrationError, match="behavior only"):
+        optimize_datamodule(
+            datamodule,
+            mode="training",
+            training_step_factory=lambda value: value,
+        )
+
+
+def test_lightning_rejects_active_trainer() -> None:
+    from apdo.integrations.lightning import optimize_datamodule
+
+    pytest.importorskip("lightning")
+    trainer = SimpleNamespace(training=True, use_distributed_sampler=False)
+    datamodule = SimpleNamespace(
+        trainer=trainer,
+        train_dataloader=lambda: DataLoader(TensorDataset(torch.arange(8))),
+    )
+
+    with pytest.raises(UnsupportedIntegrationError, match="active"):
+        optimize_datamodule(datamodule)
+
+
+def test_lightning_requires_explicit_datamodule_preparation() -> None:
+    from apdo.integrations.lightning import optimize_datamodule
+
+    pytest.importorskip("lightning")
+
+    class UnpreparedDataModule:
+        def setup(self, stage=None) -> None:
+            pass
+
+        def train_dataloader(self):
+            return DataLoader(TensorDataset(torch.arange(8)))
+
+    with pytest.raises(UnsupportedIntegrationError, match="setup"):
+        optimize_datamodule(UnpreparedDataModule())
+
+
+def test_integration_result_records_runtime_application() -> None:
+    config = LoaderConfig()
+    core = make_result((make_measurement(config, (100.0, 100.0, 100.0)),), config, config)
+    wrapped = IntegrationResult(
+        optimization=core,
+        framework="test",
+        framework_version="1",
+        original_loader_config=config,
+        recommended_loader_config=config,
+        compatibility_status="verified",
+        application_status="manual",
+    )
+
+    updated = wrapped.record_runtime_application(
+        status="runtime_verified",
+        evidence={"observed_num_workers": 0},
+    )
+
+    assert updated.application_status == "runtime_verified"
+    assert updated.optimization.integration["application_status"] == "runtime_verified"
+    assert updated.optimization.integration["runtime_application"]["status"] == "runtime_verified"
+    assert wrapped.application_status == "manual"

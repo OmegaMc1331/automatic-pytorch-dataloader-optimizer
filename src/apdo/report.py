@@ -59,10 +59,10 @@ METHOD = {
     "integration": (
         "Optional Lightning and Transformers adapters call the same core optimizer and "
         "never duplicate search or validation logic. They record the framework and "
-        "version, the original and recommended loader configuration, the measurement "
-        "scope, unsupported distributed or non-standard settings, and whether the "
-        "recommendation can be applied automatically. Adapters do not train or modify "
-        "the user's model, optimizer, scheduler, precision, or device policy."
+        "version, baseline alignment, structural pipeline fidelity, application scope, "
+        "runtime application evidence when supplied by a qualification run, unsupported "
+        "settings, and the original and recommended loader configuration. Adapters do not "
+        "train or modify the user's model, optimizer, scheduler, precision, or device policy."
     ),
     "profitability": (
         "Profitability estimates use paired lifecycle observations, including fixed setup "
@@ -204,12 +204,13 @@ class OptimizationResult:
             return self.search_selected_config
         return self.validation.candidate_config
 
-    def build_dataloader(self) -> DataLoader:
+    def build_dataloader(self, config: LoaderConfig | None = None) -> DataLoader:
+        selected = self.best_config if config is None else config
         if self.loader_source is not None and self.loader_source.factory is not None:
-            return self.loader_source.build(self.best_config, isolate=False)
+            return self.loader_source.build(selected, isolate=False)
         if self.loader_template is None:
             raise ValueError("this result does not contain a reconstructable loader template")
-        return self.loader_template.build(self.best_config)
+        return self.loader_template.build(selected)
 
     def estimate_profitability(
         self,
@@ -327,9 +328,20 @@ class OptimizationResult:
                     f"{integration.get('framework_version', 'unknown')}",
                     f"  compatibility: {integration.get('compatibility_status', 'unknown')}",
                     f"  measurement scope: {integration.get('measurement_scope', 'unknown')}",
+                    f"  application scope: {integration.get('application_scope', 'unknown')}",
+                    f"  evaluation scope: {integration.get('evaluation_scope', 'unknown')}",
+                    "  evaluation side effects: "
+                    f"{len(integration.get('evaluation_side_effects') or ())}",
+                    "  baseline alignment: "
+                    f"{(integration.get('baseline_alignment') or {}).get('status', 'unknown')}",
+                    "  pipeline fidelity: "
+                    f"{(integration.get('pipeline_fidelity') or {}).get('status', 'unknown')}",
                     f"  application: {integration.get('application_status', 'unknown')}",
                 ]
             )
+            runtime = integration.get("runtime_application") or {}
+            if runtime:
+                lines.append(f"  runtime application: {runtime.get('status', 'recorded')}")
             for warning in integration.get("warnings", ()):  # type: ignore[union-attr]
                 lines.append(f"  - {warning}")
         lines.extend(
@@ -1097,7 +1109,26 @@ screening and refinement. Cache hits never count as validation evidence.</p>
             ("Integration protocol", str(data.get("integration_version", "unknown"))),
             ("Compatibility", str(data.get("compatibility_status", "unknown"))),
             ("Measurement scope", str(data.get("measurement_scope", "unknown"))),
+            ("Application scope", str(data.get("application_scope", "unknown"))),
+            ("Evaluation scope", str(data.get("evaluation_scope", "unknown"))),
+            (
+                "Baseline alignment",
+                str((data.get("baseline_alignment") or {}).get("status", "unknown")),
+            ),
+            (
+                "Pipeline fidelity",
+                str((data.get("pipeline_fidelity") or {}).get("status", "unknown")),
+            ),
             ("Application", str(data.get("application_status", "unknown"))),
+            (
+                "Evaluation side effects",
+                "; ".join(str(item) for item in data.get("evaluation_side_effects", ()))
+                or "none documented",
+            ),
+            (
+                "Runtime application",
+                str((data.get("runtime_application") or {}).get("status", "not recorded")),
+            ),
             ("Original loader", str(data.get("original_loader", "unknown"))),
             ("Recommended loader", str(data.get("recommended_loader", "unknown"))),
             ("Shared settings", ", ".join(data.get("shared_settings", ())) or "none"),
@@ -1121,10 +1152,27 @@ screening and refinement. Cache hits never count as validation evidence.</p>
         if warnings:
             items = "\n".join(f"<li>{escape(str(item))}</li>" for item in warnings)
             warnings_html = f"<h3>Integration warnings</h3><ul>{items}</ul>"
+        fidelity = data.get("pipeline_fidelity") or {}
+        fidelity_html = ""
+        if fidelity:
+            verified = ", ".join(str(item) for item in fidelity.get("verified", ())) or "none"
+            unverified = ", ".join(str(item) for item in fidelity.get("unverified", ())) or "none"
+            fidelity_html = (
+                "<h3>Pipeline fidelity</h3>"
+                f"<p>Verified: {escape(verified)}</p>"
+                f"<p>Unverified: {escape(unverified)}</p>"
+            )
+        unsupported = data.get("unsupported_features", ())
+        unsupported_html = ""
+        if unsupported:
+            items = "\n".join(f"<li>{escape(str(item))}</li>" for item in unsupported)
+            unsupported_html = f"<h3>Unsupported features</h3><ul>{items}</ul>"
         return f"""<section>
 <h2>Framework integration</h2>
 <div class="table-wrap"><table class="kv"><tbody>{rows_html}</tbody></table></div>
 {changes_html}
+{fidelity_html}
+{unsupported_html}
 {warnings_html}
 </section>"""
 

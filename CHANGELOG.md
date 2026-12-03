@@ -2,6 +2,45 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.6.1] - 2026-12-02
+
+### Added
+
+- Transformers baseline alignment checks before measurement, including required batch size, `drop_last`, sampler class, and sampling strategy, plus recorded generator, data seed, gradient accumulation, world size, and effective train batch size context.
+- Transformers `pipeline_contract` verification for loader batch size, `drop_last`, sampler class, dataset length, collate function, shuffle, and `remove_unused_columns`, with explicit `user_asserted`, `structural_only`, and `mismatch` states.
+- Report metadata for baseline alignment, pipeline fidelity, runtime application, unsupported features, evaluation scope, and evaluation side effects.
+- `IntegrationResult.record_runtime_application` for recording whether the recommended or controlled loader settings were observed in a real framework runtime.
+- Optional `OptimizationResult.build_dataloader(config)` for constructing a loader from an explicit `LoaderConfig`.
+- Qualification scenarios for worker-bound loading, persistent workers, dynamic padding, controlled loader application, and column-removal regression detection on CPU and CUDA.
+
+### Changed
+
+- Integration protocol advances to `2`. JSON schema remains `5` with additive fields.
+- Transformers integration is explicitly loader-only, rejects training mode and `auto_find_batch_size`, and never mutates the supplied `TrainingArguments`.
+- Transformers `dataloader_prefetch_factor=None` is normalized to the framework default before comparison and proposal.
+- `build_training_arguments()` returns the original `TrainingArguments` object when no supported field changes are needed.
+- Lightning integration rejects active trainers, active distributed samplers, and DataModules that define `setup()` but are not prepared unless `datamodule_prepared=True`.
+- Lightning and Transformers reports distinguish train-loader measurement from evaluation-loader effects and structural pipeline fidelity from fully verified pipeline semantics.
+- Framework qualification runs deterministic sequential sampling so paired loader evidence has verified batch structure and sample identity.
+
+### Fixed
+
+- TrainingArguments settings that differ from the measured loader no longer produce misleading update suggestions or silently changed loader semantics.
+- Transformers batch-size, `drop_last`, and sampler mismatches are rejected before benchmarking instead of being measured as if baseline-aligned.
+- Transformers evaluation-loader side effects are reported rather than omitted from loader-only conclusions.
+- Lightning `setup()` and distributed-sampler behavior no longer causes an unsafe measurement claim.
+- Zero-cost break-even no longer forces an immediate break-even for a slower candidate.
+- Zero-cost break-even now handles delayed fixed overhead and equal-first-epoch recurring savings correctly.
+- Qualification runtime verification unwraps Accelerate `DataLoaderShard` loaders and observes batches through framework callbacks that exist in the qualified versions.
+
+### Known limitations
+
+- Integrations remain single-process and single-device. DDP, FSDP, DeepSpeed, multi-GPU launches, and Accelerate-prepared loaders are rejected.
+- Pipeline verification is structural or user-asserted; arbitrary collate, dataset, and model-input semantics cannot be proven.
+- Evaluation loaders are out of scope, and Transformers `dataloader_*` settings also affect evaluation loaders.
+- CUDA qualification on Windows uses `--rounds 2 --max-workers 1` to avoid intermittent worker startup hangs; the full worker search is qualified on CPU.
+- Real-framework qualification uses controlled micro-workloads and is not a general performance benchmark.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

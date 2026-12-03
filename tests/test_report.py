@@ -55,7 +55,7 @@ def test_json_export(result, tmp_path: Path) -> None:
 
     payload = json.loads(target.read_text(encoding="utf-8"))
     assert payload["schema_version"] == 5
-    assert payload["apdo_version"] == "0.6.0"
+    assert payload["apdo_version"] == "0.6.1"
     assert payload["protocol"]["seed"] == 42
     assert payload["protocol"]["search_rounds"] == 3
     assert payload["recommended"]["config"]["num_workers"] == 1
@@ -236,10 +236,16 @@ def test_report_serializes_integration_metadata(tmp_path: Path) -> None:
     integration = {
         "framework": "lightning",
         "framework_version": "2.6.6",
-        "integration_version": "1",
+        "integration_version": "2",
         "compatibility_status": "verified",
         "measurement_scope": "single_process_single_device_data_loading",
-        "application_status": "manual",
+        "application_status": "runtime_verified",
+        "baseline_alignment": {"status": "matched", "fields": {"batch_size": 8}},
+        "pipeline_fidelity": {"status": "user_asserted", "unverified": []},
+        "runtime_application": {"status": "runtime_verified", "matched": True},
+        "unsupported_features": [],
+        "evaluation_scope": "train_loader_only",
+        "evaluation_side_effects": [],
         "original_loader": "num_workers=0, pin_memory=False",
         "recommended_loader": "num_workers=1, pin_memory=False",
         "shared_settings": ["batch_size"],
@@ -256,5 +262,7 @@ def test_report_serializes_integration_metadata(tmp_path: Path) -> None:
 
     payload = json.loads(json_path.read_text(encoding="utf-8"))
     assert payload["integration"]["framework"] == "lightning"
-    assert payload["integration"]["application_status"] == "manual"
+    assert payload["integration"]["application_status"] == "runtime_verified"
+    assert payload["integration"]["baseline_alignment"]["status"] == "matched"
+    assert payload["integration"]["runtime_application"]["matched"] is True
     assert "Framework integration" in html_path.read_text(encoding="utf-8")

@@ -78,7 +78,7 @@ jobs:
       - name: Run integration unit tests
         run: python -m pytest -q tests/test_integrations.py
       - name: Qualify Lightning and Transformers on CPU
-        run: python benchmarks/qualify_integrations.py --framework all --device cpu --rounds 2 --validation-rounds 4 --max-workers 1 --max-batches 4 --epochs 1 --train-steps 1 --limit-batches 1 --output-directory benchmarks/results/ci-integrations
+        run: python benchmarks/qualify_integrations.py --profile smoke --framework all --device cpu --rounds 2 --validation-rounds 4 --max-workers 1 --max-batches 4 --epochs 1 --limit-batches 1 --output-directory benchmarks/results/ci-integrations
 
   build:
     runs-on: ubuntu-latest
