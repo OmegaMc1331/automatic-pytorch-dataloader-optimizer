@@ -6,7 +6,14 @@ from torch.utils.data import DataLoader, Dataset, DistributedSampler
 
 from apdo.config import LoaderConfig
 from apdo.distributed.context import DistributedContext, resolve_context
-from apdo.distributed.measurement import LocalTrialResult, aggregate_trial, combine_rounds
+from apdo.distributed.measurement import (
+    LocalTrialResult,
+    aggregate_trial,
+    combine_rounds,
+    compare_rank_trials,
+    run_local_trial,
+)
+from apdo.distributed.protocol import make_trial_spec
 from apdo.distributed.sampler import DistributedLoaderTemplate
 from apdo.errors import ConfigurationError, DistributedTopologyError
 from apdo.metrics import PassMetrics
@@ -53,6 +60,12 @@ def make_local(
     samples: int = 8,
     elapsed: float = 2.0,
     ok: bool = True,
+    trial_id: str = "",
+    phase: str = "",
+    round_index: int = 0,
+    position: int = 0,
+    expected_batches: int = 0,
+    config: str = "",
 ) -> LocalTrialResult:
     pass_metrics = (
         PassMetrics(
@@ -86,6 +99,12 @@ def make_local(
         gpu_transfer_active=False,
         duration_s=elapsed,
         sample_accounting={"local_samples": samples},
+        trial_id=trial_id,
+        phase=phase,
+        round_index=round_index,
+        position=position,
+        expected_batches=expected_batches,
+        config=config,
     )
 
 
@@ -193,6 +212,28 @@ def test_aggregate_trial_uses_global_samples_and_slowest_elapsed() -> None:
     assert [item["rank"] for item in trial.rank_diagnostics] == [0, 1]
 
 
+def test_aggregate_trial_uses_coordinator_collective_duration() -> None:
+    context = make_context()
+    trial = aggregate_trial(
+        context,
+        (make_local(0, samples=8, elapsed=2.0), make_local(1, samples=8, elapsed=4.0)),
+        LoaderConfig(),
+        phase="search",
+        round_index=0,
+        position=0,
+        epochs=1,
+        training=False,
+        timing_profile="standard",
+        global_elapsed_s=8.0,
+    )
+
+    assert trial.measurement.succeeded
+    global_pass = trial.measurement.passes[0]
+    assert global_pass.total_elapsed_s == 8.0
+    assert global_pass.throughput == 2.0
+    assert global_pass.total_samples == 16
+
+
 def test_aggregate_trial_surfaces_rank_failure() -> None:
     context = make_context()
     trial = aggregate_trial(
@@ -249,3 +290,289 @@ def test_combine_rounds_keeps_all_global_passes() -> None:
     assert len(measurement.passes) == 2
     assert len(measurement.rounds) == 2
     assert measurement.summary is not None
+
+
+def test_trial_spec_seed_is_independent_of_config_and_position() -> None:
+    first = make_trial_spec(
+        experiment_id="experiment",
+        phase="validation",
+        round_index=3,
+        position=0,
+        config=LoaderConfig(num_workers=0),
+        epochs=1,
+        training=False,
+        seed=42,
+        expected_batches=4,
+        timing_profile="standard",
+        selection_metric="sustained",
+    )
+    second = make_trial_spec(
+        experiment_id="experiment",
+        phase="validation",
+        round_index=3,
+        position=1,
+        config=LoaderConfig(num_workers=4, persistent_workers=True),
+        epochs=1,
+        training=False,
+        seed=42,
+        expected_batches=4,
+        timing_profile="standard",
+        selection_metric="sustained",
+    )
+
+    assert first.seed == second.seed
+    assert first.epoch_base == second.epoch_base
+    assert first.local_seed(0) == second.local_seed(0)
+    assert first.local_seed(0) != first.local_seed(1)
+    assert first.trial_id != second.trial_id
+
+
+def test_aggregate_trial_rejects_mixed_trial_metadata() -> None:
+    context = make_context()
+    spec = make_trial_spec(
+        experiment_id="experiment",
+        phase="validation",
+        round_index=0,
+        position=0,
+        config=LoaderConfig(),
+        epochs=1,
+        training=False,
+        seed=42,
+        expected_batches=2,
+        timing_profile="standard",
+        selection_metric="sustained",
+    )
+    results = (
+        make_local(
+            0,
+            trial_id=spec.trial_id,
+            phase=spec.phase,
+            round_index=spec.round_index,
+            position=spec.position,
+            expected_batches=spec.expected_batches,
+            config=spec.config.describe(),
+        ),
+        make_local(
+            1,
+            trial_id="different",
+            phase=spec.phase,
+            round_index=spec.round_index,
+            position=spec.position,
+            expected_batches=spec.expected_batches,
+            config=spec.config.describe(),
+        ),
+    )
+
+    trial = aggregate_trial(
+        context,
+        results,
+        LoaderConfig(),
+        phase="validation",
+        round_index=0,
+        position=0,
+        epochs=1,
+        training=False,
+        timing_profile="standard",
+        spec=spec,
+    )
+
+    assert not trial.measurement.succeeded
+    assert trial.measurement.error_type == "DistributedTrialIdentityMismatch"
+
+
+def test_production_build_uses_a_real_sampler_that_preserves_set_epoch() -> None:
+    context = make_context()
+    template = DistributedLoaderTemplate.from_dataloader(
+        distributed_loader(),
+        context=context,
+    )
+
+    built = template.build(LoaderConfig(), epoch=3)
+
+    assert type(built.sampler) is DistributedSampler
+    built.sampler.set_epoch(7)
+    assert built.sampler.epoch == 7
+    assert len(list(built)) == 4
+    assert built.sampler.epoch == 7
+
+
+def test_run_local_trial_collects_distributed_fingerprints() -> None:
+    context = make_context()
+    template = DistributedLoaderTemplate.from_dataloader(
+        distributed_loader(),
+        context=context,
+    )
+    plan = template.plan(None)
+    spec = make_trial_spec(
+        experiment_id="experiment",
+        phase="validation",
+        round_index=0,
+        position=0,
+        config=LoaderConfig(),
+        epochs=1,
+        training=False,
+        seed=42,
+        expected_batches=plan.batches,
+        timing_profile="standard",
+        selection_metric="sustained",
+    )
+
+    result = run_local_trial(
+        template,
+        spec.config,
+        plan=plan,
+        device=torch.device("cpu"),
+        epochs=1,
+        epoch_base=spec.epoch_base,
+        seed=spec.local_seed(context.rank),
+        training_step_factory=None,
+        max_ram_bytes=None,
+        timing_profile="standard",
+        mode="loader",
+        fingerprint_fn=lambda batch: batch[1][0].item(),
+        collect_comparability=True,
+        spec=spec,
+    )
+
+    assert result.ok
+    assert result.pass_metrics is not None
+    observations = result.pass_metrics.cycles[0].batch_observations
+    assert observations is not None
+    assert observations.fingerprints is not None
+    assert len(observations.fingerprints) == plan.batches
+
+
+def test_run_local_trial_converts_unexpected_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("accelerator exploded")
+
+    monkeypatch.setattr("apdo.distributed.measurement._execute_trial", fail)
+    context = make_context()
+    template = DistributedLoaderTemplate.from_dataloader(
+        distributed_loader(),
+        context=context,
+    )
+    plan = template.plan(None)
+    spec = make_trial_spec(
+        experiment_id="experiment",
+        phase="search",
+        round_index=0,
+        position=0,
+        config=LoaderConfig(),
+        epochs=1,
+        training=False,
+        seed=42,
+        expected_batches=plan.batches,
+        timing_profile="standard",
+        selection_metric="sustained",
+    )
+
+    result = run_local_trial(
+        template,
+        spec.config,
+        plan=plan,
+        device=torch.device("cpu"),
+        epochs=1,
+        epoch_base=spec.epoch_base,
+        seed=spec.local_seed(context.rank),
+        training_step_factory=None,
+        max_ram_bytes=None,
+        timing_profile="standard",
+        mode="loader",
+        spec=spec,
+    )
+
+    assert not result.ok
+    assert result.failure_class == "recoverable"
+    assert result.error_type == "RuntimeError"
+    assert result.pass_metrics is None
+    assert result.trial_id == spec.trial_id
+
+
+def test_compare_rank_trials_verifies_matching_samples() -> None:
+    context = make_context()
+    template = DistributedLoaderTemplate.from_dataloader(
+        distributed_loader(),
+        context=context,
+    )
+    context_one = make_context(rank=1)
+    template_one = DistributedLoaderTemplate.from_dataloader(
+        distributed_loader(rank=1),
+        context=context_one,
+    )
+    plan = template.plan(None)
+
+    def trial(round_index: int) -> object:
+        spec = make_trial_spec(
+            experiment_id="experiment",
+            phase="validation",
+            round_index=round_index,
+            position=0,
+            config=LoaderConfig(),
+            epochs=1,
+            training=False,
+            seed=42,
+            expected_batches=plan.batches,
+            timing_profile="standard",
+            selection_metric="sustained",
+        )
+        local = run_local_trial(
+            template,
+            spec.config,
+            plan=plan,
+            device=torch.device("cpu"),
+            epochs=1,
+            epoch_base=spec.epoch_base,
+            seed=spec.local_seed(context.rank),
+            training_step_factory=None,
+            max_ram_bytes=None,
+            timing_profile="standard",
+            mode="loader",
+            fingerprint_fn=lambda batch: batch[1][0].item(),
+            collect_comparability=True,
+            spec=spec,
+        )
+        local_one = run_local_trial(
+            template_one,
+            spec.config,
+            plan=plan,
+            device=torch.device("cpu"),
+            epochs=1,
+            epoch_base=spec.epoch_base,
+            seed=spec.local_seed(context_one.rank),
+            training_step_factory=None,
+            max_ram_bytes=None,
+            timing_profile="standard",
+            mode="loader",
+            fingerprint_fn=lambda batch: batch[1][0].item(),
+            collect_comparability=True,
+            spec=spec,
+        )
+        return aggregate_trial(
+            context,
+            (local, local_one),
+            spec.config,
+            phase=spec.phase,
+            round_index=spec.round_index,
+            position=spec.position,
+            epochs=1,
+            training=False,
+            timing_profile="standard",
+            spec=spec,
+        )
+
+    baseline = {index: trial(index) for index in range(2)}
+    candidate = {index: trial(index) for index in range(2)}
+    comparability = compare_rank_trials(
+        baseline,
+        candidate,
+        world_size=2,
+        fingerprint_fn_present=True,
+    )
+
+    assert comparability.rounds_compared == 2
+    assert comparability.structural_verified
+    assert comparability.sample_identity_verified
+    assert comparability.status == "same_order"

@@ -1,5 +1,6 @@
 from .context import DistributedContext, resolve_context
-from .coordinator import DISTRIBUTED_PROTOCOL_VERSION, optimize_distributed
+from .coordinator import optimize_distributed
+from .protocol import DISTRIBUTED_PROTOCOL_VERSION
 
 __all__ = [
     "DISTRIBUTED_PROTOCOL_VERSION",

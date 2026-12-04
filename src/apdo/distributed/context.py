@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import os
+import platform
 import sys
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
@@ -24,6 +27,9 @@ class DistributedContext:
     local_world_size: int
     device: torch.device
     process_group: Any = None
+    host_fingerprint: str = ""
+    device_identity: str | None = None
+    single_node_verified: bool | None = None
 
     @property
     def is_coordinator(self) -> bool:
@@ -38,7 +44,13 @@ class DistributedContext:
             "local_rank": self.local_rank,
             "local_world_size": self.local_world_size,
             "device": str(self.device),
-            "single_node": self.local_world_size == self.world_size,
+            "device_identity": self.device_identity,
+            "host_fingerprint": self.host_fingerprint,
+            "single_node": (
+                self.single_node_verified
+                if self.single_node_verified is not None
+                else self.local_world_size == self.world_size
+            ),
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -77,17 +89,26 @@ def resolve_context(
             "distributed optimization requires at least two ranks in the user-owned group"
         )
     rank = dist.get_rank(group)
-    resolved_backend = (backend or dist.get_backend(group)).lower()
-    if resolved_backend not in {"gloo", "nccl"}:
+    actual_backend = _normalize_backend(dist.get_backend(group))
+    if actual_backend not in {"gloo", "nccl"}:
         raise DistributedTopologyError(
-            f"distributed optimization supports gloo and nccl backends, got {resolved_backend!r}"
+            f"distributed optimization supports gloo and nccl backends, got {actual_backend!r}"
         )
+    if backend is not None:
+        requested_backend = _normalize_backend(backend)
+        if requested_backend != actual_backend:
+            raise DistributedTopologyError(
+                "the requested backend does not match the initialized process group: "
+                f"requested {requested_backend!r}, actual {actual_backend!r}"
+            )
+    resolved_backend = actual_backend
 
     local_world_size = _local_world_size(global_world_size)
-    if local_world_size < global_world_size:
+    if local_world_size != global_world_size:
         raise DistributedTopologyError(
-            "multi-node process groups are not supported; LOCAL_WORLD_SIZE="
-            f"{local_world_size} is smaller than world_size={global_world_size}"
+            "multi-node or inconsistent process groups are not supported; "
+            f"LOCAL_WORLD_SIZE={local_world_size} does not match "
+            f"world_size={global_world_size}"
         )
     node_rank = _optional_int_env("NODE_RANK")
     group_rank = _optional_int_env("GROUP_RANK")
@@ -128,7 +149,40 @@ def resolve_context(
         local_world_size=local_world_size,
         device=resolved_device,
         process_group=process_group,
+        host_fingerprint=_host_fingerprint(),
+        device_identity=_device_identity(resolved_device),
+        single_node_verified=local_world_size == global_world_size,
     )
+
+
+def _normalize_backend(value: Any) -> str:
+    normalized = str(value).strip().lower()
+    if normalized.startswith("cuda:"):
+        normalized = normalized.split(":", 1)[1]
+    return normalized
+
+
+def _host_fingerprint() -> str:
+    payload = f"{platform.node()}|{uuid.getnode()}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _device_identity(device: torch.device) -> str | None:
+    if device.type == "cpu":
+        return "cpu"
+    if device.type != "cuda":
+        return None
+    index = device.index
+    if index is None:
+        return None
+    try:
+        properties = torch.cuda.get_device_properties(index)
+    except Exception:
+        return None
+    identifier = getattr(properties, "uuid", None)
+    if identifier is None:
+        return None
+    return str(identifier)
 
 
 def _resolve_device(

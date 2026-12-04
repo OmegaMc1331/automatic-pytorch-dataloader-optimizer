@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
+import time
 from pathlib import Path
 
 import torch
@@ -13,25 +15,41 @@ from apdo.distributed import optimize_distributed
 
 
 class QualificationDataset(Dataset):
-    def __init__(self, size: int = 128, feature_dim: int = 8) -> None:
+    def __init__(self, size: int = 128, feature_dim: int = 8, item_work_s: float = 0.0) -> None:
         self.features = torch.randn(size, feature_dim)
         self.labels = torch.randint(0, 2, (size,)).to(torch.float32)
+        self.item_work_s = item_work_s
 
     def __len__(self) -> int:
         return len(self.features)
 
     def __getitem__(self, index: int):
+        if self.item_work_s > 0:
+            time.sleep(self.item_work_s)
         return self.features[index], self.labels[index]
 
 
+def _fingerprint(batch) -> str:
+    if isinstance(batch, (list, tuple)):
+        parts = [_fingerprint(item) for item in batch]
+        return "|".join(parts)
+    tensor = torch.as_tensor(batch)
+    return hashlib.sha256(tensor.detach().cpu().numpy().tobytes()).hexdigest()
+
+
 def _run(rank: int, world_size: int, port: str, args) -> None:
+    torch.set_num_threads(1)
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = port
     os.environ["LOCAL_RANK"] = str(rank)
     os.environ["LOCAL_WORLD_SIZE"] = str(world_size)
     dist.init_process_group("gloo", rank=rank, world_size=world_size)
     try:
-        dataset = QualificationDataset(size=args.dataset_size, feature_dim=args.feature_dim)
+        dataset = QualificationDataset(
+            size=args.dataset_size,
+            feature_dim=args.feature_dim,
+            item_work_s=args.item_work_ms / 1000.0,
+        )
         sampler = DistributedSampler(dataset, num_replicas=world_size, rank=rank)
         loader = DataLoader(
             dataset,
@@ -49,6 +67,8 @@ def _run(rank: int, world_size: int, port: str, args) -> None:
             rounds=args.rounds,
             validation_rounds=args.validation_rounds,
             seed=args.seed,
+            comparability_policy=args.comparability_policy,
+            sample_fingerprint_fn=_fingerprint if args.fingerprint else None,
             progress=(lambda message: print(f"rank {rank}: {message}", flush=True))
             if args.verbose
             else None,
@@ -77,6 +97,7 @@ def main() -> None:
     parser.add_argument("--max-batches", type=int, default=8)
     parser.add_argument("--dataset-size", type=int, default=128)
     parser.add_argument("--feature-dim", type=int, default=8)
+    parser.add_argument("--item-work-ms", type=float, default=0.0)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--warmup-runs", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=2)
@@ -85,8 +106,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--port", default="29582")
     parser.add_argument(
+        "--comparability-policy", choices=("off", "warn", "strict"), default="strict"
+    )
+    parser.add_argument("--fingerprint", action="store_true")
+    parser.add_argument(
         "--output",
-        default="benchmarks/evidence-v0.7.0/distributed_qualification.json",
+        default="benchmarks/evidence-v0.7.1/distributed_qualification.json",
     )
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
@@ -94,6 +119,8 @@ def main() -> None:
         parser.error("--world-size must be at least 2")
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = args.port
+    for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(variable, "1")
     mp.spawn(_run, args=(args.world_size, args.port, args), nprocs=args.world_size, join=True)
 
 

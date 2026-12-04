@@ -16,7 +16,7 @@ DataLoader throughput depends on the dataset, storage, preprocessing cost, CPU t
 
 APDO runs the real loader, records repeated measurements, validates the search recommendation with fresh measurements, and retains the initial configuration when a gain is not confirmed. It does not estimate performance from hardware specifications and does not call a cloud service.
 
-## Features in v0.7.0
+## Features in v0.7.1
 
 - Optimizes a map-style dataset with a batch size, an existing `DataLoader`, or a config-aware loader factory.
 - Measures repeated epochs in one trial and reports iterator initialization, first-batch acquisition, worker shutdown, loader cleanup, epoch transitions, sustained throughput, and total trial wall separately.
@@ -26,9 +26,11 @@ APDO runs the real loader, records repeated measurements, validates the search r
 - Provides repeated independent optimizations through `evaluate_stability` and `apdo stability`, retaining partial failures, separating confirmed gains from fallbacks, and summarizing recommendation agreement.
 - Supports end-to-end training mode with a user-supplied training-step factory covering forward, backward, and optimizer work.
 - Supports native single-node PyTorch DDP through `apdo.distributed.optimize_distributed` on a user-owned Gloo CPU or NCCL CUDA process group.
-- Reconstructs the standard `DistributedSampler` for every trial, calls `set_epoch` before each epoch iterator, and records local and global sample/batch accounting.
-- Aggregates global throughput as total processed samples divided by the slowest rank's elapsed time; local throughputs are never summed.
-- Coordinates search, validation, budget, cache, and stop decisions across ranks while keeping the caller's process group and DDP state untouched.
+- Reconstructs the standard `DistributedSampler` for every trial, preserves the caller's `set_epoch()` state in production loaders, and records local and global sample/batch accounting.
+- Derives shared paired seeds and epoch bases from the experiment, phase, and round rather than from configuration or schedule position.
+- Aggregates global throughput as total processed samples divided by the coordinator's synchronized collective wall time; local throughputs are never summed.
+- Verifies per-rank batch structure and optional sample fingerprints, and rejects strict confirmation when identity evidence is incomplete.
+- Coordinates search, validation, budget, cache, final-decision broadcast, and stop boundaries across ranks while keeping the caller's process group and DDP state untouched.
 - Preserves the original loader's dataset, batch size, sampler, batch sampler, collate function, `drop_last`, timeout, worker initialization, generator, multiprocessing context, and `in_order` setting.
 - Changes only `num_workers`, `pin_memory`, `prefetch_factor`, and `persistent_workers`.
 - Isolates supported loader generators and samplers, restores Python/Torch/NumPy/CUDA RNG state after each trial, and reports a reproducibility status.
@@ -52,18 +54,18 @@ APDO runs the real loader, records repeated measurements, validates the search r
 
 ## Installation
 
-v0.7.0 is distributed through GitHub Releases. PyPI publication is not part of this release.
+v0.7.1 is distributed through GitHub Releases. PyPI publication is not part of this release.
 
 ```bash
-pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.0"
+pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.1"
 ```
 
 Optional framework adapters:
 
 ```bash
-pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.0"
-pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.0"
-pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.0"
+pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.1"
+pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.1"
+pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.7.1"
 ```
 
 For development from a clone:
@@ -255,7 +257,10 @@ print(result.summary())
 
 All ranks receive the same recommendation and validation decision. Each rank
 can rebuild its loader with `result.build_dataloader(result.best_config)`.
-The distributed loader protocol is `1.0`; it is additive to JSON schema `5`.
+Paired schedules share a sampler order per phase and round. With
+`comparability_policy="strict"`, pass `sample_fingerprint_fn` so every rank can
+verify sample identity; otherwise strict validation refuses to confirm a gain.
+The distributed loader protocol is `1.1`; it is additive to JSON schema `5`.
 
 For a runnable two-process example:
 
@@ -269,7 +274,7 @@ Distributed support is limited to single-node full process groups, map-style
 datasets, and the standard `DistributedSampler`. Multi-node groups, subgroups,
 custom samplers, `IterableDataset`, FSDP, DeepSpeed, and heterogeneous
 per-rank configurations are rejected or out of scope. NCCL requires one CUDA
-device per rank and is not qualified on the v0.7.0 release host.
+device per rank and is not qualified on the v0.7.1 release host.
 
 ## Optional Lightning and Transformers integrations
 
@@ -604,6 +609,7 @@ python -m twine check dist/*
 - v0.6.0 adds optional Lightning and Transformers adapters, framework-aware cache identity, paired mean lifecycle economics with bootstrap mean intervals, and protocol version 6.0. It does not add distributed training support.
 - v0.6.1 hardens the optional integrations: Transformers baseline alignment and loader-only scope, structural or user-asserted pipeline contracts, runtime application evidence, explicit evaluation effects, Lightning prepared-DataModule and distributed-sampler guards, zero-cost break-even corrections, and integration protocol `2`.
 - v0.7.0 adds native single-node DDP DataLoader optimization through `apdo.distributed`, global sample/elapsed aggregation, distributed sampler reconstruction, coordinated validation and budget decisions, per-rank diagnostics, and distributed protocol `1.0`.
+- v0.7.1 corrects distributed seed comparability, coordinator timing and final-decision broadcast, per-rank fingerprint verification, collective topology preflight, recoverable rank failures, and `set_epoch` preservation in reconstructed production loaders. Distributed protocol advances to `1.1`.
 - The grid or adaptive search, bootstrap selection, memory guard, CUDA transfer measurement, CLI, and reports remain available.
 - Only map-style datasets with `__len__` and `__getitem__` are supported.
 - Loader mode measures data loading; it does not measure model training. Training mode measures the user-supplied model step, so model architecture and device work affect the result.

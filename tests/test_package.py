@@ -6,7 +6,7 @@ import apdo
 
 
 def test_version_is_exposed() -> None:
-    assert apdo.__version__ == "0.7.0"
+    assert apdo.__version__ == "0.7.1"
 
 
 def test_py_typed_marker_is_installed() -> None:

@@ -2,6 +2,56 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.7.1] - 2026-12-04
+
+### Added
+
+- Coordinator-owned `TrialSpec` seed domains and experiment IDs. Compared
+  configurations at the same phase and round now use the same shared sampler
+  order and epoch base independent of configuration or position.
+- Distributed preflight consensus for backend, host fingerprint, local ranks,
+  CUDA device identity, dataset class, shard shape, and visible CPU counts.
+- Per-rank sample and structural comparability checks over matching paired
+  trial rounds, including strict-policy rejection when fingerprints are absent.
+- Distributed protocol `1.1` with experiment, topology, preflight,
+  comparability, sample-fingerprint, and measurement-window metadata.
+- Qualification options for fingerprints and comparability policy.
+
+### Changed
+
+- Distributed global throughput now uses total processed samples divided by the
+  coordinator's synchronized collective wall time instead of the slowest local
+  elapsed time.
+- The coordinator broadcasts the final decision to every rank; non-coordinator
+  ranks cannot diverge on the recommendation.
+- Reconstructed production loaders expose a real `DistributedSampler` whose
+  `set_epoch` state is preserved. Benchmark-only epoch proxies remain private.
+- Strict distributed worker limits reject an initial configuration that exceeds
+  the declared per-rank cap.
+- Distributed reports and method text describe coordinator timing, per-rank
+  comparability, and fingerprint requirements.
+
+### Fixed
+
+- Paired distributed seeds no longer depend on configuration or schedule
+  position.
+- Distributed comparability no longer forces the policy to `off`.
+- Recoverable local failures are returned as rank diagnostics instead of
+  leaving peers waiting in a later collective.
+- Distributed collective preflight now validates host and device topology
+  rather than trusting environment variables alone.
+- Production loader sampling now honors the caller's `set_epoch()` calls.
+
+### Known limitations
+
+- Distributed support remains single-node only and requires the standard
+  `DistributedSampler` and map-style datasets.
+- The process group, device placement, and DDP state remain caller-owned.
+- NCCL/CUDA DDP is not qualified on this release host because NCCL is
+  unavailable and only one CUDA device is present.
+- Four-rank Windows Gloo qualification is environment-limited by pagefile
+  pressure; two-rank Gloo CPU is qualified.
+
 ## [0.7.0] - 2026-12-04
 
 ### Added

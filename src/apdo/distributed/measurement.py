@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -11,11 +13,13 @@ from apdo.benchmark import (
     RoundMeasurement,
     _execute_trial,
 )
+from apdo.comparability import ComparabilityResult, compare_measurements
 from apdo.config import LoaderConfig
 from apdo.metrics import CycleMetrics, PassMetrics, summarize_passes
 from apdo.resources import MemorySnapshot
 
 from .context import DistributedContext
+from .protocol import TrialSpec
 from .sampler import DistributedLoaderTemplate
 
 
@@ -32,6 +36,13 @@ class LocalTrialResult:
     gpu_transfer_active: bool
     duration_s: float
     sample_accounting: dict[str, Any]
+    trial_id: str = ""
+    phase: str = ""
+    round_index: int = 0
+    position: int = 0
+    expected_batches: int = 0
+    config: str = ""
+    failure_class: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -39,6 +50,7 @@ class LocalTrialResult:
             "ok": self.ok,
             "error_type": self.error_type,
             "error_message": self.error_message,
+            "failure_class": self.failure_class,
             "pass": self.pass_metrics.to_dict() if self.pass_metrics is not None else None,
             "memory": self.memory.to_dict(),
             "cold_start_s": self.cold_start_s,
@@ -46,6 +58,12 @@ class LocalTrialResult:
             "gpu_transfer_active": self.gpu_transfer_active,
             "duration_s": self.duration_s,
             "sample_accounting": dict(self.sample_accounting),
+            "trial_id": self.trial_id,
+            "phase": self.phase,
+            "round_index": self.round_index,
+            "position": self.position,
+            "expected_batches": self.expected_batches,
+            "config": self.config,
         }
 
 
@@ -53,6 +71,7 @@ class LocalTrialResult:
 class GlobalTrial:
     measurement: ConfigMeasurement
     rank_diagnostics: tuple[dict[str, Any], ...]
+    local_results: tuple[LocalTrialResult, ...] = ()
 
 
 def run_local_trial(
@@ -68,35 +87,70 @@ def run_local_trial(
     max_ram_bytes: int | None,
     timing_profile: str,
     mode: str,
+    fingerprint_fn: Any = None,
+    collect_comparability: bool = False,
+    spec: TrialSpec | None = None,
 ) -> LocalTrialResult:
-    source = template.source(epoch=epoch_base, mode=mode)
-    execution = _execute_trial(
-        source,
-        config,
-        device=device,
-        plan=plan,
-        max_ram_bytes=max_ram_bytes,
-        epochs=epochs,
-        training_step_factory=training_step_factory,
-        seed=seed,
-        timing_profile=timing_profile,
-        fingerprint_fn=None,
-        collect_comparability=False,
-    )
-    error_type, error_message = execution.error or (None, None)
-    return LocalTrialResult(
-        rank=template.context.rank,
-        ok=error_type is None and execution.pass_metrics is not None,
-        error_type=error_type,
-        error_message=error_message,
-        pass_metrics=execution.pass_metrics,
-        memory=execution.memory,
-        cold_start_s=execution.cold_start_s,
-        gpu_peak_bytes=execution.gpu_peak_bytes,
-        gpu_transfer_active=execution.gpu_transfer_active,
-        duration_s=execution.duration_s,
-        sample_accounting=template.sample_accounting(),
-    )
+    started = time.perf_counter()
+    try:
+        source = template.source(epoch=epoch_base, mode=mode)
+        execution = _execute_trial(
+            source,
+            config,
+            device=device,
+            plan=plan,
+            max_ram_bytes=max_ram_bytes,
+            epochs=epochs,
+            training_step_factory=training_step_factory,
+            seed=seed,
+            timing_profile=timing_profile,
+            fingerprint_fn=fingerprint_fn,
+            collect_comparability=collect_comparability,
+        )
+        error_type, error_message = execution.error or (None, None)
+        return LocalTrialResult(
+            rank=template.context.rank,
+            ok=error_type is None and execution.pass_metrics is not None,
+            error_type=error_type,
+            error_message=error_message,
+            pass_metrics=execution.pass_metrics,
+            memory=execution.memory,
+            cold_start_s=execution.cold_start_s,
+            gpu_peak_bytes=execution.gpu_peak_bytes,
+            gpu_transfer_active=execution.gpu_transfer_active,
+            duration_s=execution.duration_s,
+            sample_accounting=template.sample_accounting(),
+            trial_id=spec.trial_id if spec is not None else "",
+            phase=spec.phase if spec is not None else "",
+            round_index=spec.round_index if spec is not None else 0,
+            position=spec.position if spec is not None else 0,
+            expected_batches=spec.expected_batches if spec is not None else 0,
+            config=spec.config.describe() if spec is not None else config.describe(),
+            failure_class="recoverable" if error_type is not None else None,
+        )
+    except KeyboardInterrupt:
+        raise
+    except Exception as exc:
+        return LocalTrialResult(
+            rank=template.context.rank,
+            ok=False,
+            error_type=type(exc).__name__,
+            error_message=str(exc),
+            pass_metrics=None,
+            memory=_empty_memory(),
+            cold_start_s=None,
+            gpu_peak_bytes=None,
+            gpu_transfer_active=False,
+            duration_s=max(0.0, time.perf_counter() - started),
+            sample_accounting=template.sample_accounting(),
+            trial_id=spec.trial_id if spec is not None else "",
+            phase=spec.phase if spec is not None else "",
+            round_index=spec.round_index if spec is not None else 0,
+            position=spec.position if spec is not None else 0,
+            expected_batches=spec.expected_batches if spec is not None else 0,
+            config=spec.config.describe() if spec is not None else config.describe(),
+            failure_class="recoverable",
+        )
 
 
 def aggregate_trial(
@@ -111,9 +165,24 @@ def aggregate_trial(
     training: bool,
     timing_profile: str,
     budget_limited: bool = False,
+    spec: TrialSpec | None = None,
+    global_elapsed_s: float | None = None,
 ) -> GlobalTrial:
     ordered = sorted(results, key=lambda item: item.rank)
     diagnostics = tuple(item.to_dict() for item in ordered)
+    identity_error = _result_identity_error(ordered, context, config, spec)
+    if identity_error is not None:
+        return _failed_trial(
+            config,
+            phase,
+            "DistributedTrialIdentityMismatch",
+            identity_error,
+            epochs,
+            training,
+            budget_limited,
+            diagnostics,
+            ordered,
+        )
     if len(ordered) != context.world_size:
         return _failed_trial(
             config,
@@ -124,6 +193,7 @@ def aggregate_trial(
             training,
             budget_limited,
             diagnostics,
+            ordered,
         )
     failures = [item for item in ordered if not item.ok or item.pass_metrics is None]
     if failures:
@@ -142,12 +212,17 @@ def aggregate_trial(
             training,
             budget_limited,
             diagnostics,
+            ordered,
         )
 
     passes = [item.pass_metrics for item in ordered]
     assert all(item is not None for item in passes)
     global_pass = _global_pass(
-        passes, epochs=epochs, training=training, timing_profile=timing_profile
+        passes,
+        epochs=epochs,
+        training=training,
+        timing_profile=timing_profile,
+        global_elapsed_s=global_elapsed_s,
     )
     memory = _merge_memories([item.memory for item in ordered], context)
     gpu_peak = _max_optional([item.gpu_peak_bytes for item in ordered])
@@ -183,6 +258,71 @@ def aggregate_trial(
             budget_limited=budget_limited,
         ),
         rank_diagnostics=diagnostics,
+        local_results=tuple(ordered),
+    )
+
+
+def compare_rank_trials(
+    baseline: Mapping[int, GlobalTrial],
+    candidate: Mapping[int, GlobalTrial],
+    *,
+    world_size: int,
+    fingerprint_fn_present: bool,
+) -> ComparabilityResult:
+    shared = sorted(set(baseline) & set(candidate))
+    if not shared:
+        return ComparabilityResult(
+            status="not_compared",
+            structural_verified=False,
+            sample_identity_verified=False,
+            rounds_compared=0,
+            rounds_with_fingerprints=0,
+            structural_mismatch_rounds=0,
+            different_sample_rounds=0,
+            notes=("No matching measured round indexes were available.",),
+        )
+    results: list[ComparabilityResult] = []
+    for rank in range(world_size):
+        left = _rank_measurement(baseline, rank, shared, "baseline")
+        right = _rank_measurement(candidate, rank, shared, "candidate")
+        results.append(compare_measurements(left, right))
+    statuses = {item.status for item in results if item.rounds_compared > 0}
+    if any(
+        item.different_sample_rounds > 0 or item.status == "different_samples" for item in results
+    ):
+        status = "different_samples"
+    elif statuses == {"same_order"}:
+        status = "same_order"
+    elif statuses and statuses <= {"same_order", "same_sample_set"}:
+        status = "same_sample_set"
+    elif statuses == {"not_compared"} or not statuses:
+        status = "not_compared"
+    else:
+        status = "unknown"
+    structurally_verified = all(item.structural_verified for item in results)
+    identity_verified = all(item.sample_identity_verified for item in results)
+    notes: list[str] = []
+    for rank, item in enumerate(results):
+        if item.structural_mismatch_rounds or item.different_sample_rounds:
+            notes.append(f"rank {rank}: {item.summary}")
+        elif fingerprint_fn_present and not item.sample_identity_verified:
+            notes.append(f"rank {rank}: sample identity was not verified for every round.")
+    if not fingerprint_fn_present:
+        notes.append(
+            "No sample fingerprint function was supplied; only batch structure and counts "
+            "were compared across ranks."
+        )
+    return ComparabilityResult(
+        status=status,
+        structural_verified=structurally_verified,
+        sample_identity_verified=identity_verified,
+        rounds_compared=min((item.rounds_compared for item in results), default=0),
+        rounds_with_fingerprints=min(
+            (item.rounds_with_fingerprints for item in results), default=0
+        ),
+        structural_mismatch_rounds=sum(item.structural_mismatch_rounds for item in results),
+        different_sample_rounds=sum(item.different_sample_rounds for item in results),
+        notes=tuple(dict.fromkeys(notes)),
     )
 
 
@@ -204,6 +344,7 @@ def combine_rounds(
             epochs,
             training,
             budget_limited,
+            (),
             (),
         ).measurement
     passes = tuple(item.measurement.passes[0] for item in trials)
@@ -233,6 +374,80 @@ def combine_rounds(
     )
 
 
+def _result_identity_error(
+    ordered: tuple[LocalTrialResult, ...],
+    context: DistributedContext,
+    config: LoaderConfig,
+    spec: TrialSpec | None,
+) -> str | None:
+    ranks = [item.rank for item in ordered]
+    if ranks != list(range(context.world_size)):
+        return f"expected ranks {list(range(context.world_size))}, got {ranks}"
+    if spec is None:
+        return None
+    expected = (
+        spec.trial_id,
+        spec.phase,
+        spec.round_index,
+        spec.position,
+        spec.config.describe(),
+        spec.expected_batches,
+    )
+    for item in ordered:
+        actual = (
+            item.trial_id,
+            item.phase,
+            item.round_index,
+            item.position,
+            item.config,
+            item.expected_batches,
+        )
+        if actual != expected:
+            return (
+                f"rank {item.rank} returned metadata for a different trial: "
+                f"expected {expected!r}, got {actual!r} for {config.describe()}"
+            )
+    return None
+
+
+def _rank_measurement(
+    trials: Mapping[int, GlobalTrial],
+    rank: int,
+    shared: list[int],
+    phase: str,
+) -> ConfigMeasurement:
+    rounds: list[RoundMeasurement] = []
+    passes: list[PassMetrics] = []
+    config: LoaderConfig | None = None
+    for round_index in shared:
+        trial = trials[round_index]
+        local = next((item for item in trial.local_results if item.rank == rank), None)
+        if local is None or not local.ok or local.pass_metrics is None:
+            continue
+        config = config or trial.measurement.config
+        passes.append(local.pass_metrics)
+        rounds.append(
+            RoundMeasurement(
+                round_index=round_index,
+                position=local.position,
+                pass_metrics=local.pass_metrics,
+                cold_start_s=local.cold_start_s,
+                memory=local.memory,
+                gpu_peak_bytes=local.gpu_peak_bytes,
+                gpu_transfer_active=local.gpu_transfer_active,
+            )
+        )
+    return ConfigMeasurement(
+        config=config or LoaderConfig(),
+        phase=phase,
+        status="ok" if rounds else "failed",
+        passes=tuple(passes),
+        rounds=tuple(rounds),
+        error_type=None if rounds else "MissingRankMeasurement",
+        error_message=None if rounds else f"rank {rank} has no local measurement",
+    )
+
+
 def _failed_trial(
     config: LoaderConfig,
     phase: str,
@@ -242,6 +457,7 @@ def _failed_trial(
     training: bool,
     budget_limited: bool,
     diagnostics: tuple[dict[str, Any], ...],
+    local_results: tuple[LocalTrialResult, ...],
 ) -> GlobalTrial:
     return GlobalTrial(
         measurement=ConfigMeasurement(
@@ -255,6 +471,7 @@ def _failed_trial(
             budget_limited=budget_limited,
         ),
         rank_diagnostics=diagnostics,
+        local_results=local_results,
     )
 
 
@@ -264,10 +481,16 @@ def _global_pass(
     epochs: int,
     training: bool,
     timing_profile: str,
+    global_elapsed_s: float | None = None,
 ) -> PassMetrics:
     global_samples = sum(item.total_samples for item in passes)
-    global_elapsed = max(
+    local_elapsed = max(
         (item.total_elapsed_s or item.steady_elapsed_s for item in passes), default=0.0
+    )
+    global_elapsed = (
+        float(global_elapsed_s)
+        if global_elapsed_s is not None and global_elapsed_s > 0.0
+        else local_elapsed
     )
     global_steady_samples = sum(item.steady_samples for item in passes)
     global_steady_elapsed = max((item.steady_elapsed_s for item in passes), default=0.0)
@@ -384,6 +607,16 @@ def _merge_memories(
         peak_system_used_bytes=_max_optional([item.peak_system_used_bytes for item in present]),
         limit_bytes=_min_optional([item.limit_bytes for item in present]),
         limit_exceeded=any(item.limit_exceeded for item in present),
+    )
+
+
+def _empty_memory() -> MemorySnapshot:
+    return MemorySnapshot(
+        baseline_available_bytes=None,
+        peak_process_rss_bytes=None,
+        peak_system_used_bytes=None,
+        limit_bytes=None,
+        limit_exceeded=False,
     )
 
 

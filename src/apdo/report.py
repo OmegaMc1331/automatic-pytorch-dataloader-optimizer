@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import html
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -297,7 +297,7 @@ class OptimizationResult:
                     f"local_world_size={self.distributed.get('local_world_size')}",
                     f"  local samples/rank: {self.distributed.get('local_samples')}; "
                     f"local batches/rank: {self.distributed.get('expected_batches')}; "
-                    f"global metrics: sum samples / max elapsed time",
+                    f"global metrics: sum samples / coordinator collective wall time",
                 ]
             )
         lines.extend(
@@ -1014,14 +1014,21 @@ requires no network access. Throughput is {escape(throughput_label)} in
         method = dict(METHOD)
         if self.distributed is not None:
             method["distributed_scope"] = (
-                "All ranks execute the same coordinated trial order. Rank results are combined "
-                "by summing processed samples and dividing by the slowest rank's elapsed time; "
-                "local throughputs are never summed."
+                "Rank zero owns the trial schedule, seed domains, budget decisions, and final "
+                "decision. All ranks execute the same trial specs. Rank results are combined "
+                "by summing processed samples and dividing by the coordinator's synchronized "
+                "collective wall time; local throughputs are never summed."
             )
             method["distributed_sampler"] = (
-                "The standard DistributedSampler is reconstructed for every trial and "
-                "set_epoch is called before each epoch iterator. The user owns the process "
-                "group and DDP state."
+                "Benchmark epochs use a private DistributedSampler proxy that advances set_epoch "
+                "before each iterator. The reconstructed production loader exposes a real "
+                "DistributedSampler whose epoch is controlled by the caller. The user owns the "
+                "process group and DDP state."
+            )
+            method["distributed_comparability"] = (
+                "Comparability is checked independently on every rank using the same round "
+                "indexes. Structural equality is verified without a fingerprint function; "
+                "strict confirmation also requires sample fingerprints on every rank."
             )
         return method
 
@@ -1035,8 +1042,9 @@ requires no network access. Throughput is {escape(throughput_label)} in
                     "Distributed measurements cover DataLoader behavior on the user-owned "
                     "process group; they do not prove end-to-end DDP scaling or multi-node "
                     "performance.",
-                    "Cross-rank sample comparability is not fingerprinted in distributed mode. "
-                    "Validation uses global aggregate metrics only.",
+                    "Comparability is compared within each rank across paired trials. Without a "
+                    "sample fingerprint function, structural equality alone cannot prove that "
+                    "different ranks or configurations observed identical samples.",
                 ]
             )
         return limitations
@@ -1046,15 +1054,35 @@ requires no network access. Throughput is {escape(throughput_label)} in
             return ""
         escape = html.escape
         data = self.distributed
+        comparability = data.get("comparability")
+        comparability_status = (
+            str(comparability.get("status"))
+            if isinstance(comparability, Mapping)
+            else "not_compared"
+        )
         rows = [
             ("Protocol", str(data.get("protocol_version", "unknown"))),
+            ("Experiment", str(data.get("experiment_id", "unknown"))),
             ("Backend", str(data.get("backend", "unknown"))),
             ("World size", str(data.get("world_size", "unknown"))),
             ("Local world size", str(data.get("local_world_size", "unknown"))),
             ("Coordinator rank", str(data.get("coordinator_rank", 0))),
+            (
+                "Single node verified",
+                "yes" if data.get("single_node_verified") else "no",
+            ),
+            (
+                "Device identity verified",
+                "yes" if data.get("device_identity_verified") else "not verified",
+            ),
+            ("Visible CPUs per rank", str(data.get("cpu_count_by_rank", "unknown"))),
+            ("Visible CPUs used", str(data.get("cpu_count", "unknown"))),
             ("Local samples per rank", str(data.get("local_samples", "unknown"))),
             ("Local batches per rank", str(data.get("expected_batches", "unknown"))),
             ("Workers per rank limit", str(data.get("workers_per_rank_limit", "unknown"))),
+            ("Comparability policy", str(data.get("comparability_policy", "off"))),
+            ("Comparability status", comparability_status),
+            ("Sample fingerprints", "yes" if data.get("sample_fingerprint") else "no"),
             ("Validation observations", str(data.get("validation_global_observations", 0))),
             (
                 "Validation budget reserved",
@@ -1067,8 +1095,9 @@ requires no network access. Throughput is {escape(throughput_label)} in
         return f"""<section>
 <h2>Distributed execution</h2>
 <div class="table-wrap"><table class="kv"><tbody>{rows_html}</tbody></table></div>
-<p class="muted">Global metrics use total processed samples divided by the slowest rank's
-elapsed time. Local throughputs are never summed.</p>
+<p class="muted">Global metrics use total processed samples divided by the coordinator's
+synchronized collective wall time. Local throughputs are never summed. Comparability is
+verified per rank; strict confirmation requires fingerprints on every rank.</p>
 </section>"""
 
     def _improvement_html(self) -> str:

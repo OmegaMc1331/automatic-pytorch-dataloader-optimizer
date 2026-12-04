@@ -17,6 +17,12 @@ from .context import DistributedContext
 
 
 class _EpochDistributedSampler:
+    """Benchmark-only sampler proxy that advances the sampler epoch per iterator.
+
+    Production loaders must receive a plain ``DistributedSampler`` so callers can
+    control epoch advancement explicitly through ``set_epoch``.
+    """
+
     def __init__(self, sampler: DistributedSampler, epoch: int) -> None:
         self.sampler = sampler
         self.epoch = int(epoch)
@@ -160,7 +166,16 @@ class DistributedLoaderTemplate:
         return max(0, self.dataset_size - self.total_samples)
 
     def sampler_for_epoch(self, epoch: int) -> _EpochDistributedSampler:
-        sampler = DistributedSampler(
+        sampler = self._new_sampler()
+        return _EpochDistributedSampler(sampler, epoch)
+
+    def production_sampler_for_epoch(self, epoch: int) -> DistributedSampler:
+        sampler = self._new_sampler()
+        sampler.set_epoch(int(epoch))
+        return sampler
+
+    def _new_sampler(self) -> DistributedSampler:
+        return DistributedSampler(
             self.dataset,
             num_replicas=self.context.world_size,
             rank=self.context.rank,
@@ -168,13 +183,12 @@ class DistributedLoaderTemplate:
             seed=self.sampler_seed,
             drop_last=self.sampler_drop_last,
         )
-        return _EpochDistributedSampler(sampler, epoch)
 
     def build(self, config: LoaderConfig, *, epoch: int = 0) -> DataLoader:
         kwargs: dict[str, Any] = {
             "dataset": self.dataset,
             "batch_size": self.batch_size,
-            "sampler": self.sampler_for_epoch(epoch),
+            "sampler": self.production_sampler_for_epoch(epoch),
             "drop_last": self.loader_drop_last,
             "collate_fn": self.collate_fn,
             "timeout": self.timeout,
