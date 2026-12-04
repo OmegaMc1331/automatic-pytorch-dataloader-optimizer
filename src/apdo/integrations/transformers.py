@@ -129,13 +129,6 @@ def optimize_training_arguments(
         ]
     )
     warnings.extend(isolation.risks)
-    argument_config = _config_from_training_arguments(training_args)
-    if argument_config != original_config:
-        warnings.append(
-            "The supplied DataLoader settings differ from TrainingArguments; APDO applied "
-            "the measured DataLoader as the baseline and will update only supported "
-            "dataloader_* fields."
-        )
     if missing_fields:
         warnings.append(
             "The installed transformers version has no TrainingArguments field for: "
@@ -194,7 +187,8 @@ def optimize_training_arguments(
         **optimize_kwargs,
     )
     recommended = result.best_config
-    updates = _training_argument_updates(training_args, recommended, supported_fields)
+    pending_updates = _training_argument_updates(training_args, recommended, supported_fields)
+    updates = pending_updates if result.validation.confirmed else {}
     changes = [
         {
             "setting": DATALOADER_ARGUMENT_FIELDS[change["setting"]],
@@ -204,7 +198,19 @@ def optimize_training_arguments(
         for change in loader_changes(original_config, recommended)
         if change["setting"] in supported_fields
     ]
-    application_status = "no_changes" if not updates else "manual"
+    if pending_updates and not result.validation.confirmed:
+        warnings.append(
+            "The measured loader differs from TrainingArguments, but independent validation "
+            f"did not confirm the recommendation (status: {result.validation.status}). "
+            "APDO did not propose TrainingArguments updates; rerun with a qualifying "
+            "validation or apply changes manually only after separate verification."
+        )
+    if not pending_updates:
+        application_status = "no_changes"
+    elif result.validation.confirmed:
+        application_status = "manual"
+    else:
+        application_status = "not_applied"
     compatibility = (
         "verified" if isolation.status == "verified" and not missing_fields else "partial"
     )
@@ -400,6 +406,21 @@ def _validate_baseline_alignment(
     fields_checked["world_size"] = world_size
     fields_checked["effective_train_batch_size"] = per_device_value * grad_accum * world_size
     fields_checked["loader_config"] = original_config.to_dict()
+
+    argument_config = _config_from_training_arguments(training_args)
+    fields_checked["argument_loader_config"] = argument_config.to_dict()
+    for field_name, argument_name in DATALOADER_ARGUMENT_FIELDS.items():
+        if not hasattr(training_args, argument_name):
+            continue
+        argument_value = getattr(argument_config, field_name)
+        loader_value = getattr(original_config, field_name)
+        fields_checked[f"argument_{field_name}"] = argument_value
+        fields_checked[f"loader_{field_name}"] = loader_value
+        if argument_value != loader_value:
+            issues.append(
+                f"{argument_name} mismatch: loader uses {loader_value!r}, "
+                f"TrainingArguments corresponds to {argument_value!r}"
+            )
 
     if issues:
         raise UnsupportedIntegrationError(

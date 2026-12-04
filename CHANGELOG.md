@@ -2,6 +2,58 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.7.0] - 2026-12-04
+
+### Added
+
+- `apdo.distributed.optimize_distributed` for native single-node PyTorch DDP
+  DataLoader optimization on user-owned Gloo CPU or NCCL CUDA process groups.
+- Standard `DistributedSampler` validation and per-trial reconstruction with a
+  `set_epoch` proxy and explicit global sample/batch accounting.
+- Global trial aggregation: processed samples are summed across ranks and
+  divided by the slowest rank's elapsed time; local throughputs are never
+  summed.
+- Distributed preflight consensus for backend, world size, local world size,
+  dataset, input kind, batch size, sampler shape, and initial configuration.
+- Coordinator-owned cache decisions, global wall-clock budget checks,
+  validation reservation, and coordinated stop boundaries.
+- Distributed validation using one global coordinated observation per pair,
+  alternating baseline/candidate order, and the existing paired sign-test and
+  bootstrap rules.
+- Per-rank diagnostics and explicit distributed protocol version `1.0` in
+  JSON and HTML reports.
+- `examples/distributed_quickstart.py`, `examples/ddp_training_quickstart.py`,
+  and `benchmarks/qualify_distributed.py`.
+
+### Changed
+
+- JSON schema remains `5` with additive distributed fields. Benchmark protocol
+  remains `6.0`; integration protocol remains `2`.
+- Reports add distributed scope, sampler ownership, and global metric method
+  text instead of presenting distributed results as single-process results.
+- The package version advances to `0.7.0`.
+
+### Fixed
+
+- Transformers recommendations that were not confirmed by validation are no
+  longer applied to `TrainingArguments`.
+- Transformers loader alignment mismatches are rejected before measurement.
+- Distributed training-finalist budget checks use the valid
+  `training_finalist` budget category.
+
+### Known limitations
+
+- Distributed support is single-node only and requires the standard
+  `DistributedSampler` and map-style datasets.
+- The process group, device placement, and DDP state remain caller-owned.
+- NCCL/CUDA DDP is not qualified on this release host because NCCL is
+  unavailable and only one CUDA device is present.
+- Multi-node groups, subgroups, FSDP, DeepSpeed, tensor/pipeline parallelism,
+  elastic training, `IterableDataset` streaming, custom samplers, and
+  heterogeneous per-rank configurations are out of scope.
+- Windows worker startup can fail under page-file pressure; qualification must
+  use bounded worker counts and finite external timeouts.
+
 ## [0.6.1] - 2026-12-02
 
 ### Added

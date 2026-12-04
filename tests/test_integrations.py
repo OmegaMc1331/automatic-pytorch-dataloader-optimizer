@@ -20,7 +20,7 @@ from apdo.integrations.transformers import (
     _training_argument_updates,
     optimize_training_arguments,
 )
-from tests.helpers import make_measurement, make_result
+from tests.helpers import make_measurement, make_result, make_validation
 
 
 class _IterableBatchSampler:
@@ -164,13 +164,14 @@ class _CollatorDataset(torch.utils.data.Dataset):
         return self.rows[index]
 
 
-def _text_loader(*, batch_size=8, shuffle=True):
+def _text_loader(*, batch_size=8, shuffle=True, num_workers=0):
     from transformers import default_data_collator
 
     return DataLoader(
         _CollatorDataset(),
         batch_size=batch_size,
         shuffle=shuffle,
+        num_workers=num_workers,
         collate_fn=default_data_collator,
     )
 
@@ -188,6 +189,21 @@ def test_transformers_rejects_sampler_mismatch_before_benchmarking(tmp_path) -> 
     loader = _text_loader(batch_size=8, shuffle=False)
 
     with pytest.raises(UnsupportedIntegrationError, match="sampler mismatch"):
+        optimize_training_arguments(args, loader, validation=False, rounds=2)
+
+
+def test_transformers_rejects_loader_argument_mismatch_before_benchmarking(
+    tmp_path, monkeypatch
+) -> None:
+    args = _training_arguments(tmp_path, dataloader_num_workers=2)
+    loader = _text_loader(num_workers=0)
+
+    def unexpected_optimize(**kwargs):
+        raise AssertionError("optimization must not start after an alignment mismatch")
+
+    monkeypatch.setattr(transformers_integration, "optimize", unexpected_optimize)
+
+    with pytest.raises(UnsupportedIntegrationError, match="dataloader_num_workers mismatch"):
         optimize_training_arguments(args, loader, validation=False, rounds=2)
 
 
@@ -238,10 +254,27 @@ def test_transformers_no_change_returns_original_arguments(tmp_path, monkeypatch
     assert args.dataloader_num_workers == 0
 
 
-def test_transformers_applies_only_changed_normalized_fields(tmp_path, monkeypatch) -> None:
+def test_transformers_applies_only_confirmed_changed_normalized_fields(
+    tmp_path, monkeypatch
+) -> None:
     args = _training_arguments(tmp_path, dataloader_num_workers=2)
-    loader = _text_loader()
-    _install_recommendation(monkeypatch, LoaderConfig())
+    loader = _text_loader(num_workers=2)
+    recommended = LoaderConfig()
+    confirmed = make_validation(
+        baseline=LoaderConfig(num_workers=2, prefetch_factor=2),
+        candidate=recommended,
+    )
+
+    def fake_optimize(**kwargs):
+        del kwargs
+        return make_result(
+            (make_measurement(recommended, (100.0, 100.0, 100.0)),),
+            recommended,
+            recommended,
+            validation=confirmed,
+        )
+
+    monkeypatch.setattr(transformers_integration, "optimize", fake_optimize)
 
     result = optimize_training_arguments(
         args,
@@ -257,8 +290,46 @@ def test_transformers_applies_only_changed_normalized_fields(tmp_path, monkeypat
     assert args.dataloader_num_workers == 2
     assert built is not args
     assert built.dataloader_num_workers == 0
+    assert built.dataloader_prefetch_factor is None
     assert result.application_status == "manual"
     assert "dataloader_pin_memory" not in result.training_argument_updates
+
+
+def test_transformers_does_not_apply_unconfirmed_recommendation(tmp_path, monkeypatch) -> None:
+    args = _training_arguments(tmp_path)
+    loader = _text_loader()
+    recommended = LoaderConfig(num_workers=2, pin_memory=True)
+    unconfirmed = make_validation(
+        candidate=recommended,
+        gains=(0.01,) * 10,
+        min_improvement=0.05,
+    )
+
+    def fake_optimize(**kwargs):
+        del kwargs
+        return make_result(
+            (make_measurement(recommended, (100.0, 100.0, 100.0)),),
+            recommended,
+            recommended,
+            validation=unconfirmed,
+        )
+
+    monkeypatch.setattr(transformers_integration, "optimize", fake_optimize)
+
+    result = optimize_training_arguments(
+        args,
+        loader,
+        device="cpu",
+        rounds=2,
+        validation=False,
+        max_batches=2,
+        max_workers=1,
+    )
+
+    assert result.application_status == "not_applied"
+    assert result.training_argument_updates == {}
+    assert result.build_training_arguments() is args
+    assert any("did not confirm" in item for item in result.integration_warnings)
 
 
 def test_transformers_pipeline_contract_is_user_asserted(tmp_path, monkeypatch) -> None:

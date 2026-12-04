@@ -36,3 +36,15 @@ class IntegrationUnavailableError(IntegrationError, ImportError):
 
 class UnsupportedIntegrationError(IntegrationError, ValueError):
     pass
+
+
+class DistributedError(ApdoError, RuntimeError):
+    pass
+
+
+class DistributedTopologyError(DistributedError, ValueError):
+    pass
+
+
+class DistributedCollectiveError(DistributedError):
+    pass

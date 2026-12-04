@@ -71,6 +71,7 @@ include = [
     "/tests",
     "/examples",
     "/benchmarks/__init__.py",
+    "/benchmarks/qualify_distributed.py",
     "/benchmarks/qualify_integrations.py",
     "/benchmarks/run_workloads.py",
     "/benchmarks/workloads.py",

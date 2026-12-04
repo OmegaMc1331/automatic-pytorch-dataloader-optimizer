@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -179,6 +180,7 @@ class OptimizationResult:
     round_orders: tuple[RoundOrder, ...] = ()
     loader_template: LoaderTemplate | None = None
     loader_source: LoaderSource | None = None
+    loader_builder: Callable[[LoaderConfig], DataLoader] | None = None
     search_selected_config: LoaderConfig | None = None
     search_improvement_percent: float | None = None
     search_selection_reason: str | None = None
@@ -188,6 +190,7 @@ class OptimizationResult:
     profitability: ProfitabilityEstimate | None = None
     cache: dict[str, Any] = field(default_factory=dict)
     integration: dict[str, Any] | None = None
+    distributed: dict[str, Any] | None = None
     version: str = __version__
 
     @property
@@ -206,6 +209,8 @@ class OptimizationResult:
 
     def build_dataloader(self, config: LoaderConfig | None = None) -> DataLoader:
         selected = self.best_config if config is None else config
+        if self.loader_builder is not None:
+            return self.loader_builder(selected)
         if self.loader_source is not None and self.loader_source.factory is not None:
             return self.loader_source.build(selected, isolate=False)
         if self.loader_template is None:
@@ -283,18 +288,33 @@ class OptimizationResult:
             f"  {self.best_config.describe()}",
             f"  benchmark mode: {self.settings.benchmark_mode}; epochs: {self.settings.epochs}",
             f"  selection metric: {selection_label} ({selected_value_text})",
-            "",
-            "Recommendation validation",
-            f"  status: {validation.status}",
-            f"  initial configuration: {validation.baseline_config.describe()}",
-            f"  search candidate: {validation.candidate_config.describe()}",
-            f"  observed median change: {gain_text} ({interval_text})",
-            f"  evidence: {validation.valid_pairs} valid of {validation.completed_pairs} "
-            f"completed pairs ({validation.invalid_pairs} invalid); minimum "
-            f"{validation.minimum_required_pairs}; planned {validation.planned_pairs}",
-            f"  statistical test: {validation.statistical_method}; {statistical_text}",
-            f"  decision: {validation.reason}",
         ]
+        if self.distributed is not None:
+            lines.extend(
+                [
+                    f"  distributed: {self.distributed.get('backend')} "
+                    f"world_size={self.distributed.get('world_size')} "
+                    f"local_world_size={self.distributed.get('local_world_size')}",
+                    f"  local samples/rank: {self.distributed.get('local_samples')}; "
+                    f"local batches/rank: {self.distributed.get('expected_batches')}; "
+                    f"global metrics: sum samples / max elapsed time",
+                ]
+            )
+        lines.extend(
+            [
+                "",
+                "Recommendation validation",
+                f"  status: {validation.status}",
+                f"  initial configuration: {validation.baseline_config.describe()}",
+                f"  search candidate: {validation.candidate_config.describe()}",
+                f"  observed median change: {gain_text} ({interval_text})",
+                f"  evidence: {validation.valid_pairs} valid of {validation.completed_pairs} "
+                f"completed pairs ({validation.invalid_pairs} invalid); minimum "
+                f"{validation.minimum_required_pairs}; planned {validation.planned_pairs}",
+                f"  statistical test: {validation.statistical_method}; {statistical_text}",
+                f"  decision: {validation.reason}",
+            ]
+        )
         if self.search_trace is not None:
             lines.extend(["", "Search", f"  {self.search_trace.summary()}"])
         if self.budget:
@@ -470,6 +490,12 @@ class OptimizationResult:
             "duration_s": self.duration_s,
             "protocol": {
                 "protocol_version": self.settings.protocol_version,
+                "distributed_protocol_version": (
+                    self.distributed.get("protocol_version")
+                    if self.distributed is not None
+                    else None
+                ),
+                "distributed": self.distributed is not None,
                 "seed": self.settings.seed,
                 "search_rounds": self.settings.rounds,
                 "validation_rounds": self.settings.validation_rounds,
@@ -505,14 +531,15 @@ class OptimizationResult:
             ),
             "cache": self.cache,
             "integration": self.integration,
+            "distributed": self.distributed,
             "benchmark_mode": self.settings.benchmark_mode,
             "epochs": self.settings.epochs,
             "environment": self.environment.to_dict(),
             "reproducibility": self._reproducibility_details(),
             "settings": self.settings.to_dict(),
             "loader": self._loader_details(),
-            "method": dict(METHOD),
-            "limitations": list(LIMITATIONS),
+            "method": self._method(),
+            "limitations": self._limitations(),
             "baseline": baseline_payload,
             "search": {
                 "strategy": self.settings.search_strategy,
@@ -867,9 +894,10 @@ class OptimizationResult:
         method_html = "\n".join(
             f"<li><strong>{escape(key.replace('_', ' ').capitalize())}:</strong> "
             f"{escape(value)}</li>"
-            for key, value in METHOD.items()
+            for key, value in self._method().items()
         )
-        limitations_html = "\n".join(f"<li>{escape(item)}</li>" for item in LIMITATIONS)
+        limitations_html = "\n".join(f"<li>{escape(item)}</li>" for item in self._limitations())
+        distributed_html = self._distributed_html()
         validation_html = self._validation_html()
         search_html = self._search_html()
         budget_html = self._budget_html()
@@ -909,6 +937,8 @@ mode {escape(self.settings.benchmark_mode)} &middot;
 </section>
 
 {validation_html}
+
+{distributed_html}
 
 {search_html}
 
@@ -979,6 +1009,67 @@ requires no network access. Throughput is {escape(throughput_label)} in
 </body>
 </html>
 """
+
+    def _method(self) -> dict[str, str]:
+        method = dict(METHOD)
+        if self.distributed is not None:
+            method["distributed_scope"] = (
+                "All ranks execute the same coordinated trial order. Rank results are combined "
+                "by summing processed samples and dividing by the slowest rank's elapsed time; "
+                "local throughputs are never summed."
+            )
+            method["distributed_sampler"] = (
+                "The standard DistributedSampler is reconstructed for every trial and "
+                "set_epoch is called before each epoch iterator. The user owns the process "
+                "group and DDP state."
+            )
+        return method
+
+    def _limitations(self) -> list[str]:
+        limitations = list(LIMITATIONS)
+        if self.distributed is not None:
+            limitations.extend(
+                [
+                    "Distributed optimization supports only single-node process groups, "
+                    "standard map-style datasets, and the standard DistributedSampler.",
+                    "Distributed measurements cover DataLoader behavior on the user-owned "
+                    "process group; they do not prove end-to-end DDP scaling or multi-node "
+                    "performance.",
+                    "Cross-rank sample comparability is not fingerprinted in distributed mode. "
+                    "Validation uses global aggregate metrics only.",
+                ]
+            )
+        return limitations
+
+    def _distributed_html(self) -> str:
+        if self.distributed is None:
+            return ""
+        escape = html.escape
+        data = self.distributed
+        rows = [
+            ("Protocol", str(data.get("protocol_version", "unknown"))),
+            ("Backend", str(data.get("backend", "unknown"))),
+            ("World size", str(data.get("world_size", "unknown"))),
+            ("Local world size", str(data.get("local_world_size", "unknown"))),
+            ("Coordinator rank", str(data.get("coordinator_rank", 0))),
+            ("Local samples per rank", str(data.get("local_samples", "unknown"))),
+            ("Local batches per rank", str(data.get("expected_batches", "unknown"))),
+            ("Workers per rank limit", str(data.get("workers_per_rank_limit", "unknown"))),
+            ("Validation observations", str(data.get("validation_global_observations", 0))),
+            (
+                "Validation budget reserved",
+                "yes" if data.get("validation_reserved") else "no",
+            ),
+        ]
+        rows_html = "\n".join(
+            f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>" for label, value in rows
+        )
+        return f"""<section>
+<h2>Distributed execution</h2>
+<div class="table-wrap"><table class="kv"><tbody>{rows_html}</tbody></table></div>
+<p class="muted">Global metrics use total processed samples divided by the slowest rank's
+elapsed time. Local throughputs are never summed.</p>
+</section>"""
 
     def _improvement_html(self) -> str:
         escape = html.escape

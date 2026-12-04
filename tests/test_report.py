@@ -55,7 +55,7 @@ def test_json_export(result, tmp_path: Path) -> None:
 
     payload = json.loads(target.read_text(encoding="utf-8"))
     assert payload["schema_version"] == 5
-    assert payload["apdo_version"] == "0.6.1"
+    assert payload["apdo_version"] == "0.7.0"
     assert payload["protocol"]["seed"] == 42
     assert payload["protocol"]["search_rounds"] == 3
     assert payload["recommended"]["config"]["num_workers"] == 1
@@ -266,3 +266,48 @@ def test_report_serializes_integration_metadata(tmp_path: Path) -> None:
     assert payload["integration"]["baseline_alignment"]["status"] == "matched"
     assert payload["integration"]["runtime_application"]["matched"] is True
     assert "Framework integration" in html_path.read_text(encoding="utf-8")
+
+
+def test_report_serializes_distributed_metadata(tmp_path: Path) -> None:
+    config = LoaderConfig()
+    result = make_result((make_measurement(config, (100.0, 100.0, 100.0)),), config, config)
+    distributed = {
+        "protocol_version": "1.0",
+        "backend": "gloo",
+        "world_size": 2,
+        "local_world_size": 2,
+        "coordinator_rank": 0,
+        "this_rank": 0,
+        "local_rank": 0,
+        "device": "cpu",
+        "single_node": True,
+        "sample_accounting": {"global_samples": 64, "local_samples": 32},
+        "local_samples": 32,
+        "expected_batches": 4,
+        "max_total_workers": 4,
+        "workers_per_rank_limit": 2,
+        "rank_diagnostics": [{"rank": 0, "status": "ok"}, {"rank": 1, "status": "ok"}],
+        "validation_reserved": True,
+        "validation_global_observations": 10,
+    }
+    result = replace(result, distributed=distributed)
+    json_path = tmp_path / "distributed.json"
+    html_path = tmp_path / "distributed.html"
+
+    result.to_json(json_path)
+    result.to_html(html_path)
+
+    raw = json_path.read_text(encoding="utf-8")
+    payload = json.loads(raw)
+    html_text = html_path.read_text(encoding="utf-8")
+    summary = result.summary()
+
+    assert payload["distributed"]["world_size"] == 2
+    assert payload["protocol"]["distributed"] is True
+    assert payload["protocol"]["distributed_protocol_version"] == "1.0"
+    assert "distributed_scope" in payload["method"]
+    assert any("Distributed optimization supports" in item for item in payload["limitations"])
+    assert "Distributed execution" in html_text
+    assert "gloo" in html_text
+    assert "distributed: gloo world_size=2 local_world_size=2" in summary
+    assert "http://" not in raw
