@@ -119,6 +119,7 @@ class PassMetrics:
     transfer_device_s: float | None = None
     step_device_latencies_s: tuple[float, ...] = ()
     timing_profile: str = "standard"
+    sustained_available: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         step_latencies = [value for cycle in self.cycles for value in cycle.step_latencies_s]
@@ -147,6 +148,7 @@ class PassMetrics:
             "full_epoch": self.full_epoch,
             "training": self.training,
             "timing_profile": self.timing_profile,
+            "sustained_available": self.sustained_available,
             "data_wait_s": self.data_wait_s,
             "transfer_s": self.transfer_s,
             "transfer_device_s": self.transfer_device_s,

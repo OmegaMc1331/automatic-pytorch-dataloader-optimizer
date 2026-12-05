@@ -69,6 +69,7 @@ def run(rank: int, world_size: int, port: str) -> None:
             loader,
             device=device,
             mode="training",
+            allow_experimental_training=True,
             epochs=1,
             training_step_factory=training_step_factory(device),
             max_workers=1,

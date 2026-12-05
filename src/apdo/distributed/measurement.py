@@ -15,11 +15,12 @@ from apdo.benchmark import (
 )
 from apdo.comparability import ComparabilityResult, compare_measurements
 from apdo.config import LoaderConfig
+from apdo.errors import DistributedTrainingError, DistributedTrialSpecError
 from apdo.metrics import CycleMetrics, PassMetrics, summarize_passes
 from apdo.resources import MemorySnapshot
 
 from .context import DistributedContext
-from .protocol import TrialSpec
+from .protocol import DISTRIBUTED_PROTOCOL_VERSION, TrialSpec
 from .sampler import DistributedLoaderTemplate
 
 
@@ -43,6 +44,12 @@ class LocalTrialResult:
     expected_batches: int = 0
     config: str = ""
     failure_class: str | None = None
+    protocol_version: str = ""
+    pair_id: str = ""
+    expected_total_batches: int = 0
+    actual_batches: int = 0
+    actual_samples: int = 0
+    completed_epochs: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -64,6 +71,12 @@ class LocalTrialResult:
             "position": self.position,
             "expected_batches": self.expected_batches,
             "config": self.config,
+            "protocol_version": self.protocol_version,
+            "pair_id": self.pair_id,
+            "expected_total_batches": self.expected_total_batches,
+            "actual_batches": self.actual_batches,
+            "actual_samples": self.actual_samples,
+            "completed_epochs": self.completed_epochs,
         }
 
 
@@ -93,6 +106,16 @@ def run_local_trial(
 ) -> LocalTrialResult:
     started = time.perf_counter()
     try:
+        _validate_local_spec(
+            template,
+            config,
+            plan=plan,
+            epochs=epochs,
+            epoch_base=epoch_base,
+            training_step_factory=training_step_factory,
+            mode=mode,
+            spec=spec,
+        )
         source = template.source(epoch=epoch_base, mode=mode)
         execution = _execute_trial(
             source,
@@ -108,6 +131,8 @@ def run_local_trial(
             collect_comparability=collect_comparability,
         )
         error_type, error_message = execution.error or (None, None)
+        if error_message is not None:
+            error_message = error_message[:4096]
         return LocalTrialResult(
             rank=template.context.rank,
             ok=error_type is None and execution.pass_metrics is not None,
@@ -126,7 +151,17 @@ def run_local_trial(
             position=spec.position if spec is not None else 0,
             expected_batches=spec.expected_batches if spec is not None else 0,
             config=spec.config.describe() if spec is not None else config.describe(),
-            failure_class="recoverable" if error_type is not None else None,
+            failure_class=(
+                "training_fatal"
+                if error_type is not None and mode == "training"
+                else ("recoverable" if error_type is not None else None)
+            ),
+            protocol_version=spec.protocol_version if spec is not None else "",
+            pair_id=spec.pair_id if spec is not None else "",
+            expected_total_batches=spec.expected_total_batches if spec is not None else 0,
+            actual_batches=execution.pass_metrics.batches if execution.pass_metrics else 0,
+            actual_samples=execution.pass_metrics.total_samples if execution.pass_metrics else 0,
+            completed_epochs=(len(execution.pass_metrics.cycles) if execution.pass_metrics else 0),
         )
     except KeyboardInterrupt:
         raise
@@ -135,7 +170,7 @@ def run_local_trial(
             rank=template.context.rank,
             ok=False,
             error_type=type(exc).__name__,
-            error_message=str(exc),
+            error_message=str(exc)[:4096],
             pass_metrics=None,
             memory=_empty_memory(),
             cold_start_s=None,
@@ -149,7 +184,66 @@ def run_local_trial(
             position=spec.position if spec is not None else 0,
             expected_batches=spec.expected_batches if spec is not None else 0,
             config=spec.config.describe() if spec is not None else config.describe(),
-            failure_class="recoverable",
+            failure_class="training_fatal" if mode == "training" else "recoverable",
+            protocol_version=spec.protocol_version if spec is not None else "",
+            pair_id=spec.pair_id if spec is not None else "",
+            expected_total_batches=spec.expected_total_batches if spec is not None else 0,
+        )
+
+
+def _validate_local_spec(
+    template: DistributedLoaderTemplate,
+    config: LoaderConfig,
+    *,
+    plan: BatchPlan,
+    epochs: int,
+    epoch_base: int,
+    training_step_factory: Any,
+    mode: str,
+    spec: TrialSpec | None,
+) -> None:
+    if spec is None:
+        return
+    if spec.protocol_version != DISTRIBUTED_PROTOCOL_VERSION:
+        raise DistributedTrialSpecError(
+            "unsupported trial protocol "
+            f"{spec.protocol_version!r}; expected {DISTRIBUTED_PROTOCOL_VERSION!r}"
+        )
+    if spec.mode != mode or spec.training != (mode == "training"):
+        raise DistributedTrialSpecError(f"trial mode mismatch: spec={spec.mode!r}, local={mode!r}")
+    if spec.training != (training_step_factory is not None):
+        raise DistributedTrialSpecError(
+            "trial training callback presence differs from the coordinator specification"
+        )
+    if spec.config != config:
+        raise DistributedTrialSpecError(
+            f"trial configuration mismatch: spec={spec.config.describe()}, "
+            f"local={config.describe()}"
+        )
+    if spec.expected_batches != plan.batches:
+        raise DistributedTrialSpecError(
+            f"trial expected_batches mismatch: spec={spec.expected_batches}, local={plan.batches}"
+        )
+    if spec.epochs != epochs:
+        raise DistributedTrialSpecError(
+            f"trial epochs mismatch: spec={spec.epochs}, local={epochs}"
+        )
+    if spec.epoch_base != epoch_base:
+        raise DistributedTrialSpecError(
+            f"trial sampler epoch mismatch: spec={spec.epoch_base}, local={epoch_base}"
+        )
+    if spec.expected_total_batches != plan.batches * epochs:
+        raise DistributedTrialSpecError(
+            "trial expected_total_batches does not match the planned work: "
+            f"{spec.expected_total_batches} != {plan.batches * epochs}"
+        )
+    if (
+        spec.expected_contributions is not None
+        and spec.expected_contributions != template.context.world_size
+    ):
+        raise DistributedTrialSpecError(
+            "trial expected_contributions mismatch: "
+            f"{spec.expected_contributions} != {template.context.world_size}"
         )
 
 
@@ -195,6 +289,18 @@ def aggregate_trial(
             diagnostics,
             ordered,
         )
+    fatal_training = [
+        item for item in ordered if not item.ok and item.failure_class == "training_fatal"
+    ]
+    if fatal_training:
+        message = "; ".join(
+            f"rank {item.rank}: {item.error_type}: {item.error_message}" for item in fatal_training
+        )
+        raise DistributedTrainingError(
+            "a distributed training trial failed on a potentially unrecoverable path; "
+            "the process group and callback started by the caller cannot be assumed usable: "
+            + message
+        )
     failures = [item for item in ordered if not item.ok or item.pass_metrics is None]
     if failures:
         first = failures[0]
@@ -215,6 +321,20 @@ def aggregate_trial(
             ordered,
         )
 
+    work_error = _result_work_error(ordered, spec)
+    if work_error is not None:
+        return _failed_trial(
+            config,
+            phase,
+            "DistributedWorkAccountingMismatch",
+            work_error,
+            epochs,
+            training,
+            budget_limited,
+            diagnostics,
+            ordered,
+        )
+
     passes = [item.pass_metrics for item in ordered]
     assert all(item is not None for item in passes)
     global_pass = _global_pass(
@@ -223,6 +343,7 @@ def aggregate_trial(
         training=training,
         timing_profile=timing_profile,
         global_elapsed_s=global_elapsed_s,
+        sustained_available=False,
     )
     memory = _merge_memories([item.memory for item in ordered], context)
     gpu_peak = _max_optional([item.gpu_peak_bytes for item in ordered])
@@ -386,27 +507,66 @@ def _result_identity_error(
     if spec is None:
         return None
     expected = (
+        spec.protocol_version,
         spec.trial_id,
+        spec.pair_id,
         spec.phase,
         spec.round_index,
         spec.position,
         spec.config.describe(),
         spec.expected_batches,
+        spec.expected_total_batches,
     )
     for item in ordered:
         actual = (
+            item.protocol_version,
             item.trial_id,
+            item.pair_id,
             item.phase,
             item.round_index,
             item.position,
             item.config,
             item.expected_batches,
+            item.expected_total_batches,
         )
         if actual != expected:
             return (
                 f"rank {item.rank} returned metadata for a different trial: "
                 f"expected {expected!r}, got {actual!r} for {config.describe()}"
             )
+    return None
+
+
+def _result_work_error(
+    ordered: tuple[LocalTrialResult, ...],
+    spec: TrialSpec | None,
+) -> str | None:
+    if spec is None:
+        return None
+    for item in ordered:
+        if item.pass_metrics is None:
+            continue
+        metrics = item.pass_metrics
+        if item.expected_total_batches != spec.expected_total_batches:
+            return (
+                f"rank {item.rank} expected_total_batches={item.expected_total_batches}, "
+                f"spec={spec.expected_total_batches}"
+            )
+        if item.actual_batches != spec.expected_total_batches or metrics.batches != (
+            spec.expected_total_batches
+        ):
+            return (
+                f"rank {item.rank} completed {item.actual_batches} batches, expected "
+                f"{spec.expected_total_batches}"
+            )
+        if item.completed_epochs != spec.epochs or len(metrics.cycles) != spec.epochs:
+            return (
+                f"rank {item.rank} completed {item.completed_epochs} epochs, expected {spec.epochs}"
+            )
+        if item.actual_samples <= 0 or metrics.total_samples <= 0:
+            return f"rank {item.rank} reported no processed samples"
+        if item.duration_s <= 0.0:
+            return f"rank {item.rank} reported a non-positive local duration"
     return None
 
 
@@ -482,6 +642,7 @@ def _global_pass(
     training: bool,
     timing_profile: str,
     global_elapsed_s: float | None = None,
+    sustained_available: bool = True,
 ) -> PassMetrics:
     global_samples = sum(item.total_samples for item in passes)
     local_elapsed = max(
@@ -492,10 +653,18 @@ def _global_pass(
         if global_elapsed_s is not None and global_elapsed_s > 0.0
         else local_elapsed
     )
-    global_steady_samples = sum(item.steady_samples for item in passes)
-    global_steady_elapsed = max((item.steady_elapsed_s for item in passes), default=0.0)
+    global_steady_samples = (
+        sum(item.steady_samples for item in passes) if sustained_available else 0
+    )
+    global_steady_elapsed = (
+        max((item.steady_elapsed_s for item in passes), default=0.0) if sustained_available else 0.0
+    )
     throughput = global_samples / global_elapsed if global_elapsed > 0 else 0.0
-    sustained = global_steady_samples / global_steady_elapsed if global_steady_elapsed > 0 else 0.0
+    sustained = (
+        global_steady_samples / global_steady_elapsed
+        if sustained_available and global_steady_elapsed > 0
+        else None
+    )
     cycle_counts = {len(item.cycles) for item in passes}
     cycles = (
         tuple(
@@ -517,6 +686,7 @@ def _global_pass(
         training_setup_s=_max_optional([item.training_setup_s for item in passes]),
         total_elapsed_s=global_elapsed,
         sustained_throughput=sustained,
+        sustained_available=sustained_available,
         cycles=cycles,
         expected_batches=sum(item.expected_batches or item.batches for item in passes),
         full_epoch=all(item.full_epoch for item in passes),

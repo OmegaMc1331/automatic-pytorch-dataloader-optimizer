@@ -2,6 +2,48 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.8.0] - 2026-12-05
+
+### Added
+
+- Collective contract consensus for loader, sampler, callable, generator,
+  cache-context, and resolved-argument state; disagreements fail every rank
+  with `DistributedContractError`.
+- Authoritative coordinator `TrialSpec` broadcast with protocol, pair, mode,
+  batch-plan, contribution-count, comparability, and fingerprint metadata.
+- Pre-collective failure envelopes and coordinator decision envelopes so local
+  validation, context, cache, budget, environment, and final-decision failures
+  cannot strand peers.
+- Work-accounting checks for expected total batches, epochs, processed samples,
+  and local durations.
+- Explicit distributed sustained-throughput unavailability, amortized default
+  selection, and `insufficient_data` distributed profitability.
+- Experimental distributed training gate via
+  `allow_experimental_training=True` and fatal training-failure classification.
+- Two-process Gloo regression tests for collective contracts and mismatch
+  handling.
+- Distributed protocol `1.2`.
+
+### Changed
+
+- `optimize_distributed` defaults `selection_metric` to amortized throughput;
+  explicit sustained selection is rejected.
+- Distributed global passes mark sustained throughput unavailable.
+- Broadcast and all-gather payloads are bounded at 64 MiB.
+- Progress callback exceptions are isolated from collective control flow.
+
+### Fixed
+
+- Contract construction no longer fails on absent multiprocessing contexts or
+  non-JSON metadata.
+- Coordinator-side construction errors now reach every rank instead of leaving
+  peers in a later collective.
+- Distributed validation now runs when no global time budget is configured and
+  reserves budget from the baseline elapsed time instead of passing a
+  measurement object into the budget estimator.
+- Coordinator decision size checks now cover the full serialized envelope, and
+  collective error text is bounded before transport.
+
 ## [0.7.1] - 2026-12-04
 
 ### Added

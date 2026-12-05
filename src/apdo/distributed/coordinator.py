@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pickle
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -29,7 +30,16 @@ from apdo.config import (
     BenchmarkSettings,
     LoaderConfig,
 )
-from apdo.errors import BenchmarkError, ConfigurationError, DistributedError
+from apdo.errors import (
+    BenchmarkError,
+    ConfigurationError,
+    DistributedCollectiveError,
+    DistributedConsensusError,
+    DistributedContractError,
+    DistributedCoordinatorError,
+    DistributedError,
+    DistributedTrialSpecError,
+)
 from apdo.loader import initial_loader_config
 from apdo.metrics import MetricsSummary
 from apdo.optimizer import (
@@ -55,8 +65,15 @@ from apdo.validation import (
     analyze_validation,
 )
 
-from .collectives import all_gather_object, broadcast_object
-from .context import DistributedContext, resolve_context
+from .collectives import MAX_PAYLOAD_BYTES, all_gather_object, broadcast_object
+from .context import DistributedContext, bootstrap_context, resolve_context
+from .contract import (
+    callable_contract,
+    contract_differences,
+    contract_digest,
+    generator_contract,
+    normalize_contract,
+)
 from .measurement import (
     GlobalTrial,
     aggregate_trial,
@@ -99,7 +116,7 @@ def optimize_distributed(
     max_training_candidates: int = 3,
     validation_policy: str = "minimum",
     timing_profile: str = "standard",
-    selection_metric: str = "sustained",
+    selection_metric: str | None = None,
     comparability_policy: str = "warn",
     sample_fingerprint_fn: Any = None,
     warmup_runs: int = 1,
@@ -121,80 +138,76 @@ def optimize_distributed(
     cache_identity_context: Mapping[str, Any] | None = None,
     cache_directory: str | None = None,
     sample_count_fn: Callable[[Any], int] | None = None,
+    allow_experimental_training: bool = False,
     progress: ProgressCallback | None = None,
 ) -> OptimizationResult:
-    _validate_arguments(
-        dataloader=dataloader,
-        mode=mode,
-        epochs=epochs,
-        training_step_factory=training_step_factory,
-        training_rounds=training_rounds,
-        training_validation_rounds=training_validation_rounds,
-        max_training_candidates=max_training_candidates,
-        validation_policy=validation_policy,
-        timing_profile=timing_profile,
-        selection_metric=selection_metric,
-        comparability_policy=comparability_policy,
-        sample_fingerprint_fn=sample_fingerprint_fn,
-        warmup_runs=warmup_runs,
-        repetitions=repetitions,
-        rounds=rounds,
-        max_batches=max_batches,
-        max_workers=max_workers,
-        max_total_workers=max_total_workers,
-        seed=seed,
-        validation_rounds=validation_rounds,
-        min_improvement=min_improvement,
-        time_budget_s=time_budget_s,
-        search_strategy=search_strategy,
-        planned_epochs=planned_epochs,
-        planned_sessions=planned_sessions,
-        cache_policy=cache_policy,
-        cache_key=cache_key,
-        cache_identity_context=cache_identity_context,
-        progress=progress,
-    )
+    """Optimize a loader collectively on a user-owned single-node process group.
+
+    ``selection_metric=None`` resolves to amortized throughput. Explicit
+    ``sustained`` is rejected because per-rank steady-state windows are not one
+    comparable global interval. Distributed training is experimental and needs
+    ``allow_experimental_training=True``.
+    """
+    resolved_selection = "amortized" if selection_metric is None else selection_metric
     started = time.perf_counter()
     started_at = datetime.now(timezone.utc)
-    context = resolve_context(
-        backend=backend,
-        device=device,
-        process_group=process_group,
-        local_rank=local_rank,
+    context = bootstrap_context(process_group=process_group)
+    _consensus_stage(
+        context,
+        "arguments",
+        lambda: _validate_arguments(
+            dataloader=dataloader,
+            mode=mode,
+            epochs=epochs,
+            training_step_factory=training_step_factory,
+            training_rounds=training_rounds,
+            training_validation_rounds=training_validation_rounds,
+            max_training_candidates=max_training_candidates,
+            validation_policy=validation_policy,
+            timing_profile=timing_profile,
+            selection_metric=resolved_selection,
+            comparability_policy=comparability_policy,
+            sample_fingerprint_fn=sample_fingerprint_fn,
+            warmup_runs=warmup_runs,
+            repetitions=repetitions,
+            rounds=rounds,
+            max_batches=max_batches,
+            max_workers=max_workers,
+            max_total_workers=max_total_workers,
+            seed=seed,
+            validation_rounds=validation_rounds,
+            min_improvement=min_improvement,
+            time_budget_s=time_budget_s,
+            search_strategy=search_strategy,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            cache_policy=cache_policy,
+            cache_key=cache_key,
+            cache_identity_context=cache_identity_context,
+            allow_experimental_training=allow_experimental_training,
+            progress=progress,
+        ),
     )
-    template = DistributedLoaderTemplate.from_dataloader(
-        dataloader,
-        context=context,
-        sample_count_fn=sample_count_fn,
+    context = _consensus_stage(
+        context,
+        "topology",
+        lambda: resolve_context(
+            backend=backend,
+            device=device,
+            process_group=process_group,
+            local_rank=local_rank,
+        ),
+    )
+    template = _consensus_stage(
+        context,
+        "dataloader",
+        lambda: DistributedLoaderTemplate.from_dataloader(
+            dataloader,
+            context=context,
+            sample_count_fn=sample_count_fn,
+        ),
     )
     initial_config = initial_loader_config(dataloader)
-    preflight = _preflight(
-        context,
-        template,
-        initial_config=initial_config,
-        mode=mode,
-    )
-    environment = _shared_environment(context)
-    cpu_count = int(preflight["cpu_count"])
-    worker_cap = _worker_cap(max_workers, max_total_workers, context.world_size, cpu_count)
-    if (
-        max_workers is not None or max_total_workers is not None
-    ) and initial_config.num_workers > worker_cap:
-        raise ConfigurationError(
-            "the initial configuration exceeds the strict distributed worker limit: "
-            f"{initial_config.num_workers} workers per rank > {worker_cap} allowed"
-        )
-    experiment_id = build_experiment_id(
-        seed,
-        backend=context.backend,
-        world_size=context.world_size,
-        dataset_class=preflight["dataset_class"],
-        dataset_size=template.dataset_size,
-        batch_size=template.batch_size,
-        sampler_seed=template.sampler_seed,
-        sampler_shuffle=template.sampler_shuffle,
-        sampler_drop_last=template.sampler_drop_last,
-    )
     plan = template.plan(max_batches)
     resolved_rounds = repetitions if rounds is None else rounds
     resolved_epochs = (3 if training_step_factory is not None else 1) if epochs is None else epochs
@@ -204,44 +217,108 @@ def optimize_distributed(
         validation_rounds if training_validation_rounds is None else training_validation_rounds
     )
     effective_validation_rounds = training_validation if mode == "training" else validation_rounds
-    settings = BenchmarkSettings(
-        batch_size=template.batch_size,
-        requested_device=str(device),
-        device=str(context.device),
-        warmup_runs=warmup_runs,
-        repetitions=resolved_rounds,
-        max_batches=max_batches,
-        max_workers=worker_cap,
-        max_ram_gb=max_ram_gb,
-        dataset_size=template.dataset_size,
-        cpu_count=cpu_count,
-        seed=seed,
-        rounds=resolved_rounds,
-        validation_rounds=effective_validation_rounds,
-        min_improvement=min_improvement,
-        validation_enabled=validation,
-        time_budget_s=time_budget_s,
-        initial_config=initial_config,
-        input_kind="distributed_dataloader",
-        protocol_version=BENCHMARK_PROTOCOL_VERSION,
-        expected_batches=plan.batches,
-        benchmark_mode=mode,
-        epochs=resolved_epochs,
-        training_rounds=training_rounds or 2,
-        training_validation_rounds=training_validation,
-        max_training_candidates=max_training_candidates,
-        validation_policy=validation_policy,
-        reproducibility_status="factory_managed" if mode == "training" else "partial",
-        timing_profile=timing_profile,
-        selection_metric=selection_metric,
-        comparability_policy=comparability_policy,
-        sample_fingerprint=sample_fingerprint_fn is not None,
-        search_strategy=search_strategy,
-        planned_epochs=planned_epochs,
-        planned_sessions=planned_sessions,
-        cache_policy=cache_policy,
-        cache_key=cache_key,
+    local_contract = _consensus_stage(
+        context,
+        "contract_build",
+        lambda: _local_contract(
+            context=context,
+            template=template,
+            initial_config=initial_config,
+            plan=plan,
+            mode=mode,
+            selection_metric=resolved_selection,
+            allow_experimental_training=allow_experimental_training,
+            device=device,
+            backend=backend,
+            max_ram_gb=max_ram_gb,
+            epochs=epochs,
+            training_step_factory=training_step_factory,
+            training_rounds=training_rounds,
+            training_validation_rounds=training_validation_rounds,
+            max_training_candidates=max_training_candidates,
+            validation_policy=validation_policy,
+            timing_profile=timing_profile,
+            comparability_policy=comparability_policy,
+            sample_fingerprint_fn=sample_fingerprint_fn,
+            warmup_runs=warmup_runs,
+            repetitions=repetitions,
+            rounds=rounds,
+            max_batches=max_batches,
+            max_workers=max_workers,
+            max_total_workers=max_total_workers,
+            seed=seed,
+            validation=validation,
+            validation_rounds=validation_rounds,
+            min_improvement=min_improvement,
+            time_budget_s=time_budget_s,
+            search_strategy=search_strategy,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            cache_policy=cache_policy,
+            cache_key=cache_key,
+            cache_identity_context=cache_identity_context,
+            cache_directory=cache_directory,
+            sample_count_fn=sample_count_fn,
+        ),
     )
+
+    def settings_factory(worker_cap: int, cpu_count: int) -> BenchmarkSettings:
+        return BenchmarkSettings(
+            batch_size=template.batch_size,
+            requested_device=str(device),
+            device=str(context.device),
+            warmup_runs=warmup_runs,
+            repetitions=resolved_rounds,
+            max_batches=max_batches,
+            max_workers=worker_cap,
+            max_ram_gb=max_ram_gb,
+            dataset_size=template.dataset_size,
+            cpu_count=cpu_count,
+            seed=seed,
+            rounds=resolved_rounds,
+            validation_rounds=effective_validation_rounds,
+            min_improvement=min_improvement,
+            validation_enabled=validation,
+            time_budget_s=time_budget_s,
+            initial_config=initial_config,
+            input_kind="distributed_dataloader",
+            protocol_version=BENCHMARK_PROTOCOL_VERSION,
+            expected_batches=plan.batches,
+            benchmark_mode=mode,
+            epochs=resolved_epochs,
+            training_rounds=training_rounds or 2,
+            training_validation_rounds=training_validation,
+            max_training_candidates=max_training_candidates,
+            validation_policy=validation_policy,
+            reproducibility_status="factory_managed" if mode == "training" else "partial",
+            timing_profile=timing_profile,
+            selection_metric=resolved_selection,
+            comparability_policy=comparability_policy,
+            sample_fingerprint=sample_fingerprint_fn is not None,
+            search_strategy=search_strategy,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            cache_policy=cache_policy,
+            cache_key=cache_key,
+            experimental_training=allow_experimental_training,
+        )
+
+    preflight, settings, experiment_id = _contract_consensus(
+        context,
+        local_contract=local_contract,
+        settings_factory=settings_factory,
+    )
+    selection_metric = resolved_selection
+    environment = _shared_environment(context)
+    cpu_count = int(settings.cpu_count)
+    worker_cap = int(settings.max_workers)
+    if (
+        max_workers is not None or max_total_workers is not None
+    ) and initial_config.num_workers > worker_cap:
+        raise ConfigurationError(
+            "the initial configuration exceeds the strict distributed worker limit: "
+            f"{initial_config.num_workers} workers per rank > {worker_cap} allowed"
+        )
     budget = BudgetController(time_budget_s) if context.is_coordinator else None
     cache_state = _prepare_cache(
         context,
@@ -287,6 +364,7 @@ def optimize_distributed(
         experiment_id=experiment_id,
         fingerprint_fn=sample_fingerprint_fn,
         collect_comparability=comparability_policy != "off",
+        comparability_policy=comparability_policy,
         budget=budget,
         budget_category="search",
         progress=progress,
@@ -331,6 +409,7 @@ def optimize_distributed(
                 experiment_id=experiment_id,
                 fingerprint_fn=sample_fingerprint_fn,
                 collect_comparability=comparability_policy != "off",
+                comparability_policy=comparability_policy,
                 budget=budget,
                 budget_category="search",
                 progress=progress,
@@ -378,6 +457,7 @@ def optimize_distributed(
             experiment_id=experiment_id,
             fingerprint_fn=sample_fingerprint_fn,
             collect_comparability=comparability_policy != "off",
+            comparability_policy=comparability_policy,
             budget=budget,
             budget_category="training_finalist",
             progress=progress,
@@ -577,6 +657,299 @@ def optimize_distributed(
     return result
 
 
+def _consensus_stage(
+    context: DistributedContext,
+    stage: str,
+    factory: Callable[[], Any],
+) -> Any:
+    value = None
+    error: BaseException | None = None
+    try:
+        value = factory()
+    except BaseException as exc:
+        error = exc
+    envelope = {
+        "rank": context.rank,
+        "ok": error is None,
+        "error_type": type(error).__name__ if error is not None else None,
+        "error_message": _error_text(error) if error is not None else None,
+    }
+    states = all_gather_object(context, envelope)
+    decision = None
+    if context.is_coordinator:
+        failures = [item for item in states if not item.get("ok")]
+        if failures:
+            message = "; ".join(
+                f"rank {item.get('rank')}: {item.get('error_type')}: {item.get('error_message')}"
+                for item in failures
+            )
+            decision = {"ok": False, "message": message}
+        else:
+            decision = {"ok": True, "message": ""}
+    decision = broadcast_object(context, decision)
+    if not isinstance(decision, Mapping) or not decision.get("ok"):
+        message = decision.get("message") if isinstance(decision, Mapping) else ""
+        raise DistributedConsensusError(f"distributed {stage} stage failed collectively: {message}")
+    return value
+
+
+def _error_text(error: BaseException) -> str:
+    return str(error)[:4096]
+
+
+def _coordinated_decision(
+    context: DistributedContext,
+    stage: str,
+    factory: Callable[[], Any],
+) -> Any:
+    payload: dict[str, Any] | None = None
+    if context.is_coordinator:
+        try:
+            value = factory()
+            payload = {"ok": True, "value": value}
+            encoded = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+            if len(encoded) > MAX_PAYLOAD_BYTES:
+                raise DistributedCollectiveError(
+                    f"coordinator {stage} payload exceeds the collective size limit"
+                )
+        except BaseException as exc:
+            payload = {
+                "ok": False,
+                "error_type": type(exc).__name__,
+                "error_message": _error_text(exc),
+            }
+    shared = broadcast_object(context, payload)
+    if not isinstance(shared, Mapping):
+        raise DistributedCoordinatorError(f"coordinator did not provide a {stage} decision")
+    if not shared.get("ok"):
+        raise DistributedCoordinatorError(
+            f"distributed {stage} decision failed: "
+            f"{shared.get('error_type')}: {shared.get('error_message')}"
+        )
+    return shared.get("value")
+
+
+def _local_contract(
+    *,
+    context: DistributedContext,
+    template: DistributedLoaderTemplate,
+    initial_config: LoaderConfig,
+    plan: BatchPlan,
+    mode: str,
+    selection_metric: str,
+    allow_experimental_training: bool,
+    device: str | torch.device,
+    backend: str | None,
+    max_ram_gb: float | None,
+    epochs: int | None,
+    training_step_factory: Any,
+    training_rounds: int | None,
+    training_validation_rounds: int | None,
+    max_training_candidates: int,
+    validation_policy: str,
+    timing_profile: str,
+    comparability_policy: str,
+    sample_fingerprint_fn: Any,
+    warmup_runs: int,
+    repetitions: int,
+    rounds: int | None,
+    max_batches: int | None,
+    max_workers: int | None,
+    max_total_workers: int | None,
+    seed: int,
+    validation: bool,
+    validation_rounds: int,
+    min_improvement: float,
+    time_budget_s: float | None,
+    search_strategy: str,
+    planned_epochs: int | None,
+    planned_sessions: int,
+    cache_policy: str,
+    cache_key: str | None,
+    cache_identity_context: Mapping[str, Any] | None,
+    cache_directory: str | None,
+    sample_count_fn: Callable[[Any], int] | None,
+) -> dict[str, Any]:
+    return {
+        "distributed_protocol": DISTRIBUTED_PROTOCOL_VERSION,
+        "benchmark_protocol": BENCHMARK_PROTOCOL_VERSION,
+        "backend": context.backend,
+        "world_size": context.world_size,
+        "local_world_size": context.local_world_size,
+        "mode": mode,
+        "device_type": str(context.device.type),
+        "requested_device": str(device),
+        "requested_backend": backend,
+        "selection_metric": selection_metric,
+        "allow_experimental_training": allow_experimental_training,
+        "arguments": {
+            "epochs": epochs,
+            "training_rounds": training_rounds,
+            "training_validation_rounds": training_validation_rounds,
+            "max_training_candidates": max_training_candidates,
+            "validation_policy": validation_policy,
+            "timing_profile": timing_profile,
+            "comparability_policy": comparability_policy,
+            "warmup_runs": warmup_runs,
+            "repetitions": repetitions,
+            "rounds": rounds,
+            "max_batches": max_batches,
+            "max_workers": max_workers,
+            "max_total_workers": max_total_workers,
+            "seed": seed,
+            "validation": validation,
+            "validation_rounds": validation_rounds,
+            "min_improvement": min_improvement,
+            "time_budget_s": time_budget_s,
+            "search_strategy": search_strategy,
+            "planned_epochs": planned_epochs,
+            "planned_sessions": planned_sessions,
+            "max_ram_gb": max_ram_gb,
+            "cache_policy": cache_policy,
+            "cache_key": cache_key,
+            "cache_directory": str(cache_directory) if cache_directory is not None else None,
+        },
+        "initial_config": initial_config.to_dict(),
+        "dataset": {
+            "class": f"{type(template.dataset).__module__}.{type(template.dataset).__qualname__}",
+            "size": template.dataset_size,
+            "local_samples": template.local_samples,
+            "total_samples": template.total_samples,
+            "expected_batches": template.expected_batches,
+            "batch_size": template.batch_size,
+            "loader_drop_last": template.loader_drop_last,
+            "sampler_drop_last": template.sampler_drop_last,
+            "sampler_shuffle": template.sampler_shuffle,
+            "sampler_seed": template.sampler_seed,
+            "sample_accounting": template.sample_accounting(),
+            "padding_samples": template.padding_samples,
+            "dropped_samples": template.dropped_samples,
+        },
+        "plan": {
+            "batches": plan.batches,
+            "expected_batches": plan.expected_batches,
+            "full_epoch": plan.full_epoch,
+        },
+        "loader_options": {
+            "collate": callable_contract(template.collate_fn, "collate_fn"),
+            "worker_init": callable_contract(template.worker_init_fn, "worker_init_fn"),
+            "generator": generator_contract(template.generator),
+            "multiprocessing_context": normalize_contract(template.multiprocessing_context),
+            "timeout": float(template.timeout),
+            "in_order": bool(template.in_order),
+            "pin_memory_device": str(template.pin_memory_device),
+        },
+        "callbacks": {
+            "training_step": callable_contract(training_step_factory, "training_step_factory"),
+            "sample_fingerprint": callable_contract(sample_fingerprint_fn, "sample_fingerprint_fn"),
+            "sample_count": callable_contract(sample_count_fn, "sample_count_fn"),
+        },
+        "cache_identity_context": _normalize_context(cache_identity_context),
+    }
+
+
+def _contract_decision(
+    context: DistributedContext,
+    states: Sequence[Mapping[str, Any]],
+    local_contract: Mapping[str, Any],
+    settings_factory: Callable[[int, int], BenchmarkSettings],
+) -> dict[str, Any]:
+    if not states:
+        raise DistributedContractError("coordinator received no rank contract states")
+    ordered = sorted(states, key=lambda item: int(item["rank"]))
+    baseline = ordered[0]["contract"]
+    for item in ordered[1:]:
+        differences = contract_differences(baseline, item["contract"])
+        if differences:
+            raise DistributedContractError(
+                f"ranks disagree on the collective contract at rank {item['rank']}: "
+                + ", ".join(differences[:12])
+            )
+    preflight = _preflight_states(context, ordered)
+    cpu_count = int(preflight["cpu_count"])
+    worker_cap = _worker_cap(
+        int(local_contract["arguments"]["max_workers"])
+        if local_contract["arguments"]["max_workers"] is not None
+        else None,
+        int(local_contract["arguments"]["max_total_workers"])
+        if local_contract["arguments"]["max_total_workers"] is not None
+        else None,
+        context.world_size,
+        cpu_count,
+    )
+    settings = settings_factory(worker_cap, cpu_count)
+    dataset = local_contract["dataset"]
+    experiment_id = build_experiment_id(
+        int(local_contract["arguments"]["seed"]),
+        backend=context.backend,
+        world_size=context.world_size,
+        dataset_class=dataset["class"],
+        dataset_size=int(dataset["size"]),
+        batch_size=int(dataset["batch_size"]),
+        sampler_seed=int(dataset["sampler_seed"]),
+        sampler_shuffle=bool(dataset["sampler_shuffle"]),
+        sampler_drop_last=bool(dataset["sampler_drop_last"]),
+    )
+    authoritative = {
+        "local": dict(local_contract),
+        "resolved": {
+            "cpu_count": cpu_count,
+            "worker_cap": worker_cap,
+            "experiment_id": experiment_id,
+            "settings": settings,
+            "preflight": preflight,
+        },
+    }
+    return {
+        "contract": authoritative,
+        "digest": contract_digest(authoritative["local"]),
+        "preflight": preflight,
+        "settings": settings,
+        "experiment_id": experiment_id,
+    }
+
+
+def _contract_consensus(
+    context: DistributedContext,
+    *,
+    local_contract: Mapping[str, Any],
+    settings_factory: Callable[[int, int], BenchmarkSettings],
+) -> tuple[dict[str, Any], BenchmarkSettings, str]:
+    rank_state = {
+        "rank": context.rank,
+        "local_rank": context.local_rank,
+        "host_fingerprint": context.host_fingerprint,
+        "device_identity": context.device_identity,
+        "cpu_count": available_cpu_count(),
+        "contract": local_contract,
+    }
+    states = all_gather_object(context, rank_state)
+    try:
+        decision = _coordinated_decision(
+            context,
+            "collective contract",
+            lambda: _contract_decision(context, states, local_contract, settings_factory),
+        )
+    except DistributedCoordinatorError as exc:
+        raise DistributedContractError(str(exc)) from exc
+    if not isinstance(decision, Mapping):
+        raise DistributedContractError("coordinator did not provide a collective contract")
+    authoritative = decision.get("contract")
+    if not isinstance(authoritative, Mapping):
+        raise DistributedContractError("coordinator provided an invalid collective contract")
+    differences = contract_differences(local_contract, authoritative.get("local", {}))
+    if differences:
+        raise DistributedContractError(
+            "local loader/callback state differs from the coordinator contract: "
+            + ", ".join(differences[:12])
+        )
+    return (
+        dict(decision["preflight"]),
+        decision["settings"],
+        str(decision["experiment_id"]),
+    )
+
+
 def _validate_arguments(
     *,
     dataloader: DataLoader,
@@ -607,6 +980,7 @@ def _validate_arguments(
     cache_policy: str,
     cache_key: str | None,
     cache_identity_context: Mapping[str, Any] | None,
+    allow_experimental_training: bool,
     progress: ProgressCallback | None,
 ) -> None:
     if not isinstance(dataloader, DataLoader):
@@ -617,6 +991,13 @@ def _validate_arguments(
         raise ConfigurationError("training mode requires a training_step_factory")
     if mode == "loader" and training_step_factory is not None:
         raise ConfigurationError("training_step_factory is only valid when mode='training'")
+    if mode == "training" and not allow_experimental_training:
+        raise ConfigurationError(
+            "distributed training is experimental and disabled by default; pass "
+            "allow_experimental_training=True only after validating your training callback"
+        )
+    if allow_experimental_training and mode != "training":
+        raise ConfigurationError("allow_experimental_training is only valid when mode='training'")
     if epochs is not None and (isinstance(epochs, bool) or not 1 <= epochs <= MAX_BENCHMARK_EPOCHS):
         raise ConfigurationError(f"epochs must be between 1 and {MAX_BENCHMARK_EPOCHS}")
     _check_positive(training_rounds, "training_rounds")
@@ -628,6 +1009,11 @@ def _validate_arguments(
         raise ConfigurationError(f"timing_profile must be one of {TIMING_PROFILES}")
     if selection_metric not in SELECTION_METRICS:
         raise ConfigurationError(f"selection_metric must be one of {SELECTION_METRICS}")
+    if selection_metric == "sustained":
+        raise ConfigurationError(
+            "distributed mode cannot aggregate per-rank steady-state windows into a "
+            "comparable global sustained metric; use selection_metric='amortized' instead"
+        )
     if comparability_policy not in {"off", "warn", "strict"}:
         raise ConfigurationError("comparability_policy must be 'off', 'warn', or 'strict'")
     if sample_fingerprint_fn is not None and not callable(sample_fingerprint_fn):
@@ -697,71 +1083,20 @@ def _max_ram_bytes(max_ram_gb: float | None) -> int | None:
     return int(max_ram_gb * (1024**3))
 
 
-def _preflight(
+def _preflight_states(
     context: DistributedContext,
-    template: DistributedLoaderTemplate,
-    *,
-    initial_config: LoaderConfig,
-    mode: str,
+    states: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    dataset_class = f"{type(template.dataset).__module__}.{type(template.dataset).__qualname__}"
-    local = {
-        "backend": context.backend,
-        "world_size": context.world_size,
-        "local_world_size": context.local_world_size,
-        "rank": context.rank,
-        "local_rank": context.local_rank,
-        "host_fingerprint": context.host_fingerprint,
-        "device_identity": context.device_identity,
-        "cpu_count": available_cpu_count(),
-        "dataset_class": dataset_class,
-        "dataset_size": template.dataset_size,
-        "local_samples": template.local_samples,
-        "total_samples": template.total_samples,
-        "expected_batches": template.expected_batches,
-        "batch_size": template.batch_size,
-        "sampler_drop_last": template.sampler_drop_last,
-        "sampler_shuffle": template.sampler_shuffle,
-        "sampler_seed": template.sampler_seed,
-        "loader_drop_last": template.loader_drop_last,
-        "initial_config": initial_config.to_dict(),
-        "mode": mode,
-    }
-    states = all_gather_object(context, local)
-    baseline = states[0]
-    compared = (
-        "backend",
-        "world_size",
-        "local_world_size",
-        "host_fingerprint",
-        "dataset_class",
-        "dataset_size",
-        "local_samples",
-        "total_samples",
-        "expected_batches",
-        "batch_size",
-        "sampler_drop_last",
-        "sampler_shuffle",
-        "sampler_seed",
-        "loader_drop_last",
-        "initial_config",
-        "mode",
-    )
-    for state in states[1:]:
-        differences = [key for key in compared if baseline.get(key) != state.get(key)]
-        if differences:
-            raise DistributedError(
-                "distributed ranks do not share the same workload or loader topology: "
-                + ", ".join(differences)
-            )
+    if not states:
+        raise DistributedContractError("coordinator received no rank preflight states")
     host_fingerprints = {str(state.get("host_fingerprint") or "") for state in states}
     if len(host_fingerprints) != 1:
-        raise DistributedError(
+        raise DistributedContractError(
             "multi-node process groups are not supported; ranks report different host fingerprints"
         )
     local_ranks = [int(state["local_rank"]) for state in states]
     if len(set(local_ranks)) != len(local_ranks):
-        raise DistributedError(
+        raise DistributedContractError(
             "local_rank values must be unique within the single-node process group; got "
             f"{local_ranks}"
         )
@@ -772,12 +1107,13 @@ def _preflight(
         if any(identity is None for identity in device_identities):
             device_identity_verified = False
         elif len(set(str(identity) for identity in device_identities)) != len(device_identities):
-            raise DistributedError(
+            raise DistributedContractError(
                 "multiple NCCL ranks resolve to the same physical CUDA device; assign a "
                 "distinct device or set CUDA_VISIBLE_DEVICES per rank"
             )
+    contract = states[0]["contract"]
     return {
-        "dataset_class": dataset_class,
+        "dataset_class": contract["dataset"]["class"],
         "cpu_count": min(cpu_counts),
         "cpu_count_by_rank": cpu_counts,
         "local_rank_by_rank": local_ranks,
@@ -786,16 +1122,16 @@ def _preflight(
         ],
         "device_identity_verified": device_identity_verified,
         "single_node_verified": len(host_fingerprints) == 1,
-        "host_fingerprint": baseline.get("host_fingerprint"),
+        "host_fingerprint": states[0].get("host_fingerprint"),
+        "contract_digest": contract_digest(contract),
     }
 
 
 def _shared_environment(context: DistributedContext) -> EnvironmentInfo:
-    environment = collect_environment() if context.is_coordinator else None
-    shared = broadcast_object(context, environment)
-    if shared is None:
-        raise DistributedError("coordinator did not provide environment information")
-    return shared
+    environment = _coordinated_decision(context, "environment", collect_environment)
+    if not isinstance(environment, EnvironmentInfo):
+        raise DistributedCoordinatorError("coordinator did not provide environment information")
+    return environment
 
 
 def _prepare_cache(
@@ -822,63 +1158,65 @@ def _prepare_cache(
             identity="",
             config=None,
         )
-    if not context.is_coordinator:
-        payload = broadcast_object(context, None)
-        if not isinstance(payload, dict):
-            raise DistributedError("coordinator did not provide cache state")
-        config = _cache_config(payload.get("config"))
-        return _CacheState(
-            payload=payload,
-            cache=None,
-            identity=str(payload.get("identity") or ""),
-            config=config,
-        )
-    identity_payload = {
-        "distributed_protocol": DISTRIBUTED_PROTOCOL_VERSION,
-        "protocol": BENCHMARK_PROTOCOL_VERSION,
-        "backend": context.backend,
-        "world_size": context.world_size,
-        "local_world_size": context.local_world_size,
-        "device_type": context.device.type,
-        "dataset_class": (
-            f"{type(template.dataset).__module__}.{type(template.dataset).__qualname__}"
-        ),
-        "dataset_size": template.dataset_size,
-        "local_samples": template.local_samples,
-        "total_samples": template.total_samples,
-        "expected_batches": template.expected_batches,
-        "batch_size": template.batch_size,
-        "sampler_shuffle": template.sampler_shuffle,
-        "sampler_seed": template.sampler_seed,
-        "sampler_drop_last": template.sampler_drop_last,
-        "loader_drop_last": template.loader_drop_last,
-        "initial_config": initial_config.to_dict(),
-        "settings": settings.to_dict(),
-        "context": _normalize_context(cache_identity_context),
-    }
-    identity = cache_identity(identity_payload)
-    cache = ConfigCache(cache_directory)
-    lookup = cache.lookup(cache_key or identity, identity)
-    config = lookup.entry.recommended_config if lookup.hit and lookup.entry else None
-    hit = lookup.hit
-    reason = lookup.reason
-    if config is not None and config.num_workers > settings.max_workers:
-        hit = False
-        reason = (
-            "cached configuration exceeds the current per-rank worker limit; "
-            "the cache hint is ignored"
-        )
-        config = None
-    payload = {
-        "policy": cache_policy,
-        "hit": hit,
-        "reason": reason,
-        "key": cache_key or identity,
-        "identity": identity,
-        "config": config.to_dict() if config is not None else None,
-    }
-    broadcast_object(context, payload)
-    return _CacheState(payload=payload, cache=cache, identity=identity, config=config)
+
+    def factory() -> dict[str, Any]:
+        identity_payload = {
+            "distributed_protocol": DISTRIBUTED_PROTOCOL_VERSION,
+            "protocol": BENCHMARK_PROTOCOL_VERSION,
+            "backend": context.backend,
+            "world_size": context.world_size,
+            "local_world_size": context.local_world_size,
+            "device_type": context.device.type,
+            "dataset_class": (
+                f"{type(template.dataset).__module__}.{type(template.dataset).__qualname__}"
+            ),
+            "dataset_size": template.dataset_size,
+            "local_samples": template.local_samples,
+            "total_samples": template.total_samples,
+            "expected_batches": template.expected_batches,
+            "batch_size": template.batch_size,
+            "sampler_shuffle": template.sampler_shuffle,
+            "sampler_seed": template.sampler_seed,
+            "sampler_drop_last": template.sampler_drop_last,
+            "loader_drop_last": template.loader_drop_last,
+            "initial_config": initial_config.to_dict(),
+            "settings": settings.to_dict(),
+            "context": _normalize_context(cache_identity_context),
+        }
+        identity = cache_identity(identity_payload)
+        cache = ConfigCache(cache_directory)
+        lookup = cache.lookup(cache_key or identity, identity)
+        config = lookup.entry.recommended_config if lookup.hit and lookup.entry else None
+        hit = lookup.hit
+        reason = lookup.reason
+        if config is not None and config.num_workers > settings.max_workers:
+            hit = False
+            reason = (
+                "cached configuration exceeds the current per-rank worker limit; "
+                "the cache hint is ignored"
+            )
+            config = None
+        return {
+            "policy": cache_policy,
+            "hit": hit,
+            "reason": reason,
+            "key": cache_key or identity,
+            "identity": identity,
+            "config": config.to_dict() if config is not None else None,
+        }
+
+    payload = _coordinated_decision(context, "cache", factory)
+    if not isinstance(payload, Mapping):
+        raise DistributedCoordinatorError("coordinator did not provide cache state")
+    payload = dict(payload)
+    config = _cache_config(payload.get("config"))
+    cache = ConfigCache(cache_directory) if context.is_coordinator else None
+    return _CacheState(
+        payload=payload,
+        cache=cache,
+        identity=str(payload.get("identity") or ""),
+        config=config,
+    )
 
 
 def _normalize_context(value: Mapping[str, Any] | None) -> dict[str, Any]:
@@ -919,11 +1257,7 @@ def _deduplicate(configs: Sequence[LoaderConfig]) -> list[LoaderConfig]:
 
 
 def _coordinator_value(context: DistributedContext, factory: Callable[[], Any]) -> Any:
-    value = factory() if context.is_coordinator else None
-    shared = broadcast_object(context, value)
-    if shared is None:
-        raise DistributedError("coordinator did not provide a required distributed value")
-    return shared
+    return _coordinated_decision(context, "coordinator value", factory)
 
 
 def _stage_one_candidates(
@@ -962,50 +1296,70 @@ def _share_final_decision(
     selection: Any,
     validation: ValidationResult,
 ) -> dict[str, Any]:
-    if context.is_coordinator:
+    def factory() -> dict[str, Any]:
         best_config = (
             selection.selected.config if validation.status == "confirmed" else initial_config
         )
-        payload = {
+        return {
             "best_config": best_config,
             "selected_config": selection.selected.config,
             "fastest_config": selection.fastest.config,
             "validation": validation,
             "final_reason": _final_reason(initial_config, selection, validation),
         }
-        broadcast_object(context, payload)
-    else:
-        payload = broadcast_object(context, None)
+
+    payload = _coordinated_decision(context, "final decision", factory)
     if not isinstance(payload, dict):
-        raise DistributedError("coordinator did not provide the final distributed decision")
+        raise DistributedCoordinatorError(
+            "coordinator did not provide the final distributed decision"
+        )
     required = ("best_config", "selected_config", "fastest_config", "validation", "final_reason")
     missing = [key for key in required if key not in payload]
     if missing:
-        raise DistributedError(
+        raise DistributedCoordinatorError(
             "coordinator final decision is missing fields: " + ", ".join(missing)
         )
     if not isinstance(payload["best_config"], LoaderConfig) or not isinstance(
         payload["validation"], ValidationResult
     ):
-        raise DistributedError("coordinator final decision has invalid types")
+        raise DistributedCoordinatorError("coordinator final decision has invalid types")
     return payload
+
+
+def _share_trial_spec(context: DistributedContext, **kwargs: Any) -> TrialSpec:
+    try:
+        spec = _coordinated_decision(
+            context,
+            "trial specification",
+            lambda: make_trial_spec(**kwargs),
+        )
+    except DistributedCoordinatorError as exc:
+        raise DistributedTrialSpecError(str(exc)) from exc
+    if not isinstance(spec, TrialSpec):
+        raise DistributedTrialSpecError("coordinator provided an invalid trial specification")
+    return spec
 
 
 def _share_orders(
     context: DistributedContext,
     orders: Sequence[RoundOrder],
 ) -> list[RoundOrder]:
-    payload = [order.to_dict() for order in orders] if context.is_coordinator else None
-    shared = broadcast_object(context, payload)
-    if not isinstance(shared, list):
-        raise DistributedError("coordinator did not provide a distributed trial schedule")
+    payload = _coordinated_decision(
+        context,
+        "trial schedule",
+        lambda: [order.to_dict() for order in orders],
+    )
+    if not isinstance(payload, list):
+        raise DistributedCoordinatorError(
+            "coordinator did not provide a distributed trial schedule"
+        )
     result: list[RoundOrder] = []
-    for item in shared:
+    for item in payload:
         if not isinstance(item, Mapping):
-            raise DistributedError("distributed trial schedule entries must be objects")
+            raise DistributedCoordinatorError("distributed trial schedule entries must be objects")
         configs = item.get("configs")
         if not isinstance(configs, list):
-            raise DistributedError("distributed trial schedule configs must be a list")
+            raise DistributedCoordinatorError("distributed trial schedule configs must be a list")
         result.append(
             RoundOrder(
                 phase=str(item["phase"]),
@@ -1032,17 +1386,21 @@ def _share_pairs(
     context: DistributedContext,
     pairs: Sequence[tuple[LoaderConfig, LoaderConfig]],
 ) -> list[tuple[LoaderConfig, LoaderConfig]]:
-    if context.is_coordinator:
-        payload = [[left.to_dict(), right.to_dict()] for left, right in pairs]
-    else:
-        payload = None
-    shared = broadcast_object(context, payload)
-    if not isinstance(shared, list):
-        raise DistributedError("coordinator did not provide a distributed validation schedule")
+    payload = _coordinated_decision(
+        context,
+        "validation schedule",
+        lambda: [[left.to_dict(), right.to_dict()] for left, right in pairs],
+    )
+    if not isinstance(payload, list):
+        raise DistributedCoordinatorError(
+            "coordinator did not provide a distributed validation schedule"
+        )
     result: list[tuple[LoaderConfig, LoaderConfig]] = []
-    for item in shared:
+    for item in payload:
         if not isinstance(item, list) or len(item) != 2:
-            raise DistributedError("distributed validation schedule entries must be pairs")
+            raise DistributedCoordinatorError(
+                "distributed validation schedule entries must be pairs"
+            )
         result.append(
             (
                 _loader_config_from_mapping(item[0]),
@@ -1110,6 +1468,7 @@ def _run_search_stage(
     experiment_id: str,
     fingerprint_fn: Any,
     collect_comparability: bool,
+    comparability_policy: str,
     budget: BudgetController | None,
     budget_category: str,
     progress: ProgressCallback | None,
@@ -1159,7 +1518,8 @@ def _run_search_stage(
                     budget_limited=True,
                 )
                 continue
-            spec = make_trial_spec(
+            spec = _share_trial_spec(
+                context,
                 experiment_id=experiment_id,
                 phase=phase,
                 round_index=order.round_index,
@@ -1171,6 +1531,9 @@ def _run_search_stage(
                 expected_batches=plan.batches,
                 timing_profile=timing_profile,
                 selection_metric=selection_metric,
+                expected_contributions=context.world_size,
+                comparability_policy=comparability_policy,
+                fingerprint_required=fingerprint_fn is not None,
             )
             trial = _run_global_trial(
                 context,
@@ -1226,7 +1589,8 @@ def _run_search_stage(
                     budget_limited=True,
                 )
                 continue
-            spec = make_trial_spec(
+            spec = _share_trial_spec(
+                context,
                 experiment_id=experiment_id,
                 phase=phase,
                 round_index=order.round_index,
@@ -1238,6 +1602,9 @@ def _run_search_stage(
                 expected_batches=plan.batches,
                 timing_profile=timing_profile,
                 selection_metric=selection_metric,
+                expected_contributions=context.world_size,
+                comparability_policy=comparability_policy,
+                fingerprint_required=fingerprint_fn is not None,
             )
             trial = _run_global_trial(
                 context,
@@ -1368,25 +1735,23 @@ def _budget_allows(
     *,
     progress: ProgressCallback | None,
 ) -> tuple[bool, bool]:
-    if not context.is_coordinator:
-        payload = broadcast_object(context, None)
-        if not isinstance(payload, dict):
-            raise DistributedError("coordinator did not provide budget state")
-        return bool(payload.get("allowed", False)), bool(payload.get("exhausted", False))
-    if budget is None:
-        payload = {"allowed": True, "exhausted": False, "state": {}}
-    else:
+    def factory() -> dict[str, Any]:
+        if budget is None:
+            return {"allowed": True, "exhausted": False, "state": {}}
         allowed = budget.can_start(category, budget.estimated_next_trial_s or 0.0)
         if not allowed:
             budget.mark_skipped()
             _emit(progress, "Global time budget blocked the next distributed trial")
-        payload = {
+        return {
             "allowed": allowed,
             "exhausted": budget.expired(),
             "state": budget.to_dict(),
         }
-    broadcast_object(context, payload)
-    return bool(payload["allowed"]), bool(payload["exhausted"])
+
+    payload = _coordinated_decision(context, "budget", factory)
+    if not isinstance(payload, Mapping):
+        raise DistributedCoordinatorError("coordinator did not provide budget state")
+    return bool(payload.get("allowed", False)), bool(payload.get("exhausted", False))
 
 
 def _reserve_validation(
@@ -1398,28 +1763,26 @@ def _reserve_validation(
     warmup_runs: int,
     enabled: bool,
 ) -> tuple[bool, dict[str, Any]]:
-    if not context.is_coordinator:
-        payload = broadcast_object(context, None)
-        if not isinstance(payload, dict):
-            raise DistributedError("coordinator did not provide validation reservation state")
-        return bool(payload.get("reserved", False)), dict(payload.get("budget", {}))
-    if budget is None:
-        payload = {"reserved": True, "budget": {}}
-    elif not enabled:
-        payload = {"reserved": True, "budget": budget.to_dict()}
-    else:
-        per_trial = None
-        if baseline.summary is not None:
-            per_trial = baseline.summary.median_total_elapsed_s
+    def factory() -> dict[str, Any]:
+        if budget is None:
+            return {"reserved": True, "budget": {}}
+        if not enabled:
+            return {"reserved": True, "budget": budget.to_dict()}
+        per_trial_s = budget.estimated_next_trial_s or (
+            baseline.summary.median_total_elapsed_s if baseline.summary is not None else None
+        )
         amount = estimate_validation_budget(
-            per_trial,
+            per_trial_s,
             validation_rounds=validation_rounds,
             warmup_runs=warmup_runs,
         )
         reserved = budget.reserve_validation(amount)
-        payload = {"reserved": reserved, "budget": budget.to_dict()}
-    broadcast_object(context, payload)
-    return bool(payload["reserved"]), dict(payload["budget"])
+        return {"reserved": reserved, "budget": budget.to_dict()}
+
+    payload = _coordinated_decision(context, "validation reservation", factory)
+    if not isinstance(payload, Mapping):
+        raise DistributedCoordinatorError("coordinator did not provide budget reservation")
+    return bool(payload.get("reserved")), dict(payload.get("budget") or {})
 
 
 def _run_validation(
@@ -1523,7 +1886,8 @@ def _run_validation(
             if not allowed:
                 incomplete = True
                 break
-            spec = make_trial_spec(
+            spec = _share_trial_spec(
+                context,
                 experiment_id=experiment_id,
                 phase="validation_warmup",
                 round_index=warmup_index,
@@ -1535,6 +1899,9 @@ def _run_validation(
                 expected_batches=plan.batches,
                 timing_profile=timing_profile,
                 selection_metric=selection_metric,
+                expected_contributions=context.world_size,
+                comparability_policy=comparability_policy,
+                fingerprint_required=fingerprint_fn is not None,
             )
             trial = _run_global_trial(
                 context,
@@ -1581,7 +1948,8 @@ def _run_validation(
             if not allowed:
                 incomplete = True
                 break
-            spec = make_trial_spec(
+            spec = _share_trial_spec(
+                context,
                 experiment_id=experiment_id,
                 phase="validation",
                 round_index=round_index,
@@ -1593,6 +1961,9 @@ def _run_validation(
                 expected_batches=plan.batches,
                 timing_profile=timing_profile,
                 selection_metric=selection_metric,
+                expected_contributions=context.world_size,
+                comparability_policy=comparability_policy,
+                fingerprint_required=fingerprint_fn is not None,
             )
             trial = _run_global_trial(
                 context,
@@ -1688,13 +2059,8 @@ def _store_cache(
     template: DistributedLoaderTemplate,
     search_trace: SearchTrace,
 ) -> dict[str, Any]:
-    payload = dict(state.payload)
-    if not context.is_coordinator:
-        shared = broadcast_object(context, None)
-        if not isinstance(shared, dict):
-            raise DistributedError("coordinator did not provide final cache state")
-        payload = shared
-    else:
+    def factory() -> dict[str, Any]:
+        payload = dict(state.payload)
         payload["stored"] = False
         payload["store_error"] = None
         if (
@@ -1742,8 +2108,12 @@ def _store_cache(
                 payload["store_error"] = f"{type(exc).__name__}: {exc}"
         elif state.cache is not None:
             payload["store_error"] = "the recommendation was not confirmed, so it was not cached"
-        broadcast_object(context, payload)
-    return payload
+        return payload
+
+    payload = _coordinated_decision(context, "cache write", factory)
+    if not isinstance(payload, Mapping):
+        raise DistributedCoordinatorError("coordinator did not provide final cache state")
+    return dict(payload)
 
 
 def _budget_state(
@@ -1751,14 +2121,14 @@ def _budget_state(
     budget: BudgetController | None,
     fallback: dict[str, Any],
 ) -> dict[str, Any]:
-    if not context.is_coordinator:
-        shared = broadcast_object(context, None)
-        if not isinstance(shared, dict):
-            raise DistributedError("coordinator did not provide budget results")
-        return shared
-    state = budget.to_dict() if budget is not None else dict(fallback)
-    broadcast_object(context, state)
-    return state
+    payload = _coordinated_decision(
+        context,
+        "budget result",
+        lambda: budget.to_dict() if budget is not None else dict(fallback),
+    )
+    if not isinstance(payload, Mapping):
+        raise DistributedCoordinatorError("coordinator did not provide budget results")
+    return dict(payload)
 
 
 def _global_duration(context: DistributedContext, started: float) -> float:
@@ -1871,6 +2241,10 @@ def _warnings(
         "Process-group creation, device placement, and DDP state are managed by the caller. "
         "APDO measures loader behavior on the user-owned process group."
     )
+    warnings.append(
+        "Distributed sustained throughput is unavailable because per-rank steady-state "
+        "windows do not share one global interval; selection uses amortized throughput."
+    )
     if comparability_policy != "off":
         warnings.append(
             "Distributed comparability is checked per rank for matching round indexes. "
@@ -1890,9 +2264,9 @@ def _warnings(
     warnings.extend(_excluded_metric_warnings(selection.excluded, selection_metric, "selection"))
     if mode == "training":
         warnings.append(
-            "Distributed training mode executes the explicit training_step_factory and "
-            "assumes every rank and trial receives independent fresh model, optimizer, and "
-            "environment state."
+            "Distributed training mode is experimental. It executes the explicit "
+            "training_step_factory and assumes every rank and trial receives independent "
+            "fresh model, optimizer, and environment state."
         )
     if validation.status not in {"confirmed", "not_needed"}:
         warnings.append(
@@ -1931,9 +2305,14 @@ def _profitability(
         planned_sessions=planned_sessions,
         scope="end_to_end_training" if mode == "training" else "loader",
         paired_observations=paired,
+        distributed=True,
     )
 
 
 def _emit(progress: ProgressCallback | None, message: str) -> None:
-    if progress is not None:
+    if progress is None:
+        return
+    try:
         progress(message)
+    except Exception:
+        return

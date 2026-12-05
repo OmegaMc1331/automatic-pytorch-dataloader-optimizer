@@ -124,6 +124,7 @@ def estimate_profitability(
     planned_sessions: int = 1,
     scope: str = "loader",
     paired_observations: Sequence[Any] | None = None,
+    distributed: bool = False,
 ) -> ProfitabilityEstimate:
     cost = max(0.0, float(optimization_cost_s))
     if planned_sessions < 1:
@@ -132,6 +133,27 @@ def estimate_profitability(
         raise ValueError("planned_epochs must be at least 1")
     if epochs < 1:
         raise ValueError("epochs must be at least 1")
+
+    if distributed:
+        return _estimate(
+            status="insufficient_data",
+            scope="distributed",
+            baseline_epoch_s=None,
+            optimized_epoch_s=None,
+            optimization_cost_s=cost,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            validation_status=validation_status,
+            reason=(
+                "per-rank steady-state windows cannot be combined into a comparable "
+                "global sustained metric, so distributed profitability is not estimated"
+            ),
+            lifecycle_evidence="unavailable",
+            assumptions=(
+                "Distributed throughput is measured as global samples divided by the "
+                "coordinator wall clock, not as a per-rank sustained window.",
+            ),
+        )
 
     if candidate_is_baseline:
         baseline_epoch = _epoch_time(baseline_summary, epochs)

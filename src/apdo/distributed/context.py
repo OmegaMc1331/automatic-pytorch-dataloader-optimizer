@@ -233,3 +233,60 @@ def _optional_int_env(name: str) -> int | None:
     if value < 0:
         raise DistributedTopologyError(f"{name} must be non-negative, got {value}")
     return value
+
+
+def bootstrap_context(*, process_group: Any = None) -> DistributedContext:
+    if dist is None or not dist.is_available():
+        raise DistributedTopologyError(
+            "torch.distributed is required for distributed optimization but is unavailable"
+        )
+    if not dist.is_initialized():
+        raise DistributedTopologyError(
+            "initialize the user-owned torch.distributed process group before calling "
+            "optimize_distributed"
+        )
+    if process_group is not None:
+        group_world_size = dist.get_world_size(process_group)
+        global_world_size = dist.get_world_size()
+        if group_world_size != global_world_size:
+            raise DistributedTopologyError(
+                "only the full torch.distributed process group is supported; received a "
+                f"group with {group_world_size} of {global_world_size} ranks"
+            )
+    group = process_group if process_group is not None else dist.group.WORLD
+    world_size = dist.get_world_size(group)
+    if world_size < 2:
+        raise DistributedTopologyError(
+            "distributed optimization requires at least two ranks in the user-owned group"
+        )
+    backend = _normalize_backend(dist.get_backend(group))
+    if backend not in {"gloo", "nccl"}:
+        raise DistributedTopologyError(
+            f"distributed optimization supports gloo and nccl backends, got {backend!r}"
+        )
+    rank = dist.get_rank(group)
+    local_world_size = _bootstrap_int("LOCAL_WORLD_SIZE", world_size)
+    local_rank = _bootstrap_int("LOCAL_RANK", rank)
+    device = torch.device(f"cuda:{local_rank}") if backend == "nccl" else torch.device("cpu")
+    return DistributedContext(
+        backend=backend,
+        rank=rank,
+        world_size=world_size,
+        local_rank=local_rank,
+        local_world_size=local_world_size,
+        device=device,
+        process_group=process_group,
+        host_fingerprint=_host_fingerprint(),
+        device_identity=None,
+        single_node_verified=None,
+    )
+
+
+def _bootstrap_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default

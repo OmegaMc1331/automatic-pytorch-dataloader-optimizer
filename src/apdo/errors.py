@@ -48,3 +48,23 @@ class DistributedTopologyError(DistributedError, ValueError):
 
 class DistributedCollectiveError(DistributedError):
     pass
+
+
+class DistributedConsensusError(DistributedError):
+    pass
+
+
+class DistributedContractError(DistributedConsensusError):
+    pass
+
+
+class DistributedCoordinatorError(DistributedError):
+    pass
+
+
+class DistributedTrainingError(DistributedError):
+    pass
+
+
+class DistributedTrialSpecError(DistributedError):
+    pass

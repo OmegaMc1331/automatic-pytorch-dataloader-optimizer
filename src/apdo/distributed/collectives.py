@@ -10,6 +10,8 @@ from apdo.errors import DistributedCollectiveError
 
 from .context import DistributedContext
 
+MAX_PAYLOAD_BYTES = 64 * 1024 * 1024
+
 
 def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -> Any:
     payload = _serialize(value) if context.rank == src else b""
@@ -21,6 +23,10 @@ def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -
     try:
         dist.broadcast(size, src=src, group=context.process_group)
         length = int(size.item())
+        if length < 0 or length > MAX_PAYLOAD_BYTES:
+            raise DistributedCollectiveError(
+                f"distributed broadcast payload size {length} is outside the allowed range"
+            )
         data = torch.zeros(
             length,
             dtype=torch.uint8,
@@ -44,6 +50,10 @@ def all_gather_object(context: DistributedContext, value: Any) -> tuple[Any, ...
     try:
         dist.all_gather(sizes, size, group=context.process_group)
         maximum = max(int(item.item()) for item in sizes)
+        if maximum < 0 or maximum > MAX_PAYLOAD_BYTES:
+            raise DistributedCollectiveError(
+                f"distributed all_gather payload size {maximum} is outside the allowed range"
+            )
         data = torch.zeros(maximum, dtype=torch.uint8, device=device)
         data[: len(payload)] = torch.frombuffer(bytearray(payload), dtype=torch.uint8).to(device)
         gathered: list[torch.Tensor] = [torch.zeros_like(data) for _ in range(context.world_size)]
@@ -66,11 +76,16 @@ def _collective_device(context: DistributedContext) -> torch.device:
 
 def _serialize(value: Any) -> bytes:
     try:
-        return pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL)
+        payload = pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL)
     except Exception as exc:
         raise DistributedCollectiveError(
             f"could not serialize a distributed payload: {type(exc).__name__}: {exc}"
         ) from exc
+    if len(payload) > MAX_PAYLOAD_BYTES:
+        raise DistributedCollectiveError(
+            f"distributed payload is {len(payload)} bytes, above the {MAX_PAYLOAD_BYTES} limit"
+        )
+    return payload
 
 
 def _deserialize(payload: bytes) -> Any:

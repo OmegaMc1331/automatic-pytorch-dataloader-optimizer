@@ -121,6 +121,7 @@ class BenchmarkSettings:
     planned_sessions: int = 1
     cache_policy: str = "off"
     cache_key: str | None = None
+    experimental_training: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -160,4 +161,5 @@ class BenchmarkSettings:
             "planned_sessions": self.planned_sessions,
             "cache_policy": self.cache_policy,
             "cache_key": self.cache_key,
+            "experimental_training": self.experimental_training,
         }

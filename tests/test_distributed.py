@@ -576,3 +576,155 @@ def test_compare_rank_trials_verifies_matching_samples() -> None:
     assert comparability.structural_verified
     assert comparability.sample_identity_verified
     assert comparability.status == "same_order"
+
+
+def test_reserve_validation_without_budget_allows_validation(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from apdo.distributed import coordinator as coordinator_module
+
+    monkeypatch.setattr(
+        coordinator_module,
+        "broadcast_object",
+        lambda context, value, **kwargs: value,
+    )
+    baseline = SimpleNamespace(summary=SimpleNamespace(median_total_elapsed_s=1.5))
+
+    reserved, payload = coordinator_module._reserve_validation(
+        make_context(0),
+        None,
+        baseline,
+        validation_rounds=10,
+        warmup_runs=1,
+        enabled=True,
+    )
+
+    assert reserved is True
+    assert payload == {}
+
+
+def test_reserve_validation_uses_baseline_elapsed_for_budget(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from apdo.budget import BudgetController
+    from apdo.distributed import coordinator as coordinator_module
+
+    monkeypatch.setattr(
+        coordinator_module,
+        "broadcast_object",
+        lambda context, value, **kwargs: value,
+    )
+    budget = BudgetController(1000.0)
+    baseline = SimpleNamespace(summary=SimpleNamespace(median_total_elapsed_s=1.5))
+
+    reserved, payload = coordinator_module._reserve_validation(
+        make_context(0),
+        budget,
+        baseline,
+        validation_rounds=10,
+        warmup_runs=1,
+        enabled=True,
+    )
+
+    assert reserved is True
+    assert budget.reserved_s > 0.0
+    assert payload["reserved_validation_s"] > 0.0
+
+
+def test_aggregate_trial_training_failure_is_fatal() -> None:
+    from dataclasses import replace
+
+    from apdo.errors import DistributedTrainingError
+
+    context = make_context(0)
+    failed = replace(make_local(0, ok=False), failure_class="training_fatal")
+    failed_peer = replace(make_local(1, ok=False), failure_class="training_fatal")
+
+    with pytest.raises(DistributedTrainingError, match="training trial failed"):
+        aggregate_trial(
+            context,
+            (failed, failed_peer),
+            LoaderConfig(),
+            phase="validation",
+            round_index=0,
+            position=0,
+            epochs=1,
+            training=True,
+            timing_profile="standard",
+        )
+
+
+def test_distributed_arguments_reject_sustained_selection() -> None:
+    from apdo.distributed import coordinator as coordinator_module
+
+    with pytest.raises(ConfigurationError, match="sustained"):
+        coordinator_module._validate_arguments(
+            dataloader=distributed_loader(),
+            mode="loader",
+            epochs=None,
+            training_step_factory=None,
+            training_rounds=None,
+            training_validation_rounds=None,
+            max_training_candidates=3,
+            validation_policy="minimum",
+            timing_profile="standard",
+            selection_metric="sustained",
+            comparability_policy="warn",
+            sample_fingerprint_fn=None,
+            warmup_runs=1,
+            repetitions=2,
+            rounds=None,
+            max_batches=None,
+            max_workers=None,
+            max_total_workers=None,
+            seed=0,
+            validation_rounds=10,
+            min_improvement=0.05,
+            time_budget_s=None,
+            search_strategy="grid",
+            planned_epochs=None,
+            planned_sessions=1,
+            cache_policy="off",
+            cache_key=None,
+            cache_identity_context=None,
+            allow_experimental_training=False,
+            progress=None,
+        )
+
+
+def test_distributed_arguments_gate_experimental_training() -> None:
+    from apdo.distributed import coordinator as coordinator_module
+
+    with pytest.raises(ConfigurationError, match="experimental"):
+        coordinator_module._validate_arguments(
+            dataloader=distributed_loader(),
+            mode="training",
+            epochs=None,
+            training_step_factory=lambda *_: None,
+            training_rounds=None,
+            training_validation_rounds=None,
+            max_training_candidates=3,
+            validation_policy="minimum",
+            timing_profile="standard",
+            selection_metric="amortized",
+            comparability_policy="warn",
+            sample_fingerprint_fn=None,
+            warmup_runs=1,
+            repetitions=2,
+            rounds=None,
+            max_batches=None,
+            max_workers=None,
+            max_total_workers=None,
+            seed=0,
+            validation_rounds=10,
+            min_improvement=0.05,
+            time_budget_s=None,
+            search_strategy="grid",
+            planned_epochs=None,
+            planned_sessions=1,
+            cache_policy="off",
+            cache_key=None,
+            cache_identity_context=None,
+            allow_experimental_training=False,
+            progress=None,
+        )
