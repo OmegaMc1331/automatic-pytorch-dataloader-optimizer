@@ -74,6 +74,7 @@ include = [
     "/benchmarks/qualify_distributed.py",
     "/benchmarks/qualify_integrations.py",
     "/benchmarks/run_workloads.py",
+    "/benchmarks/supervisor.py",
     "/benchmarks/workloads.py",
     "/benchmarks/verify_economics.py",
     "/benchmarks/verify_lifecycle.py",

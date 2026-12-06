@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -50,6 +51,8 @@ class LocalTrialResult:
     actual_batches: int = 0
     actual_samples: int = 0
     completed_epochs: int = 0
+    expected_samples: int | None = None
+    expected_total_samples: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -77,6 +80,8 @@ class LocalTrialResult:
             "actual_batches": self.actual_batches,
             "actual_samples": self.actual_samples,
             "completed_epochs": self.completed_epochs,
+            "expected_samples": self.expected_samples,
+            "expected_total_samples": self.expected_total_samples,
         }
 
 
@@ -162,6 +167,8 @@ def run_local_trial(
             actual_batches=execution.pass_metrics.batches if execution.pass_metrics else 0,
             actual_samples=execution.pass_metrics.total_samples if execution.pass_metrics else 0,
             completed_epochs=(len(execution.pass_metrics.cycles) if execution.pass_metrics else 0),
+            expected_samples=spec.expected_samples_per_rank if spec is not None else None,
+            expected_total_samples=spec.expected_total_samples if spec is not None else None,
         )
     except KeyboardInterrupt:
         raise
@@ -188,6 +195,8 @@ def run_local_trial(
             protocol_version=spec.protocol_version if spec is not None else "",
             pair_id=spec.pair_id if spec is not None else "",
             expected_total_batches=spec.expected_total_batches if spec is not None else 0,
+            expected_samples=spec.expected_samples_per_rank if spec is not None else None,
+            expected_total_samples=spec.expected_total_samples if spec is not None else None,
         )
 
 
@@ -236,6 +245,20 @@ def _validate_local_spec(
         raise DistributedTrialSpecError(
             "trial expected_total_batches does not match the planned work: "
             f"{spec.expected_total_batches} != {plan.batches * epochs}"
+        )
+    if spec.expected_samples_per_rank is not None:
+        local_expected = template.expected_samples(plan.batches)
+        if local_expected is not None and spec.expected_samples_per_rank != local_expected:
+            raise DistributedTrialSpecError(
+                "trial expected_samples_per_rank does not match the local loader: "
+                f"{spec.expected_samples_per_rank} != {local_expected}"
+            )
+    if spec.expected_total_samples is not None and (
+        spec.expected_samples_per_rank is None
+        or spec.expected_total_samples != spec.expected_samples_per_rank * epochs
+    ):
+        raise DistributedTrialSpecError(
+            "trial expected_total_samples does not match expected_samples_per_rank * epochs"
         )
     if (
         spec.expected_contributions is not None
@@ -516,6 +539,8 @@ def _result_identity_error(
         spec.config.describe(),
         spec.expected_batches,
         spec.expected_total_batches,
+        spec.expected_samples_per_rank,
+        spec.expected_total_samples,
     )
     for item in ordered:
         actual = (
@@ -528,6 +553,8 @@ def _result_identity_error(
             item.config,
             item.expected_batches,
             item.expected_total_batches,
+            item.expected_samples,
+            item.expected_total_samples,
         )
         if actual != expected:
             return (
@@ -565,8 +592,40 @@ def _result_work_error(
             )
         if item.actual_samples <= 0 or metrics.total_samples <= 0:
             return f"rank {item.rank} reported no processed samples"
-        if item.duration_s <= 0.0:
-            return f"rank {item.rank} reported a non-positive local duration"
+        if item.actual_samples != metrics.total_samples:
+            return (
+                f"rank {item.rank} local sample count {item.actual_samples} differs from "
+                f"the measured pass total {metrics.total_samples}"
+            )
+        cycle_samples = sum(cycle.samples for cycle in metrics.cycles)
+        if cycle_samples != metrics.total_samples:
+            return (
+                f"rank {item.rank} cycle samples {cycle_samples} do not sum to the pass "
+                f"total {metrics.total_samples}"
+            )
+        if item.expected_total_samples is not None and (
+            item.actual_samples != item.expected_total_samples
+            or metrics.total_samples != item.expected_total_samples
+        ):
+            return (
+                f"rank {item.rank} processed {item.actual_samples} samples, expected "
+                f"{item.expected_total_samples}"
+            )
+        if not math.isfinite(item.duration_s) or item.duration_s <= 0.0:
+            return f"rank {item.rank} reported a non-positive or non-finite local duration"
+        if (
+            metrics.total_elapsed_s is None
+            or not math.isfinite(metrics.total_elapsed_s)
+            or metrics.total_elapsed_s <= 0.0
+        ):
+            return f"rank {item.rank} reported a non-positive or non-finite total duration"
+        if not math.isfinite(metrics.throughput) or metrics.throughput <= 0.0:
+            return f"rank {item.rank} reported a non-positive or non-finite throughput"
+        if any(
+            not math.isfinite(cycle.duration_s) or cycle.duration_s <= 0.0
+            for cycle in metrics.cycles
+        ):
+            return f"rank {item.rank} reported a non-positive or non-finite epoch duration"
     return None
 
 

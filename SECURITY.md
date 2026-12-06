@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are applied to the current release line. v0.8.0 is a public beta
+Security fixes are applied to the current release line. v0.9.0 is a public beta
 pre-release.
 
 ## Reporting a vulnerability

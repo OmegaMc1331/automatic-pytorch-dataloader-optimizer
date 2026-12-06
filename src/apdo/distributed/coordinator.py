@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import pickle
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -33,7 +32,6 @@ from apdo.config import (
 from apdo.errors import (
     BenchmarkError,
     ConfigurationError,
-    DistributedCollectiveError,
     DistributedConsensusError,
     DistributedContractError,
     DistributedCoordinatorError,
@@ -65,7 +63,7 @@ from apdo.validation import (
     analyze_validation,
 )
 
-from .collectives import MAX_PAYLOAD_BYTES, all_gather_object, broadcast_object
+from .collectives import all_gather_object, broadcast_object
 from .context import DistributedContext, bootstrap_context, resolve_context
 from .contract import (
     callable_contract,
@@ -207,8 +205,16 @@ def optimize_distributed(
             sample_count_fn=sample_count_fn,
         ),
     )
-    initial_config = initial_loader_config(dataloader)
-    plan = template.plan(max_batches)
+    initial_config = _consensus_stage(
+        context,
+        "initial_config",
+        lambda: initial_loader_config(dataloader),
+    )
+    plan = _consensus_stage(
+        context,
+        "batch_plan",
+        lambda: template.plan(max_batches),
+    )
     resolved_rounds = repetitions if rounds is None else rounds
     resolved_epochs = (3 if training_step_factory is not None else 1) if epochs is None else epochs
     training_epochs = resolved_epochs if mode == "training" else 1
@@ -572,6 +578,8 @@ def optimize_distributed(
         "cpu_count_by_rank": preflight["cpu_count_by_rank"],
         "local_rank_by_rank": preflight["local_rank_by_rank"],
         "sample_accounting": template.sample_accounting(),
+        "sample_accounting_verified": template.sample_count_fn is None,
+        "expected_samples_per_rank": template.expected_samples(plan.batches),
         "local_samples": template.local_samples,
         "expected_batches": template.expected_batches,
         "max_total_workers": max_total_workers,
@@ -707,11 +715,6 @@ def _coordinated_decision(
         try:
             value = factory()
             payload = {"ok": True, "value": value}
-            encoded = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
-            if len(encoded) > MAX_PAYLOAD_BYTES:
-                raise DistributedCollectiveError(
-                    f"coordinator {stage} payload exceeds the collective size limit"
-                )
         except BaseException as exc:
             payload = {
                 "ok": False,
@@ -1534,6 +1537,7 @@ def _run_search_stage(
                 expected_contributions=context.world_size,
                 comparability_policy=comparability_policy,
                 fingerprint_required=fingerprint_fn is not None,
+                expected_samples_per_rank=template.expected_samples(plan.batches),
             )
             trial = _run_global_trial(
                 context,
@@ -1605,6 +1609,7 @@ def _run_search_stage(
                 expected_contributions=context.world_size,
                 comparability_policy=comparability_policy,
                 fingerprint_required=fingerprint_fn is not None,
+                expected_samples_per_rank=template.expected_samples(plan.batches),
             )
             trial = _run_global_trial(
                 context,
@@ -1902,6 +1907,7 @@ def _run_validation(
                 expected_contributions=context.world_size,
                 comparability_policy=comparability_policy,
                 fingerprint_required=fingerprint_fn is not None,
+                expected_samples_per_rank=template.expected_samples(plan.batches),
             )
             trial = _run_global_trial(
                 context,
@@ -1964,6 +1970,7 @@ def _run_validation(
                 expected_contributions=context.world_size,
                 comparability_policy=comparability_policy,
                 fingerprint_required=fingerprint_fn is not None,
+                expected_samples_per_rank=template.expected_samples(plan.batches),
             )
             trial = _run_global_trial(
                 context,

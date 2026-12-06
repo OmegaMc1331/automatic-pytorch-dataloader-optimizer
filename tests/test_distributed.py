@@ -16,7 +16,7 @@ from apdo.distributed.measurement import (
 from apdo.distributed.protocol import make_trial_spec
 from apdo.distributed.sampler import DistributedLoaderTemplate
 from apdo.errors import ConfigurationError, DistributedTopologyError
-from apdo.metrics import PassMetrics
+from apdo.metrics import CycleMetrics, PassMetrics
 from apdo.resources import MemorySnapshot
 
 
@@ -66,6 +66,14 @@ def make_local(
     position: int = 0,
     expected_batches: int = 0,
     config: str = "",
+    expected_total_batches: int = 0,
+    expected_samples: int | None = None,
+    expected_total_samples: int | None = None,
+    protocol_version: str = "",
+    pair_id: str = "",
+    actual_batches: int = 0,
+    actual_samples: int = 0,
+    completed_epochs: int = 0,
 ) -> LocalTrialResult:
     pass_metrics = (
         PassMetrics(
@@ -77,6 +85,20 @@ def make_local(
             latencies_s=(elapsed / 2,),
             total_elapsed_s=elapsed,
             total_samples=samples,
+            cycles=(
+                CycleMetrics(
+                    cycle_index=0,
+                    startup_s=0.1,
+                    duration_s=elapsed,
+                    batches=2,
+                    samples=samples,
+                    throughput=samples / elapsed,
+                    steady_elapsed_s=elapsed,
+                    steady_samples=samples,
+                    steady_throughput=samples / elapsed,
+                    latencies_s=(elapsed / 2,),
+                ),
+            ),
         )
         if ok
         else None
@@ -105,6 +127,14 @@ def make_local(
         position=position,
         expected_batches=expected_batches,
         config=config,
+        expected_total_batches=expected_total_batches,
+        expected_samples=expected_samples,
+        expected_total_samples=expected_total_samples,
+        protocol_version=protocol_version,
+        pair_id=pair_id,
+        actual_batches=actual_batches,
+        actual_samples=actual_samples,
+        completed_epochs=completed_epochs,
     )
 
 
@@ -728,3 +758,122 @@ def test_distributed_arguments_gate_experimental_training() -> None:
             allow_experimental_training=False,
             progress=None,
         )
+
+
+def _work_spec(*, expected_samples: int | None) -> object:
+    return make_trial_spec(
+        experiment_id="experiment",
+        phase="validation",
+        round_index=0,
+        position=0,
+        config=LoaderConfig(),
+        epochs=1,
+        training=False,
+        seed=42,
+        expected_batches=2,
+        timing_profile="standard",
+        selection_metric="amortized",
+        expected_samples_per_rank=expected_samples,
+    )
+
+
+def test_aggregate_trial_rejects_sample_shortfall() -> None:
+    spec = _work_spec(expected_samples=8)
+    results = (
+        make_local(
+            0,
+            samples=8,
+            trial_id=spec.trial_id,
+            phase=spec.phase,
+            expected_batches=2,
+            expected_total_batches=2,
+            expected_samples=8,
+            expected_total_samples=8,
+            config=spec.config.describe(),
+            protocol_version=spec.protocol_version,
+            pair_id=spec.pair_id,
+            actual_batches=2,
+            actual_samples=8,
+            completed_epochs=1,
+        ),
+        make_local(
+            1,
+            samples=6,
+            trial_id=spec.trial_id,
+            phase=spec.phase,
+            expected_batches=2,
+            expected_total_batches=2,
+            expected_samples=8,
+            expected_total_samples=8,
+            config=spec.config.describe(),
+            protocol_version=spec.protocol_version,
+            pair_id=spec.pair_id,
+            actual_batches=2,
+            actual_samples=6,
+            completed_epochs=1,
+        ),
+    )
+    trial = aggregate_trial(
+        make_context(),
+        results,
+        LoaderConfig(),
+        phase="validation",
+        round_index=0,
+        position=0,
+        epochs=1,
+        training=False,
+        timing_profile="standard",
+        spec=spec,
+    )
+    assert not trial.measurement.succeeded
+    assert trial.measurement.error_type == "DistributedWorkAccountingMismatch"
+    assert "samples" in (trial.measurement.error_message or "")
+
+
+def test_aggregate_trial_rejects_non_finite_metrics() -> None:
+    spec = _work_spec(expected_samples=None)
+    result = make_local(
+        0,
+        samples=8,
+        elapsed=float("inf"),
+        trial_id=spec.trial_id,
+        phase=spec.phase,
+        expected_batches=2,
+        expected_total_batches=2,
+        config=spec.config.describe(),
+        protocol_version=spec.protocol_version,
+        pair_id=spec.pair_id,
+        actual_batches=2,
+        actual_samples=8,
+        completed_epochs=1,
+    )
+    trial = aggregate_trial(
+        make_context(),
+        (
+            result,
+            make_local(
+                1,
+                samples=8,
+                trial_id=spec.trial_id,
+                phase=spec.phase,
+                expected_batches=2,
+                expected_total_batches=2,
+                config=spec.config.describe(),
+                protocol_version=spec.protocol_version,
+                pair_id=spec.pair_id,
+                actual_batches=2,
+                actual_samples=8,
+                completed_epochs=1,
+            ),
+        ),
+        LoaderConfig(),
+        phase="validation",
+        round_index=0,
+        position=0,
+        epochs=1,
+        training=False,
+        timing_profile="standard",
+        spec=spec,
+    )
+    assert not trial.measurement.succeeded
+    assert trial.measurement.error_type == "DistributedWorkAccountingMismatch"

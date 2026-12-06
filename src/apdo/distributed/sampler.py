@@ -280,6 +280,15 @@ class DistributedLoaderTemplate:
             "seed": self.sampler_seed,
         }
 
+    def expected_samples(self, batches: int) -> int | None:
+        if self.sample_count_fn is not None:
+            return None
+        if batches >= self.expected_batches:
+            if self.loader_drop_last:
+                return self.expected_batches * self.batch_size
+            return self.local_samples
+        return batches * self.batch_size
+
     def count_samples(self, batch: Any) -> int:
         return count_batch_samples(batch, unbatched=False, fn=self.sample_count_fn)
 

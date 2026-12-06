@@ -8,7 +8,7 @@ from typing import Any
 from apdo.config import LoaderConfig
 from apdo.order import derive_seed
 
-DISTRIBUTED_PROTOCOL_VERSION = "1.2"
+DISTRIBUTED_PROTOCOL_VERSION = "1.3"
 TRIAL_PHASES = (
     "search_workers",
     "search_flags",
@@ -66,6 +66,8 @@ class TrialSpec:
     pair_id: str = ""
     mode: str = "loader"
     expected_total_batches: int = 0
+    expected_samples_per_rank: int | None = None
+    expected_total_samples: int | None = None
     expected_contributions: int | None = None
     comparability_policy: str = "warn"
     fingerprint_required: bool = False
@@ -91,6 +93,8 @@ class TrialSpec:
             "epoch_base": self.epoch_base,
             "expected_batches": self.expected_batches,
             "expected_total_batches": self.expected_total_batches,
+            "expected_samples_per_rank": self.expected_samples_per_rank,
+            "expected_total_samples": self.expected_total_samples,
             "expected_contributions": self.expected_contributions,
             "timing_profile": self.timing_profile,
             "selection_metric": self.selection_metric,
@@ -143,6 +147,16 @@ class TrialSpec:
                     int(value["expected_batches"]) * int(value["epochs"]),
                 )
             ),
+            expected_samples_per_rank=(
+                int(value["expected_samples_per_rank"])
+                if value.get("expected_samples_per_rank") is not None
+                else None
+            ),
+            expected_total_samples=(
+                int(value["expected_total_samples"])
+                if value.get("expected_total_samples") is not None
+                else None
+            ),
             expected_contributions=(
                 int(value["expected_contributions"])
                 if value.get("expected_contributions") is not None
@@ -168,6 +182,7 @@ def make_trial_spec(
     selection_metric: str,
     pair_id: str | None = None,
     expected_contributions: int | None = None,
+    expected_samples_per_rank: int | None = None,
     comparability_policy: str = "warn",
     fingerprint_required: bool = False,
 ) -> TrialSpec:
@@ -195,6 +210,10 @@ def make_trial_spec(
         pair_id=resolved_pair,
         mode=mode,
         expected_total_batches=expected_batches * epochs,
+        expected_samples_per_rank=expected_samples_per_rank,
+        expected_total_samples=(
+            expected_samples_per_rank * epochs if expected_samples_per_rank is not None else None
+        ),
         expected_contributions=expected_contributions,
         comparability_policy=comparability_policy,
         fingerprint_required=fingerprint_required,

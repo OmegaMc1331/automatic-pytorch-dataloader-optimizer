@@ -2,6 +2,58 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.9.0] - 2026-12-06
+
+### Added
+
+- Status-first distributed collectives that exchange success, serialization,
+  malformed-payload, and size-rejection status before variable-size payloads.
+- Expected samples per rank and expected total samples in the authoritative
+  `TrialSpec`, with local sample-accounting verification in distributed reports.
+- Aggregate all-gather payload limit of `256 MiB` alongside the existing
+  `64 MiB` single-payload limit.
+- `benchmarks/supervisor.py` with a deadline-bound `ProcessSupervisor` for
+  spawned multiprocess qualification tests, including owned-process
+  termination, descendant cleanup, log capture, and queue draining.
+- Two-rank failure-injection tests for preflight construction, unpicklable
+  payloads, malformed payloads, oversized payloads, aggregate payload growth,
+  and coordinator decisions.
+- v0.9.0 baseline, collective-safety, benchmark, training, economic,
+  reliability, search-efficiency, API-freeze, security, delivery, and
+  v1.0.0-readiness reports.
+
+### Changed
+
+- Distributed protocol advances to `1.3`.
+- Distributed measurement rejects missing expected sample counts unless a custom
+  `sample_count_fn` makes independent counting unavailable.
+- Distributed reports record sample-accounting verification metadata.
+- The sdist includes the benchmark process supervisor.
+
+### Fixed
+
+- Initial-loader and batch-plan preflight failures can no longer strand peers in
+  a later collective.
+- Broadcast and all-gather serialization failures now produce coordinated
+  failures on every rank.
+- Aggregate all-gather payload growth is bounded before large allocation.
+- Blocked spawned qualification tests can no longer leave orphaned children
+  after the deadline.
+
+### Known limitations
+
+- Distributed support remains single-node only and requires the standard
+  `DistributedSampler` and map-style datasets.
+- The process group, device placement, and DDP state remain caller-owned.
+- NCCL/CUDA DDP is not qualified on this release host because NCCL is
+  unavailable and only one CUDA device is present.
+- Four-rank Windows Gloo qualification remains environment-limited by pagefile
+  pressure; two-rank Gloo CPU is qualified.
+- The v0.9.0 training benchmark was inconclusive and retained the initial
+  configuration; no end-to-end training gain is claimed.
+- The qualified `cpu-heavy` sustained gain was economically negative for the
+  short planned horizon.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added

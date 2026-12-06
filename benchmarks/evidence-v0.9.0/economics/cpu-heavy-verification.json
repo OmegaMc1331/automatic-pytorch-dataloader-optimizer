@@ -1,0 +1,20 @@
+{
+  "workload": "cpu-heavy",
+  "report": "benchmarks/evidence-v0.9.0/search-grid/cpu-heavy.json",
+  "epochs": 6,
+  "sessions": 2,
+  "repetitions": 2,
+  "baseline_config": "num_workers=0, pin_memory=False",
+  "optimized_config": "num_workers=2, pin_memory=False, prefetch_factor=4, persistent_workers=True",
+  "projected_baseline_s": 1.32240058000898,
+  "observed_baseline_s": 1.341673200004152,
+  "baseline_error_s": 0.019272619995172047,
+  "projected_optimized_s": 8.091604680006276,
+  "observed_optimized_s": 7.521471799991559,
+  "optimized_error_s": -0.5701328800147163,
+  "projected_gross_s": -6.769204099997296,
+  "observed_gross_s": -6.179798599987407,
+  "gross_error_s": 0.5894055000098888,
+  "baseline_relative_error": 0.014573965171008299,
+  "optimized_relative_error": -0.07045980402669327
+}

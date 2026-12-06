@@ -16,7 +16,7 @@ DataLoader throughput depends on the dataset, storage, preprocessing cost, CPU t
 
 APDO runs the real loader, records repeated measurements, validates the search recommendation with fresh measurements, and retains the initial configuration when a gain is not confirmed. It does not estimate performance from hardware specifications and does not call a cloud service.
 
-## Features in v0.8.0
+## Features in v0.9.0
 
 - Optimizes a map-style dataset with a batch size, an existing `DataLoader`, or a config-aware loader factory.
 - Measures repeated epochs in one trial and reports iterator initialization, first-batch acquisition, worker shutdown, loader cleanup, epoch transitions, sustained throughput, and total trial wall separately.
@@ -30,6 +30,7 @@ APDO runs the real loader, records repeated measurements, validates the search r
 - Derives shared paired seeds and epoch bases from the experiment, phase, and round rather than from configuration or schedule position.
 - Aggregates global throughput as total processed samples divided by the coordinator's synchronized collective wall time; local throughputs are never summed.
 - Verifies per-rank batch structure and optional sample fingerprints, and rejects strict confirmation when identity evidence is incomplete.
+- Uses status-first distributed collectives, expected per-rank sample accounting, and bounded aggregate payloads to fail closed instead of stranding peers.
 - Coordinates search, validation, budget, cache, final-decision broadcast, and stop boundaries across ranks while keeping the caller's process group and DDP state untouched.
 - Preserves the original loader's dataset, batch size, sampler, batch sampler, collate function, `drop_last`, timeout, worker initialization, generator, multiprocessing context, and `in_order` setting.
 - Changes only `num_workers`, `pin_memory`, `prefetch_factor`, and `persistent_workers`.
@@ -54,18 +55,18 @@ APDO runs the real loader, records repeated measurements, validates the search r
 
 ## Installation
 
-v0.8.0 is distributed through GitHub Releases as a public beta. PyPI publication is not part of this release.
+v0.9.0 is distributed through GitHub Releases as a public beta pre-release. PyPI publication is not part of this release.
 
 ```bash
-pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.8.0"
+pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.0"
 ```
 
 Optional framework adapters:
 
 ```bash
-pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.8.0"
-pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.8.0"
-pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.8.0"
+pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.0"
+pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.0"
+pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.0"
 ```
 
 For development from a clone:
@@ -266,8 +267,9 @@ Distributed selection defaults to `selection_metric="amortized"`. Explicit
 cannot be combined into one comparable global metric; distributed profitability
 therefore reports `insufficient_data`. Distributed training is experimental and
 requires `allow_experimental_training=True`; without it, `mode="training"` is
-rejected before any trial runs. The distributed loader protocol is `1.2`; it is
-additive to JSON schema `5`.
+rejected before any trial runs. The distributed loader protocol is `1.3`; it is
+additive to JSON schema `5` and adds status-first collectives, expected sample
+accounting, and aggregate payload limits.
 
 For a runnable two-process example:
 
@@ -281,7 +283,7 @@ Distributed support is limited to single-node full process groups, map-style
 datasets, and the standard `DistributedSampler`. Multi-node groups, subgroups,
 custom samplers, `IterableDataset`, FSDP, DeepSpeed, and heterogeneous
 per-rank configurations are rejected or out of scope. NCCL requires one CUDA
-device per rank and is not qualified on the v0.8.0 release host.
+device per rank and is not qualified on the v0.9.0 release host.
 
 ## Optional Lightning and Transformers integrations
 
@@ -618,6 +620,7 @@ python -m twine check dist/*
 - v0.7.0 adds native single-node DDP DataLoader optimization through `apdo.distributed`, global sample/elapsed aggregation, distributed sampler reconstruction, coordinated validation and budget decisions, per-rank diagnostics, and distributed protocol `1.0`.
 - v0.7.1 corrects distributed seed comparability, coordinator timing and final-decision broadcast, per-rank fingerprint verification, collective topology preflight, recoverable rank failures, and `set_epoch` preservation in reconstructed production loaders. Distributed protocol advances to `1.1`.
 - v0.8.0 adds collective contract consensus, authoritative trial-spec broadcast, pre-collective failure envelopes, work accounting, bounded collectives, amortized-only distributed selection, explicit experimental training gating, and distributed protocol `1.2`.
+- v0.9.0 hardens collective serialization with status-first exchanges, adds expected sample accounting and aggregate payload limits, introduces a deadline-bound process supervisor for qualification tests, and advances the distributed protocol to `1.3`.
 - The grid or adaptive search, bootstrap selection, memory guard, CUDA transfer measurement, CLI, and reports remain available.
 - Only map-style datasets with `__len__` and `__getitem__` are supported.
 - Loader mode measures data loading; it does not measure model training. Training mode measures the user-supplied model step, so model architecture and device work affect the result.
@@ -626,9 +629,9 @@ python -m twine check dist/*
 - Training mode refuses loaders whose detected isolation status is not reproducible enough. Factory-managed state is the user's responsibility.
 - `max_ram_gb` is a sampled guard, not a hard memory limit.
 - macOS is not covered by CI in this release.
-- Lightning and Transformers integrations support one process and one device. DDP, FSDP, DeepSpeed, Accelerate-prepared loaders, and multi-GPU launches remain out of scope for the integrations in v0.8.0.
+- Lightning and Transformers integrations support one process and one device. DDP, FSDP, DeepSpeed, Accelerate-prepared loaders, and multi-GPU launches remain out of scope for the integrations in v0.9.0.
 - Distributed optimization supports one node, one process per device, the full process group, and the standard `DistributedSampler`. It does not support multi-node groups, subgroups, heterogeneous per-rank configurations, or DDP state management.
-- NCCL/CUDA distributed qualification requires one CUDA device per rank. The v0.8.0 release host has one CUDA device and no NCCL, so that path is `NOT_TESTED` rather than claimed as passing.
+- NCCL/CUDA distributed qualification requires one CUDA device per rank. The v0.9.0 release host has one CUDA device and no NCCL, so that path is `NOT_TESTED` rather than claimed as passing.
 - Integration pipeline checks are structural or user-asserted; arbitrary collate, dataset, and model-input semantics are not proven. Transformers evaluation loaders are out of scope.
 - CUDA qualification on Windows uses `--rounds 2 --max-workers 1` because repeated worker startup can hang under pagefile pressure; the full worker search is qualified on CPU.
 

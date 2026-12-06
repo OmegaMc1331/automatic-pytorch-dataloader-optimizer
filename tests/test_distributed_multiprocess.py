@@ -8,6 +8,7 @@ import pytest
 import torch
 import torch.distributed as dist
 import torch.multiprocessing as mp
+from benchmarks.supervisor import ProcessSpec, ProcessSupervisor
 from torch.utils.data import DataLoader, Dataset, DistributedSampler
 
 pytestmark = pytest.mark.skipif(
@@ -115,23 +116,28 @@ def _run(target, *, world_size: int = 2):
     context = mp.get_context("spawn")
     queue = context.Queue()
     port = _free_port()
-    processes = [
-        context.Process(target=target, args=(rank, world_size, port, queue))
+    specs = [
+        ProcessSpec(rank=rank, target=target, args=(rank, world_size, port, queue))
         for rank in range(world_size)
     ]
-    for process in processes:
-        process.start()
-    for process in processes:
-        process.join(120)
-        assert process.exitcode == 0
-    return [queue.get(timeout=10) for _ in range(world_size)]
+    result = ProcessSupervisor(deadline_s=120.0).run(
+        specs,
+        queue=queue,
+        message_count=world_size,
+        context=context,
+    )
+    queue.close()
+    queue.join_thread()
+    assert not result.timed_out, [item.__dict__ for item in result.outcomes]
+    assert all(item.exitcode == 0 for item in result.outcomes), result.outcomes
+    return list(result.messages[:world_size])
 
 
 def test_two_rank_optimization_uses_amortized_metric_and_collective_contract() -> None:
     messages = _run(_optimize_worker)
     assert all(message[1] == "ok" for message in messages), messages
     assert {message[2] for message in messages} == {"amortized"}
-    assert {message[3] for message in messages} == {"1.2"}
+    assert {message[3] for message in messages} == {"1.3"}
     assert {message[4] for message in messages} == {2}
     assert {message[5] for message in messages} == {"insufficient_data"}
 
