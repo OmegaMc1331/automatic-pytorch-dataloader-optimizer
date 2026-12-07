@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import socket
+import sys
 
 import pytest
 import torch
@@ -9,6 +10,14 @@ import torch.distributed as dist
 import torch.multiprocessing as mp
 from benchmarks.supervisor import ProcessSpec, ProcessSupervisor
 from torch.utils.data import DataLoader, Dataset, DistributedSampler
+
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") == "true",
+    reason=(
+        "GitHub Actions Windows runners expose a hostname that PyTorch Gloo "
+        "cannot resolve; the Ubuntu distributed job covers this path."
+    ),
+)
 
 
 class _ToyDataset(Dataset):
