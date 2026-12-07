@@ -128,8 +128,8 @@ footer {
 <header>
 <p class="eyebrow">apdo 0.9.0</p>
 <h1>PyTorch DataLoader benchmark report</h1>
-<p class="muted">Started 2026-12-06T09:57:50.481262+00:00 &middot;
-completed in 29.90 s &middot;
+<p class="muted">Started 2026-12-07T00:30:51.622525+00:00 &middot;
+completed in 26.89 s &middot;
 mode loader &middot;
 1 epoch(s)</p>
 </header>
@@ -137,17 +137,17 @@ mode loader &middot;
 <section class="card accent">
 <p class="eyebrow">Recommended configuration</p>
 <h2><code>num_workers=0, pin_memory=False</code></h2>
-<div class="metrics"><div class="metric"><span>Median throughput</span><strong>696.2 samples/s</strong></div>
-<div class="metric"><span>Selected amortized throughput</span><strong>696.2 samples/s</strong></div>
-<div class="metric"><span>Median batch latency</span><strong>19.184 ms</strong></div>
-<div class="metric"><span>p95 batch latency</span><strong>19.184 ms</strong></div>
-<div class="metric"><span>Median startup</span><strong>19.756 ms</strong></div>
-<div class="metric"><span>Cold start</span><strong>19.803 ms</strong></div>
-<div class="metric"><span>Observed memory</span><strong>peak process RSS 549.9 MiB; peak system memory increase 0.2 MiB</strong></div>
-<div class="metric"><span>Amortized trial throughput</span><strong>696.2 samples/s</strong></div>
-<div class="metric"><span>Median total trial wall</span><strong>45.962 ms</strong></div>
-<div class="metric"><span>First batch</span><strong>19.670 ms</strong></div>
-<div class="metric"><span>Worker shutdown</span><strong>0.005 ms</strong></div>
+<div class="metrics"><div class="metric"><span>Median throughput</span><strong>694.1 samples/s</strong></div>
+<div class="metric"><span>Selected amortized throughput</span><strong>694.1 samples/s</strong></div>
+<div class="metric"><span>Median batch latency</span><strong>20.580 ms</strong></div>
+<div class="metric"><span>p95 batch latency</span><strong>20.580 ms</strong></div>
+<div class="metric"><span>Median startup</span><strong>20.262 ms</strong></div>
+<div class="metric"><span>Cold start</span><strong>20.297 ms</strong></div>
+<div class="metric"><span>Observed memory</span><strong>peak process RSS 550.0 MiB; peak system memory increase 1.6 MiB</strong></div>
+<div class="metric"><span>Amortized trial throughput</span><strong>694.1 samples/s</strong></div>
+<div class="metric"><span>Median total trial wall</span><strong>46.103 ms</strong></div>
+<div class="metric"><span>First batch</span><strong>20.193 ms</strong></div>
+<div class="metric"><span>Worker shutdown</span><strong>0.002 ms</strong></div>
 <div class="metric"><span>Loader cleanup</span><strong>0.001 ms</strong></div></div>
 <p><strong>No validated gain.</strong> The initial configuration is retained. The search selected the initial configuration, so independent validation was not required.</p>
 
@@ -231,7 +231,7 @@ screening and refinement. Cache hits never count as validation evidence.</p>
 <div class="table-wrap"><table class="kv"><tbody>
 <tr><th>Status</th><td>unlimited</td></tr>
 <tr><th>Total budget</th><td>unlimited (unlimited)</td></tr>
-<tr><th>Estimated next trial</th><td>2,479.767 ms</td></tr>
+<tr><th>Estimated next trial</th><td>2,231.187 ms</td></tr>
 <tr><th>Measured trials</th><td>12</td></tr>
 <tr><th>Skipped trials</th><td>0</td></tr>
 </tbody></table></div>
@@ -243,7 +243,7 @@ screening and refinement. Cache hits never count as validation evidence.</p>
 <div class="metric"><span>Status</span><strong>insufficient_data</strong></div>
 <div class="metric"><span>Scope</span><strong>distributed</strong></div>
 <div class="metric"><span>Lifecycle evidence</span><strong>unavailable</strong></div>
-<div class="metric"><span>Optimization cost</span><strong>29,903.071 ms</strong></div>
+<div class="metric"><span>Optimization cost</span><strong>26,890.700 ms</strong></div>
 <div class="metric"><span>Gross future savings</span><strong>n/a</strong></div>
 <div class="metric"><span>Saved per epoch</span><strong>n/a</strong></div>
 <div class="metric"><span>Net savings</span><strong>n/a</strong></div>
@@ -268,7 +268,7 @@ screening and refinement. Cache hits never count as validation evidence.</p>
 
 <section><h2>Batch Comparability</h2><p>No comparison was produced under the <code>warn</code> policy.</p></section>
 
-<section><h2>Timing Breakdown</h2><p class="muted">The total trial wall includes construction, every epoch startup and shutdown, and final loader cleanup. Sustained throughput excludes the first loader batch; amortized throughput uses the total wall.</p><div class="table-wrap"><table class="kv"><tbody><tr><th>Timing profile</th><td>standard</td></tr><tr><th>Selection metric</th><td>amortized</td></tr><tr><th>Median sustained throughput</th><td>696.2 samples/s</td></tr><tr><th>Median amortized throughput</th><td>696.2 samples/s</td></tr><tr><th>Median total trial wall</th><td>45.962 ms</td></tr><tr><th>Median amortized throughput</th><td>696.2 samples/s</td></tr><tr><th>Amortized 95% interval</th><td>[696.2, 696.2] samples/s</td></tr><tr><th>Loader construction</th><td>0.053 ms</td></tr><tr><th>Training setup</th><td>n/a</td></tr><tr><th>Iterator initialization</th><td>0.094 ms</td></tr><tr><th>First batch acquisition</th><td>19.670 ms</td></tr><tr><th>Startup to first batch</th><td>19.756 ms</td></tr><tr><th>Worker shutdown</th><td>0.005 ms</td></tr><tr><th>Loader cleanup</th><td>0.001 ms</td></tr><tr><th>CUDA execution</th><td>n/a</td></tr><tr><th>Device transfer</th><td>n/a</td></tr><tr><th>Step device time</th><td>n/a</td></tr></tbody></table></div></section>
+<section><h2>Timing Breakdown</h2><p class="muted">The total trial wall includes construction, every epoch startup and shutdown, and final loader cleanup. Sustained throughput excludes the first loader batch; amortized throughput uses the total wall.</p><div class="table-wrap"><table class="kv"><tbody><tr><th>Timing profile</th><td>standard</td></tr><tr><th>Selection metric</th><td>amortized</td></tr><tr><th>Median sustained throughput</th><td>694.1 samples/s</td></tr><tr><th>Median amortized throughput</th><td>694.1 samples/s</td></tr><tr><th>Median total trial wall</th><td>46.103 ms</td></tr><tr><th>Median amortized throughput</th><td>694.1 samples/s</td></tr><tr><th>Amortized 95% interval</th><td>[694.1, 694.1] samples/s</td></tr><tr><th>Loader construction</th><td>0.035 ms</td></tr><tr><th>Training setup</th><td>n/a</td></tr><tr><th>Iterator initialization</th><td>0.069 ms</td></tr><tr><th>First batch acquisition</th><td>20.193 ms</td></tr><tr><th>Startup to first batch</th><td>20.262 ms</td></tr><tr><th>Worker shutdown</th><td>0.002 ms</td></tr><tr><th>Loader cleanup</th><td>0.001 ms</td></tr><tr><th>CUDA execution</th><td>n/a</td></tr><tr><th>Device transfer</th><td>n/a</td></tr><tr><th>Step device time</th><td>n/a</td></tr></tbody></table></div></section>
 
 
 
@@ -298,14 +298,14 @@ screening and refinement. Cache hits never count as validation evidence.</p>
 <th>Selected metric</th><th>Median amortized</th><th>CV</th>
 <th>Median batch</th><th>p95 batch</th><th>Startup</th><th>Peak RSS</th>
 </tr></thead>
-<tbody><tr class="recommended"><td class="rank">1</td><td><code>num_workers=0, pin_memory=False</code></td><td>696.2</td><td>696.2 samples/s</td><td>696.2 samples/s</td><td>0.0%</td><td>19.184 ms</td><td>19.184 ms</td><td>19.756 ms</td><td>549.9 MiB</td></tr><tr><td class="rank">2</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td><td>11.2</td><td>11.2 samples/s</td><td>11.2 samples/s</td><td>0.0%</td><td>20.111 ms</td><td>20.111 ms</td><td>2,440.478 ms</td><td>550.2 MiB</td></tr><tr><td class="rank">3</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True</code></td><td>11.1</td><td>11.1 samples/s</td><td>11.1 samples/s</td><td>0.0%</td><td>20.338 ms</td><td>20.338 ms</td><td>2,470.585 ms</td><td>550.8 MiB</td></tr><tr><td class="rank">4</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td><td>11.0</td><td>11.0 samples/s</td><td>11.0 samples/s</td><td>0.0%</td><td>20.105 ms</td><td>20.105 ms</td><td>2,442.674 ms</td><td>550.8 MiB</td></tr><tr><td class="rank">5</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=True</code></td><td>10.9</td><td>10.9 samples/s</td><td>10.9 samples/s</td><td>0.0%</td><td>20.454 ms</td><td>20.454 ms</td><td>2,507.773 ms</td><td>550.8 MiB</td></tr><tr><td class="rank">6</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=False</code></td><td>10.7</td><td>10.7 samples/s</td><td>10.7 samples/s</td><td>0.0%</td><td>20.928 ms</td><td>20.928 ms</td><td>2,566.700 ms</td><td>550.8 MiB</td></tr></tbody>
+<tbody><tr class="recommended"><td class="rank">1</td><td><code>num_workers=0, pin_memory=False</code></td><td>694.1</td><td>694.1 samples/s</td><td>694.1 samples/s</td><td>0.0%</td><td>20.580 ms</td><td>20.580 ms</td><td>20.262 ms</td><td>550.0 MiB</td></tr><tr><td class="rank">2</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=True</code></td><td>12.2</td><td>12.2 samples/s</td><td>12.2 samples/s</td><td>0.0%</td><td>19.084 ms</td><td>19.084 ms</td><td>2,255.701 ms</td><td>551.0 MiB</td></tr><tr><td class="rank">3</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td><td>12.1</td><td>12.1 samples/s</td><td>12.1 samples/s</td><td>0.0%</td><td>20.271 ms</td><td>20.271 ms</td><td>2,270.716 ms</td><td>551.0 MiB</td></tr><tr><td class="rank">4</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=True</code></td><td>12.0</td><td>12.0 samples/s</td><td>12.0 samples/s</td><td>0.0%</td><td>20.550 ms</td><td>20.550 ms</td><td>2,260.601 ms</td><td>551.0 MiB</td></tr><tr><td class="rank">5</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=4, persistent_workers=False</code></td><td>11.9</td><td>11.9 samples/s</td><td>11.9 samples/s</td><td>0.0%</td><td>21.173 ms</td><td>21.173 ms</td><td>2,313.077 ms</td><td>550.9 MiB</td></tr><tr><td class="rank">6</td><td><code>num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td><td>11.8</td><td>11.8 samples/s</td><td>11.8 samples/s</td><td>0.0%</td><td>21.035 ms</td><td>21.035 ms</td><td>2,326.885 ms</td><td>550.3 MiB</td></tr></tbody>
 </table>
 </div>
 </section>
 
 
 
-<section><h2>Epoch measurements</h2><div class="table-wrap"><table><thead><tr><th>Round</th><th>Epoch</th><th>Batches</th><th>Samples</th><th>Samples/s</th><th>Startup</th><th>Data wait</th><th>Transfer</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>4</td><td>32</td><td>1,668.0</td><td>19.756 ms</td><td>n/a</td><td>n/a</td></tr></tbody></table></div></section>
+<section><h2>Epoch measurements</h2><div class="table-wrap"><table><thead><tr><th>Round</th><th>Epoch</th><th>Batches</th><th>Samples</th><th>Samples/s</th><th>Startup</th><th>Data wait</th><th>Transfer</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>4</td><td>32</td><td>1,554.9</td><td>20.262 ms</td><td>n/a</td><td>n/a</td></tr></tbody></table></div></section>
 
 
 
@@ -366,7 +366,7 @@ screening and refinement. Cache hits never count as validation evidence.</p>
 <tr><th>max_ram_gb</th><td>none</td></tr>
 <tr><th>Time budget</th><td>none</td></tr>
 <tr><th>Budget exhausted</th><td>no</td></tr>
-<tr><th>Duration</th><td>29.90 s</td></tr></tbody></table></div>
+<tr><th>Duration</th><td>26.89 s</td></tr></tbody></table></div>
 </section>
 
 <section>

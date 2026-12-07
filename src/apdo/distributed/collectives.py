@@ -209,7 +209,14 @@ def _bytes_to_tensor(payload: bytes, context: DistributedContext) -> torch.Tenso
 
 
 def _tensor_to_bytes(tensor: torch.Tensor) -> bytes:
-    return tensor.detach().cpu().contiguous().numpy().tobytes()
+    flat = tensor.detach().cpu().contiguous().view(-1)
+    total = int(flat.numel())
+    result = bytearray(total)
+    chunk_size = 1 << 20
+    for start in range(0, total, chunk_size):
+        stop = min(start + chunk_size, total)
+        result[start:stop] = bytes(flat[start:stop].tolist())
+    return bytes(result)
 
 
 def _status_error(
