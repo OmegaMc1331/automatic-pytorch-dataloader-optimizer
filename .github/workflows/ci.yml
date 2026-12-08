@@ -95,8 +95,13 @@ jobs:
       - name: Install project
         run: python -m pip install -e ".[dev]"
       - name: Run distributed unit tests
-        run: python -m pytest -q tests/test_distributed.py tests/test_distributed_multiprocess.py
-        timeout-minutes: 5
+        run: >-
+          python -m pytest -q
+          tests/test_distributed.py
+          tests/test_distributed_multiprocess.py
+          tests/test_distributed_failures.py
+          tests/test_distributed_four_rank.py
+        timeout-minutes: 8
       - name: Qualify two-rank Gloo CPU
         run: python benchmarks/qualify_distributed.py --world-size 2 --max-workers 1 --initial-workers 1 --max-batches 8 --rounds 2 --validation-rounds 10 --output benchmarks/results/ci-distributed/distributed.json
         timeout-minutes: 8

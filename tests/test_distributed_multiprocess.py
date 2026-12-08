@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import socket
 import sys
+from dataclasses import asdict
 
 import pytest
 import torch
@@ -128,7 +129,7 @@ def _run(target, *, world_size: int = 2):
     )
     queue.close()
     queue.join_thread()
-    assert not result.timed_out, [item.__dict__ for item in result.outcomes]
+    assert not result.timed_out, [asdict(item) for item in result.outcomes]
     assert all(item.exitcode == 0 for item in result.outcomes), result.outcomes
     return list(result.messages[:world_size])
 
@@ -137,7 +138,7 @@ def test_two_rank_optimization_uses_amortized_metric_and_collective_contract() -
     messages = _run(_optimize_worker)
     assert all(message[1] == "ok" for message in messages), messages
     assert {message[2] for message in messages} == {"amortized"}
-    assert {message[3] for message in messages} == {"1.3"}
+    assert {message[3] for message in messages} == {"1.4"}
     assert {message[4] for message in messages} == {2}
     assert {message[5] for message in messages} == {"insufficient_data"}
 

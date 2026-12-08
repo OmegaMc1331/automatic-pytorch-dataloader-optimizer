@@ -32,9 +32,9 @@ The distributed call remains:
 
 ```python
 result = apdo.distributed.optimize_distributed(
-    dataset,
-    context=context,
-    batch_size=8,
+    dataloader,
+    device="cpu",
+    max_batches=100,
 )
 ```
 
@@ -49,7 +49,7 @@ New report fields may be added. Consumers must ignore unknown fields. Existing
 fields must not change type or meaning within schema `5`.
 
 Distributed reports add a `distributed` object. Its protocol version is
-`1.3` in v0.9.0. New protocol metadata may be added; existing metadata must
+`1.4` in v0.9.1. New protocol metadata may be added; existing metadata must
 remain readable.
 
 ## E. Deprecation policy

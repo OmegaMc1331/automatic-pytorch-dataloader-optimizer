@@ -1,0 +1,4 @@
+pypi_status=404
+pypi_url=https://pypi.org/pypi/apdo/json
+testpypi_status=404
+testpypi_url=https://test.pypi.org/pypi/apdo/json

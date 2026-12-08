@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "OmegaMc1331" }]
 keywords = ["pytorch", "dataloader", "benchmark", "performance", "training", "machine-learning"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
@@ -30,6 +30,7 @@ dependencies = ["torch>=2.10"]
 [project.optional-dependencies]
 dev = [
     "build>=1.2",
+    "pip-audit>=2.10",
     "pytest>=8",
     "ruff>=0.9",
     "twine>=5",
@@ -74,7 +75,9 @@ include = [
     "/benchmarks/qualify_distributed.py",
     "/benchmarks/qualify_integrations.py",
     "/benchmarks/run_workloads.py",
+    "/benchmarks/stress_qualification.py",
     "/benchmarks/supervisor.py",
+    "/benchmarks/verify_evidence.py",
     "/benchmarks/workloads.py",
     "/benchmarks/verify_economics.py",
     "/benchmarks/verify_lifecycle.py",

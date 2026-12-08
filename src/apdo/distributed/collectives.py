@@ -6,7 +6,7 @@ from typing import Any
 import torch
 import torch.distributed as dist
 
-from apdo.errors import DistributedCollectiveError
+from apdo.errors import DistributedCollectiveError, DistributedFatalError
 
 from .context import DistributedContext
 
@@ -18,6 +18,8 @@ _STATUS_SERIALIZATION = 1
 _STATUS_OVERSIZE = 2
 _STATUS_DESERIALIZATION = 3
 _STATUS_INVALID_LENGTH = 4
+_STATUS_PREPARATION = 5
+_STATUS_DECODE = 6
 
 
 class _PayloadError(Exception):
@@ -35,40 +37,37 @@ def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -
         except _PayloadError as exc:
             status = exc.status
     status_tensor = _status_tensor(context, status)
-    try:
-        dist.broadcast(status_tensor, src=src, group=context.process_group)
-    except Exception as exc:
-        raise _collective_error(context, "broadcast status", exc) from exc
+    _broadcast_tensor(context, status_tensor, "broadcast status", src)
     shared_status = int(status_tensor.item())
     if shared_status != _STATUS_OK:
         raise _status_error(context, "broadcast", shared_status, source_rank=src)
 
     length_tensor = torch.tensor(
-        [len(payload)],
+        [len(payload) if context.rank == src else 0],
         dtype=torch.int64,
         device=_collective_device(context),
     )
-    try:
-        dist.broadcast(length_tensor, src=src, group=context.process_group)
-    except Exception as exc:
-        raise _collective_error(context, "broadcast length", exc) from exc
+    _broadcast_tensor(context, length_tensor, "broadcast length", src)
     length = int(length_tensor.item())
     if length < 0 or length > MAX_PAYLOAD_BYTES:
         raise DistributedCollectiveError(
             f"distributed broadcast payload size {length} is outside the allowed range"
         )
 
-    data = torch.zeros(
-        length,
-        dtype=torch.uint8,
-        device=_collective_device(context),
-    )
-    if context.rank == src:
-        data.copy_(_bytes_to_tensor(payload, context))
+    data: torch.Tensor | None = None
+    preparation_status = _STATUS_OK
     try:
-        dist.broadcast(data, src=src, group=context.process_group)
-    except Exception as exc:
-        raise _collective_error(context, "broadcast payload", exc) from exc
+        data = _prepare_payload(
+            payload if context.rank == src else b"",
+            length,
+            context,
+        )
+    except _PayloadError as exc:
+        preparation_status = exc.status
+    _coordinate_status(context, preparation_status, "broadcast preparation")
+    assert data is not None
+
+    _broadcast_tensor(context, data, "broadcast payload", src)
 
     result: Any = value if context.rank == src else None
     local_status = _STATUS_OK
@@ -77,11 +76,20 @@ def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -
             result = _decode(_tensor_to_bytes(data))
         except _PayloadError as exc:
             local_status = exc.status
+        except Exception:
+            local_status = _STATUS_DECODE
     _coordinate_status(context, local_status, "broadcast deserialization")
     return result
 
 
 def all_gather_object(context: DistributedContext, value: Any) -> tuple[Any, ...]:
+    size = torch.tensor(
+        [0],
+        dtype=torch.int64,
+        device=_collective_device(context),
+    )
+    sizes: list[torch.Tensor] = [torch.zeros_like(size) for _ in range(context.world_size)]
+
     payload = b""
     status = _STATUS_OK
     try:
@@ -96,13 +104,8 @@ def all_gather_object(context: DistributedContext, value: Any) -> tuple[Any, ...
         rank, code = failures[0]
         raise _status_error(context, "all_gather", code, source_rank=rank)
 
-    device = _collective_device(context)
-    size = torch.tensor([len(payload)], dtype=torch.int64, device=device)
-    try:
-        sizes: list[torch.Tensor] = [torch.zeros_like(size) for _ in range(context.world_size)]
-        dist.all_gather(sizes, size, group=context.process_group)
-    except Exception as exc:
-        raise _collective_error(context, "all_gather sizes", exc) from exc
+    size[0] = len(payload)
+    _all_gather_tensors(context, sizes, size, "all_gather sizes")
     lengths = [int(item.item()) for item in sizes]
     for rank, length in enumerate(lengths):
         if length < 0 or length > MAX_PAYLOAD_BYTES:
@@ -120,23 +123,31 @@ def all_gather_object(context: DistributedContext, value: Any) -> tuple[Any, ...
             f"{MAX_AGGREGATE_PAYLOAD_BYTES}-byte collective limit"
         )
 
-    data = torch.zeros(maximum, dtype=torch.uint8, device=device)
-    if payload:
-        data[: len(payload)] = _bytes_to_tensor(payload, context)
+    data: torch.Tensor | None = None
+    gathered: list[torch.Tensor] | None = None
+    preparation_status = _STATUS_OK
     try:
-        gathered: list[torch.Tensor] = [torch.zeros_like(data) for _ in range(context.world_size)]
-        dist.all_gather(gathered, data, group=context.process_group)
-    except Exception as exc:
-        raise _collective_error(context, "all_gather payload", exc) from exc
+        data = _prepare_payload(payload, maximum, context)
+        gathered = [torch.zeros_like(data) for _ in range(context.world_size)]
+    except _PayloadError as exc:
+        preparation_status = exc.status
+    _coordinate_status(context, preparation_status, "all_gather preparation")
+    assert data is not None
+    assert gathered is not None
+
+    _all_gather_tensors(context, gathered, data, "all_gather payload")
 
     results: list[Any] = []
     local_status = _STATUS_OK
     for length, tensor in zip(lengths, gathered, strict=True):
-        raw = _tensor_to_bytes(tensor[:length])
         try:
+            raw = _tensor_to_bytes(tensor[:length])
             results.append(_decode(raw))
-        except _PayloadError:
-            local_status = _STATUS_DESERIALIZATION
+        except _PayloadError as exc:
+            local_status = exc.status
+            results.append(None)
+        except Exception:
+            local_status = _STATUS_DECODE
             results.append(None)
     _coordinate_status(context, local_status, "all_gather deserialization")
     return tuple(results)
@@ -165,11 +176,63 @@ def _gather_ints(
     operation: str,
 ) -> list[int]:
     values: list[torch.Tensor] = [torch.zeros_like(value) for _ in range(context.world_size)]
-    try:
-        dist.all_gather(values, value, group=context.process_group)
-    except Exception as exc:
-        raise _collective_error(context, operation, exc) from exc
+    _all_gather_tensors(context, values, value, operation)
     return [int(item.item()) for item in values]
+
+
+def _broadcast_tensor(
+    context: DistributedContext,
+    tensor: torch.Tensor,
+    operation: str,
+    src: int,
+) -> None:
+    try:
+        dist.broadcast(tensor, src=src, group=context.process_group)
+    except Exception as exc:
+        raise _fatal_error(context, operation, exc) from exc
+
+
+def _all_gather_tensors(
+    context: DistributedContext,
+    output: list[torch.Tensor],
+    value: torch.Tensor,
+    operation: str,
+) -> None:
+    try:
+        dist.all_gather(output, value, group=context.process_group)
+    except Exception as exc:
+        raise _fatal_error(context, operation, exc) from exc
+
+
+def _prepare_payload(
+    payload: bytes,
+    size: int,
+    context: DistributedContext,
+) -> torch.Tensor:
+    try:
+        data = _allocate_payload(size, context)
+        if payload:
+            data[: len(payload)] = _bytes_to_tensor(payload, context)
+        return data
+    except torch.cuda.OutOfMemoryError as exc:
+        raise DistributedFatalError(
+            f"rank {context.rank} could not allocate a {size}-byte distributed payload "
+            f"buffer on {context.device}: {type(exc).__name__}: {exc}"
+        ) from exc
+    except Exception as exc:
+        raise _PayloadError(
+            _STATUS_PREPARATION,
+            f"could not prepare a {size}-byte distributed payload buffer: "
+            f"{type(exc).__name__}: {exc}",
+        ) from exc
+
+
+def _allocate_payload(size: int, context: DistributedContext) -> torch.Tensor:
+    return torch.zeros(
+        size,
+        dtype=torch.uint8,
+        device=_collective_device(context),
+    )
 
 
 def _collective_device(context: DistributedContext) -> torch.device:
@@ -231,6 +294,8 @@ def _status_error(
         _STATUS_OVERSIZE: "payload-size",
         _STATUS_DESERIALIZATION: "deserialization",
         _STATUS_INVALID_LENGTH: "payload-length",
+        _STATUS_PREPARATION: "payload-preparation",
+        _STATUS_DECODE: "payload-decoding",
     }
     label = labels.get(status, "unknown")
     return DistributedCollectiveError(
@@ -239,11 +304,12 @@ def _status_error(
     )
 
 
-def _collective_error(
+def _fatal_error(
     context: DistributedContext,
     operation: str,
     exc: BaseException,
-) -> DistributedCollectiveError:
-    return DistributedCollectiveError(
-        f"rank {context.rank} failed during distributed {operation}: {type(exc).__name__}: {exc}"
+) -> DistributedFatalError:
+    return DistributedFatalError(
+        f"rank {context.rank} encountered a potentially fatal transport failure during "
+        f"distributed {operation}: {type(exc).__name__}: {exc}"
     )

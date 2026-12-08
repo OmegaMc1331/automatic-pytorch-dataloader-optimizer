@@ -50,6 +50,10 @@ class DistributedCollectiveError(DistributedError):
     pass
 
 
+class DistributedFatalError(DistributedError):
+    pass
+
+
 class DistributedConsensusError(DistributedError):
     pass
 

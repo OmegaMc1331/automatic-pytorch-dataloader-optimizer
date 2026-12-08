@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import socket
 import sys
+from dataclasses import asdict
 
 import pytest
 import torch
@@ -88,6 +89,18 @@ def _raise_batch_plan(self, max_batches):
     raise RuntimeError("injected batch plan failure")
 
 
+def _raise_preparation(*args, **kwargs):
+    raise RuntimeError("injected payload preparation failure")
+
+
+def _raise_conversion(*args, **kwargs):
+    raise RuntimeError("injected tensor conversion failure")
+
+
+def _raise_backend(*args, **kwargs):
+    raise RuntimeError("injected backend failure")
+
+
 def _collective_worker(rank: int, world_size: int, port: int, queue, case: str) -> None:
     _setup(rank, world_size, port)
     try:
@@ -113,6 +126,51 @@ def _collective_worker(rank: int, world_size: int, port: int, queue, case: str) 
             collectives.broadcast_object(context, {"value": 1})
         elif case == "coordinator_unpicklable":
             _coordinated_decision(context, "test", lambda: lambda: None)
+        elif case == "broadcast_send_preparation":
+            if rank == 0:
+                collectives._bytes_to_tensor = _raise_preparation
+            collectives.broadcast_object(context, {"value": 1})
+        elif case == "all_gather_send_preparation":
+            if rank == 1:
+                collectives._bytes_to_tensor = _raise_preparation
+            collectives.all_gather_object(context, {"value": rank})
+        elif case == "broadcast_receive_allocation":
+            if rank == 1:
+                collectives._allocate_payload = _raise_preparation
+            collectives.broadcast_object(context, {"value": 1})
+        elif case == "all_gather_receive_allocation":
+            if rank == 1:
+                collectives._allocate_payload = _raise_preparation
+            collectives.all_gather_object(context, {"value": rank})
+        elif case == "broadcast_decode_conversion":
+            if rank == 1:
+                collectives._tensor_to_bytes = _raise_conversion
+            collectives.broadcast_object(context, {"value": 1})
+        elif case == "all_gather_decode_conversion":
+            if rank == 1:
+                collectives._tensor_to_bytes = _raise_conversion
+            collectives.all_gather_object(context, {"value": rank})
+        elif case == "broadcast_backend_failure":
+            collectives.dist.broadcast = _raise_backend
+            collectives.broadcast_object(context, {"value": 1})
+        elif case == "all_gather_backend_failure":
+            collectives.dist.all_gather = _raise_backend
+            collectives.all_gather_object(context, {"value": rank})
+        elif case == "broadcast_preparation_recovery":
+            original = collectives._bytes_to_tensor
+            if rank == 0:
+                collectives._bytes_to_tensor = _raise_preparation
+            try:
+                collectives.broadcast_object(context, {"value": 1})
+            except Exception as exc:
+                observed = type(exc).__name__
+            else:
+                raise AssertionError("expected the preparation failure to be coordinated")
+            finally:
+                collectives._bytes_to_tensor = original
+            values = collectives.all_gather_object(context, rank)
+            queue.put((rank, "recovered", observed, list(values)))
+            return
         else:
             raise AssertionError(f"unknown case {case}")
         queue.put((rank, "ok"))
@@ -138,7 +196,7 @@ def _run(target, case: str, *, world_size: int = 2):
     )
     queue.close()
     queue.join_thread()
-    assert not result.timed_out, [item.__dict__ for item in result.outcomes]
+    assert not result.timed_out, [asdict(item) for item in result.outcomes]
     assert all(item.exitcode == 0 for item in result.outcomes), result.outcomes
     return list(result.messages[:world_size])
 
@@ -160,9 +218,29 @@ def test_preflight_failure_is_coordinated(stage: str) -> None:
         "broadcast_oversized",
         "broadcast_malformed",
         "coordinator_unpicklable",
+        "broadcast_send_preparation",
+        "all_gather_send_preparation",
+        "broadcast_receive_allocation",
+        "all_gather_receive_allocation",
+        "broadcast_decode_conversion",
+        "all_gather_decode_conversion",
     ],
 )
-def test_serialization_failure_is_coordinated(case: str) -> None:
+def test_serialization_and_preparation_failure_is_coordinated(case: str) -> None:
     messages = _run(_collective_worker, case)
     assert all(message[1] == "error" for message in messages), messages
     assert {message[2] for message in messages} == {"DistributedCollectiveError"}
+
+
+@pytest.mark.parametrize("case", ["broadcast_backend_failure", "all_gather_backend_failure"])
+def test_backend_failure_is_explicit_and_fatal(case: str) -> None:
+    messages = _run(_collective_worker, case)
+    assert all(message[1] == "error" for message in messages), messages
+    assert {message[2] for message in messages} == {"DistributedFatalError"}
+
+
+def test_recoverable_preparation_failure_preserves_process_group() -> None:
+    messages = _run(_collective_worker, "broadcast_preparation_recovery")
+    assert all(message[1] == "recovered" for message in messages), messages
+    assert {message[2] for message in messages} == {"DistributedCollectiveError"}
+    assert all(message[3] == [0, 1] for message in messages), messages

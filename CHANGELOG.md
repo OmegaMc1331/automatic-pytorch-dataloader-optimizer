@@ -2,6 +2,63 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.9.1] - 2026-12-08
+
+### Added
+
+- Preparation and decode status consensus around distributed broadcast and
+  all-gather payloads.
+- `DistributedFatalError` for transport failures where process-group usability
+  is uncertain.
+- Identity-checked supervisor cleanup with `verified_clean`, `cleanup_failed`,
+  `not_verified`, and `not_applicable` outcomes.
+- `benchmarks/verify_evidence.py` for schema, protocol, device, epoch, stress,
+  four-rank, and profitability consistency checks.
+- `benchmarks/stress_qualification.py` and a 20-run stress evidence document.
+- Four-rank Gloo regression coverage and Ubuntu CI execution.
+- Public API snapshot tests for the documented `optimize`,
+  `evaluate_stability`, and `optimize_distributed` signatures.
+- v0.9.1 baseline, collective-safety, reliability, training/economic, evidence
+  integrity, API-freeze, and packaging/security reports.
+
+### Changed
+
+- Distributed protocol advances from `1.3` to `1.4` because collective failure
+  coordination semantics changed.
+- Distributed payload conversion and qualification fingerprints are NumPy-free.
+- The package classifier advances from Alpha to Beta.
+- The Windows full test suite skips the four-rank qualification by default;
+  Ubuntu CI and `APDO_RUN_FOUR_RANK=1` run it explicitly.
+- The sdist includes the stress and evidence verification tools.
+
+### Fixed
+
+- A local payload allocation or conversion failure can no longer strand peers
+  after a successful status exchange.
+- Transport failures are no longer misclassified as recoverable collective
+  failures.
+- Supervisor cleanup is no longer reported as clean without identity-checked
+  verification.
+- The v0.9.0 training report now has an erratum correcting its CPU and
+  full-epoch claims against the retained CUDA/partial-epoch JSON.
+- The distributed API example now matches the keyword-only callable signature.
+
+### Known limitations
+
+- Distributed support remains single-node only and requires the standard
+  `DistributedSampler` and map-style datasets.
+- NCCL/CUDA DDP is not qualified on this release host because NCCL is
+  unavailable and only one CUDA device is present.
+- The four-rank Windows run completed the collective baseline but its worker
+  configurations failed under host resource limits; the Ubuntu CI job covers
+  the four-rank test path.
+- The v0.9.0 training benchmark remains inconclusive; no end-to-end training
+  gain is claimed.
+- The qualified `cpu-heavy` sustained gain remains economically negative for the
+  short planned horizon.
+- PyPI/TestPyPI publication is not authorized and `apdo` name ownership remains
+  unverified.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added

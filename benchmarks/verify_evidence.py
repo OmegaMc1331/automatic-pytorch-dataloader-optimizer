@@ -1,0 +1,200 @@
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+EXPECTED_SCHEMA = 5
+EXPECTED_PROTOCOL = "6.0"
+EXPECTED_DISTRIBUTED_PROTOCOL = "1.4"
+REQUIRED_DOCUMENTS = (
+    "search-grid/summary.json",
+    "search-adaptive/summary.json",
+    "economics/summary.json",
+    "training/training.json",
+    "training/summary.json",
+    "distributed_qualification_long.json",
+    "distributed_strict_rejection.json",
+)
+V091_DOCUMENTS = (
+    "distributed_four_rank.json",
+    "stress20.json",
+)
+
+
+def _load(path: Path, errors: list[str]) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"{path}: invalid JSON: {type(exc).__name__}: {exc}")
+        return None
+
+
+def _check_report(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    if payload.get("schema_version") != EXPECTED_SCHEMA:
+        errors.append(f"{path}: schema_version is not {EXPECTED_SCHEMA}")
+    protocol = payload.get("protocol") or {}
+    if protocol.get("protocol_version") != EXPECTED_PROTOCOL:
+        errors.append(f"{path}: protocol_version is not {EXPECTED_PROTOCOL}")
+
+
+def _check_training(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    settings = payload.get("settings") or {}
+    environment = payload.get("environment") or {}
+    training = payload.get("training") or {}
+    requested = settings.get("requested_device")
+    resolved = settings.get("device")
+    if requested != resolved:
+        errors.append(
+            f"{path}: requested device {requested!r} does not match resolved {resolved!r}"
+        )
+    if resolved == "cuda" and not environment.get("cuda_available"):
+        errors.append(f"{path}: device is cuda but cuda_available is false")
+    if resolved == "cuda" and not environment.get("cuda_devices"):
+        errors.append(f"{path}: device is cuda but no CUDA devices are recorded")
+    natural_batches = settings.get("dataset_size", 0) // max(1, settings.get("batch_size", 1))
+    expected = settings.get("expected_batches")
+    if not isinstance(expected, int) or expected < 1:
+        errors.append(f"{path}: expected_batches is not a positive integer")
+    elif expected < natural_batches:
+        for label in ("baseline", "selected"):
+            summary = (training.get(label) or {}).get("summary") or {}
+            if summary.get("full_epoch") is True:
+                errors.append(f"{path}: {label} claims a full epoch but measurements are capped")
+    for label in ("baseline", "selected"):
+        summary = (training.get(label) or {}).get("summary") or {}
+        if summary.get("full_epoch") is False and expected == natural_batches:
+            errors.append(f"{path}: {label} reports a partial epoch despite a full batch plan")
+    _check_profitability(path, training.get("profitability") or {}, errors)
+
+
+def _check_profitability(path: Path, estimate: dict[str, Any], errors: list[str]) -> None:
+    status = estimate.get("status")
+    net = estimate.get("net_savings_s")
+    if status == "not_profitable" and isinstance(net, (int, float)) and net > 0:
+        errors.append(f"{path}: not_profitable status has positive net savings")
+    if status == "profitable" and isinstance(net, (int, float)) and net <= 0:
+        errors.append(f"{path}: profitable status has non-positive net savings")
+    conservative = estimate.get("conservative_net_savings_s")
+    optimistic = estimate.get("optimistic_net_savings_s")
+    if all(isinstance(item, (int, float)) for item in (net, conservative, optimistic)):
+        if net > optimistic + 1e-9:
+            errors.append(f"{path}: net savings exceed the optimistic bound")
+        if net < conservative - 1e-9:
+            errors.append(f"{path}: net savings are below the conservative bound")
+    if isinstance(net, (int, float)) and not math.isfinite(net):
+        errors.append(f"{path}: net savings is not finite")
+
+
+def _check_summary(path: Path, payload: list[dict[str, Any]], errors: list[str]) -> None:
+    if not isinstance(payload, list) or not payload:
+        errors.append(f"{path}: summary is not a non-empty list")
+        return
+    for index, item in enumerate(payload):
+        valid = item.get("validation_valid_pairs")
+        planned = item.get("validation_planned_pairs")
+        if isinstance(valid, int) and isinstance(planned, int) and valid > planned:
+            errors.append(f"{path}: entry {index} has more valid pairs than planned")
+        confirmed = item.get("validation_status") == "confirmed"
+        if confirmed and item.get("validation_incomplete") is True:
+            errors.append(f"{path}: entry {index} is confirmed but validation is incomplete")
+        _check_profitability(path, item.get("profitability") or {}, errors)
+
+
+def _check_four_rank(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    _check_report(path, payload, errors)
+    distributed = payload.get("distributed") or {}
+    if distributed.get("protocol_version") != EXPECTED_DISTRIBUTED_PROTOCOL:
+        errors.append(f"{path}: distributed protocol is not {EXPECTED_DISTRIBUTED_PROTOCOL}")
+    if distributed.get("world_size") != 4:
+        errors.append(f"{path}: world_size is not 4")
+    if distributed.get("backend") != "gloo":
+        errors.append(f"{path}: backend is not gloo")
+    if distributed.get("device") != "cpu":
+        errors.append(f"{path}: device is not cpu")
+    if not distributed.get("single_node_verified"):
+        errors.append(f"{path}: single-node topology is not verified")
+
+
+def _check_stress(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    runs = payload.get("runs")
+    successes = payload.get("successes")
+    failures = payload.get("failures")
+    records = payload.get("records")
+    if not isinstance(runs, int) or runs < 20:
+        errors.append(f"{path}: fewer than 20 planned stress runs")
+    if not isinstance(successes, int) or not isinstance(failures, int):
+        errors.append(f"{path}: stress success/failure counts are missing")
+    elif runs != successes + failures:
+        errors.append(f"{path}: stress counts do not add up")
+    if failures:
+        errors.append(f"{path}: stress qualification contains failures")
+    if not isinstance(records, list) or len(records) != runs:
+        errors.append(f"{path}: stress records do not match the planned run count")
+        return
+    for record in records:
+        if record.get("success") is not True:
+            errors.append(f"{path}: stress run {record.get('run')} did not succeed")
+        duration = record.get("duration_s")
+        if not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0:
+            errors.append(f"{path}: stress run {record.get('run')} has an invalid duration")
+
+
+def verify_evidence(root: Path, required: Sequence[str] = REQUIRED_DOCUMENTS) -> list[str]:
+    errors: list[str] = []
+    for relative in required:
+        path = root / relative
+        if not path.exists():
+            errors.append(f"{path}: missing")
+            continue
+        payload = _load(path, errors)
+        if payload is None:
+            continue
+        if relative == "stress20.json":
+            _check_stress(path, payload, errors)
+        elif relative == "distributed_four_rank.json":
+            _check_four_rank(path, payload, errors)
+        elif relative.startswith("training/"):
+            if isinstance(payload, dict):
+                _check_report(path, payload, errors)
+                _check_training(path, payload, errors)
+            else:
+                _check_summary(path, payload, errors)
+        elif relative.endswith("summary.json"):
+            _check_summary(path, payload, errors)
+        elif isinstance(payload, dict):
+            _check_report(path, payload, errors)
+            _check_profitability(path, payload.get("profitability") or {}, errors)
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify APDO evidence documents.")
+    parser.add_argument(
+        "--evidence-directory",
+        type=Path,
+        default=Path("benchmarks/evidence-v0.9.1"),
+    )
+    parser.add_argument(
+        "--release",
+        choices=("v0.9.0", "v0.9.1"),
+        default="v0.9.1",
+    )
+    args = parser.parse_args()
+    required = REQUIRED_DOCUMENTS if args.release == "v0.9.0" else V091_DOCUMENTS
+    errors = verify_evidence(args.evidence_directory, required)
+    if errors:
+        for error in errors:
+            print(error)
+        return 1
+    print(
+        f"verified {len(required)} {args.release} evidence documents in {args.evidence_directory}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

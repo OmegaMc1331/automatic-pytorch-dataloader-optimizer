@@ -33,8 +33,14 @@ def _fingerprint(batch) -> str:
     if isinstance(batch, (list, tuple)):
         parts = [_fingerprint(item) for item in batch]
         return "|".join(parts)
-    tensor = torch.as_tensor(batch)
-    return hashlib.sha256(tensor.detach().cpu().numpy().tobytes()).hexdigest()
+    tensor = torch.as_tensor(batch).detach().cpu().contiguous().flatten()
+    raw = tensor.view(torch.uint8)
+    payload = bytearray(int(raw.numel()))
+    chunk_size = 1 << 20
+    for start in range(0, len(payload), chunk_size):
+        stop = min(start + chunk_size, len(payload))
+        payload[start:stop] = bytes(raw[start:stop].tolist())
+    return hashlib.sha256(bytes(payload)).hexdigest()
 
 
 def _run(rank: int, world_size: int, port: str, args) -> None:

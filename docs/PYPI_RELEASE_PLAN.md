@@ -2,9 +2,14 @@
 
 ## A. Current status
 
-PyPI and TestPyPI publication are not part of v0.9.0. v0.9.0 is distributed
+PyPI and TestPyPI publication are not part of v0.9.1. v0.9.1 is distributed
 through GitHub Releases as a public beta pre-release. No credentials, tokens, or
 publishing automation are committed to the repository.
+
+On 2026-12-08, `https://pypi.org/pypi/apdo/json` and
+`https://test.pypi.org/pypi/apdo/json` both returned HTTP `404`. This means no
+public JSON project was returned; it does not establish ownership or
+availability. The name remains unverified.
 
 ## B. Preconditions
 
@@ -57,5 +62,6 @@ pre-release checks. Do not rebuild between verification and upload.
 
 ## G. Decision
 
-No PyPI publication is authorized by the v0.9.0 release. Revisit after v1.0.0
-readiness is established and the TestPyPI path has been exercised.
+No PyPI publication is authorized by the v0.9.1 release. Revisit after v1.0.0
+readiness is established, `apdo` ownership is verified through the publishing
+account, and the TestPyPI path has been exercised.
