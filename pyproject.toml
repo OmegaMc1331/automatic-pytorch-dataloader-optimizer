@@ -31,6 +31,7 @@ dependencies = ["torch>=2.10"]
 dev = [
     "build>=1.2",
     "pip-audit>=2.10",
+    "psutil>=5.9",
     "pytest>=8",
     "ruff>=0.9",
     "twine>=5",
