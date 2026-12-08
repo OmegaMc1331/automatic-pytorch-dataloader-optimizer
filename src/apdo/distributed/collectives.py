@@ -42,10 +42,10 @@ def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -
     if shared_status != _STATUS_OK:
         raise _status_error(context, "broadcast", shared_status, source_rank=src)
 
-    length_tensor = torch.tensor(
+    length_tensor = _control_tensor(
         [len(payload) if context.rank == src else 0],
-        dtype=torch.int64,
-        device=_collective_device(context),
+        context,
+        "broadcast length",
     )
     _broadcast_tensor(context, length_tensor, "broadcast length", src)
     length = int(length_tensor.item())
@@ -65,7 +65,11 @@ def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -
     except _PayloadError as exc:
         preparation_status = exc.status
     _coordinate_status(context, preparation_status, "broadcast preparation")
-    assert data is not None
+    if data is None:
+        raise DistributedFatalError(
+            "distributed broadcast preparation did not produce a payload buffer despite a "
+            "successful collective status exchange"
+        )
 
     _broadcast_tensor(context, data, "broadcast payload", src)
 
@@ -83,12 +87,8 @@ def broadcast_object(context: DistributedContext, value: Any, *, src: int = 0) -
 
 
 def all_gather_object(context: DistributedContext, value: Any) -> tuple[Any, ...]:
-    size = torch.tensor(
-        [0],
-        dtype=torch.int64,
-        device=_collective_device(context),
-    )
-    sizes: list[torch.Tensor] = [torch.zeros_like(size) for _ in range(context.world_size)]
+    size = _control_tensor([0], context, "all_gather size")
+    sizes = _control_tensors(size, context.world_size, context, "all_gather sizes")
 
     payload = b""
     status = _STATUS_OK
@@ -128,12 +128,15 @@ def all_gather_object(context: DistributedContext, value: Any) -> tuple[Any, ...
     preparation_status = _STATUS_OK
     try:
         data = _prepare_payload(payload, maximum, context)
-        gathered = [torch.zeros_like(data) for _ in range(context.world_size)]
+        gathered = _allocate_receive_buffers(data, context.world_size, context)
     except _PayloadError as exc:
         preparation_status = exc.status
     _coordinate_status(context, preparation_status, "all_gather preparation")
-    assert data is not None
-    assert gathered is not None
+    if data is None or gathered is None:
+        raise DistributedFatalError(
+            "distributed all_gather preparation did not produce payload buffers despite a "
+            "successful collective status exchange"
+        )
 
     _all_gather_tensors(context, gathered, data, "all_gather payload")
 
@@ -167,7 +170,37 @@ def _coordinate_status(
 
 
 def _status_tensor(context: DistributedContext, status: int) -> torch.Tensor:
-    return torch.tensor([status], dtype=torch.int64, device=_collective_device(context))
+    return _control_tensor([status], context, "control status")
+
+
+def _control_tensor(
+    values: list[int],
+    context: DistributedContext,
+    operation: str,
+) -> torch.Tensor:
+    try:
+        return torch.tensor(values, dtype=torch.int64, device=_collective_device(context))
+    except Exception as exc:
+        raise DistributedFatalError(
+            f"rank {context.rank} could not allocate the {operation} control buffer on "
+            f"{_collective_device(context)}: {type(exc).__name__}: {exc}; the process group "
+            "cannot be coordinated safely"
+        ) from exc
+
+
+def _control_tensors(
+    template: torch.Tensor,
+    count: int,
+    context: DistributedContext,
+    operation: str,
+) -> list[torch.Tensor]:
+    try:
+        return [torch.zeros_like(template) for _ in range(count)]
+    except Exception as exc:
+        raise DistributedFatalError(
+            f"rank {context.rank} could not allocate the {operation} control buffers: "
+            f"{type(exc).__name__}: {exc}; the process group cannot be coordinated safely"
+        ) from exc
 
 
 def _gather_ints(
@@ -175,7 +208,7 @@ def _gather_ints(
     value: torch.Tensor,
     operation: str,
 ) -> list[int]:
-    values: list[torch.Tensor] = [torch.zeros_like(value) for _ in range(context.world_size)]
+    values = _control_tensors(value, context.world_size, context, f"{operation} output")
     _all_gather_tensors(context, values, value, operation)
     return [int(item.item()) for item in values]
 
@@ -233,6 +266,25 @@ def _allocate_payload(size: int, context: DistributedContext) -> torch.Tensor:
         dtype=torch.uint8,
         device=_collective_device(context),
     )
+
+
+def _allocate_receive_buffers(
+    template: torch.Tensor,
+    count: int,
+    context: DistributedContext,
+) -> list[torch.Tensor]:
+    try:
+        return [torch.zeros_like(template) for _ in range(count)]
+    except torch.cuda.OutOfMemoryError as exc:
+        raise DistributedFatalError(
+            f"rank {context.rank} could not allocate {count} receive buffers on "
+            f"{context.device}: {type(exc).__name__}: {exc}"
+        ) from exc
+    except Exception as exc:
+        raise _PayloadError(
+            _STATUS_PREPARATION,
+            f"could not allocate {count} distributed receive buffers: {type(exc).__name__}: {exc}",
+        ) from exc
 
 
 def _collective_device(context: DistributedContext) -> torch.device:

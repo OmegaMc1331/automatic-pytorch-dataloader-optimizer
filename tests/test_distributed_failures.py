@@ -4,6 +4,7 @@ import os
 import socket
 import sys
 from dataclasses import asdict
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -156,6 +157,51 @@ def _collective_worker(rank: int, world_size: int, port: int, queue, case: str) 
         elif case == "all_gather_backend_failure":
             collectives.dist.all_gather = _raise_backend
             collectives.all_gather_object(context, {"value": rank})
+        elif case == "all_gather_receive_gathered_allocation":
+            original_zeros_like = collectives.torch.zeros_like
+            original_gather = collectives._all_gather_tensors
+            original_receive_buffers = collectives._allocate_receive_buffers
+            operations: list[str] = []
+            state = {"receive": False}
+
+            def failing_zeros_like(tensor):
+                if rank == 1 and state["receive"]:
+                    state["receive"] = False
+                    raise RuntimeError("injected receive buffer allocation failure")
+                return original_zeros_like(tensor)
+
+            def marking_receive_buffers(template, count, target_context):
+                state["receive"] = True
+                return original_receive_buffers(template, count, target_context)
+
+            def recording_gather(target_context, output, value, operation):
+                operations.append(operation)
+                return original_gather(target_context, output, value, operation)
+
+            collectives.torch.zeros_like = failing_zeros_like
+            collectives._allocate_receive_buffers = marking_receive_buffers
+            collectives._all_gather_tensors = recording_gather
+            try:
+                collectives.all_gather_object(context, {"value": rank})
+            except Exception as exc:
+                observed = type(exc).__name__
+            else:
+                raise AssertionError("expected the receive buffer failure to be coordinated")
+            finally:
+                collectives.torch.zeros_like = original_zeros_like
+                collectives._allocate_receive_buffers = original_receive_buffers
+                collectives._all_gather_tensors = original_gather
+            values = collectives.all_gather_object(context, rank)
+            queue.put(
+                (
+                    rank,
+                    "recovered",
+                    observed,
+                    list(values),
+                    tuple(operations),
+                )
+            )
+            return
         elif case == "broadcast_preparation_recovery":
             original = collectives._bytes_to_tensor
             if rank == 0:
@@ -197,8 +243,17 @@ def _run(target, case: str, *, world_size: int = 2):
     queue.close()
     queue.join_thread()
     assert not result.timed_out, [asdict(item) for item in result.outcomes]
+    assert not result.startup_failed, result.startup_errors
+    assert result.elapsed_s < 120.0, result.elapsed_s
+    assert result.cleanup_verified, [
+        (item.rank, item.cleanup_status, item.exitcode) for item in result.outcomes
+    ]
+    assert result.missing_messages == 0, result.messages
+    assert len(result.messages) == world_size, result.messages
+    ranks = [message[0] for message in result.messages]
+    assert sorted(ranks) == list(range(world_size)), ranks
     assert all(item.exitcode == 0 for item in result.outcomes), result.outcomes
-    return list(result.messages[:world_size])
+    return list(result.messages)
 
 
 @pytest.mark.parametrize("stage", ["initial_config", "batch_plan"])
@@ -244,3 +299,48 @@ def test_recoverable_preparation_failure_preserves_process_group() -> None:
     assert all(message[1] == "recovered" for message in messages), messages
     assert {message[2] for message in messages} == {"DistributedCollectiveError"}
     assert all(message[3] == [0, 1] for message in messages), messages
+
+
+def test_receive_buffer_failure_is_coordinated_without_payload_transfer() -> None:
+    messages = _run(_collective_worker, "all_gather_receive_gathered_allocation")
+    assert all(message[1] == "recovered" for message in messages), messages
+    assert {message[2] for message in messages} == {"DistributedCollectiveError"}
+    assert all(message[3] == [0, 1] for message in messages), messages
+    for message in messages:
+        operations = message[4]
+        assert "all_gather preparation status" in operations
+        assert "all_gather payload" not in operations
+
+
+def test_coordinated_decision_propagates_fatal_without_new_collective(monkeypatch) -> None:
+    from apdo.distributed import coordinator
+    from apdo.errors import DistributedFatalError
+
+    context = SimpleNamespace(is_coordinator=True, rank=0)
+
+    def fatal_factory():
+        raise DistributedFatalError("injected fatal transport failure")
+
+    def forbidden_collective(*args, **kwargs):
+        raise AssertionError("a new collective was attempted after a fatal failure")
+
+    monkeypatch.setattr(coordinator, "broadcast_object", forbidden_collective)
+    with pytest.raises(DistributedFatalError):
+        coordinator._coordinated_decision(context, "test", fatal_factory)
+
+
+def test_consensus_stage_propagates_fatal_without_new_collective(monkeypatch) -> None:
+    from apdo.distributed import coordinator
+    from apdo.errors import DistributedFatalError
+
+    context = SimpleNamespace(rank=0)
+
+    def fatal_factory():
+        raise DistributedFatalError("injected fatal transport failure")
+
+    def forbidden_collective(*args, **kwargs):
+        raise AssertionError("a new collective was attempted after a fatal failure")
+
+    monkeypatch.setattr(coordinator, "all_gather_object", forbidden_collective)
+    with pytest.raises(DistributedFatalError):
+        coordinator._consensus_stage(context, "test", fatal_factory)

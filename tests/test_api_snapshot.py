@@ -32,19 +32,21 @@ import apdo
 from apdo import distributed
 
 payload = {
-    "protocol": distributed.DISTRIBUTED_PROTOCOL_VERSION,
+    "benchmark_protocol": apdo.BENCHMARK_PROTOCOL_VERSION,
+    "distributed_protocol": distributed.DISTRIBUTED_PROTOCOL_VERSION,
+    "top_level_all": list(apdo.__all__),
+    "distributed_all": list(distributed.__all__),
     "optimize": list(inspect.signature(apdo.optimize).parameters),
     "optimize_distributed": list(
         inspect.signature(distributed.optimize_distributed).parameters
     ),
     "evaluate_stability": list(inspect.signature(apdo.evaluate_stability).parameters),
-    "exports": {
-        "OptimizationResult": apdo.OptimizationResult.__name__,
-        "LoaderConfig": apdo.LoaderConfig.__name__,
-        "BenchmarkSettings": apdo.BenchmarkSettings.__name__,
-        "DistributedContext": distributed.DistributedContext.__name__,
-    },
+    "resolve_context": list(inspect.signature(distributed.resolve_context).parameters),
 }
+for name in apdo.__all__:
+    getattr(apdo, name)
+for name in distributed.__all__:
+    getattr(distributed, name)
 print(json.dumps(payload, sort_keys=True))
 """
     completed = subprocess.run(
@@ -54,16 +56,141 @@ print(json.dumps(payload, sort_keys=True))
         text=True,
     )
     payload = json.loads(completed.stdout)
-    assert payload["protocol"] == "1.4"
-    assert payload["optimize_distributed"][0] == "dataloader"
-    assert "context" not in payload["optimize_distributed"]
-    assert "batch_size" not in payload["optimize_distributed"]
-    assert payload["optimize"][0] == "dataset"
-    assert "dataloader" in payload["optimize"]
-    assert payload["evaluate_stability"][0] == "experiment"
-    assert payload["exports"] == {
-        "OptimizationResult": "OptimizationResult",
-        "LoaderConfig": "LoaderConfig",
-        "BenchmarkSettings": "BenchmarkSettings",
-        "DistributedContext": "DistributedContext",
-    }
+    assert payload["benchmark_protocol"] == "6.0"
+    assert payload["distributed_protocol"] == "1.4"
+    assert payload["top_level_all"] == [
+        "BENCHMARK_PROTOCOL_VERSION",
+        "CACHE_POLICIES",
+        "SEARCH_STRATEGIES",
+        "VALIDATION_STATUSES",
+        "ApdoError",
+        "BenchmarkError",
+        "BenchmarkSettings",
+        "BatchObservations",
+        "BudgetController",
+        "BudgetExhausted",
+        "COMPARABILITY_POLICIES",
+        "CacheEntry",
+        "ComparabilityResult",
+        "ConfigCache",
+        "ConfigMeasurement",
+        "ConfigurationError",
+        "CycleMetrics",
+        "DatasetError",
+        "FingerprintError",
+        "IntegrationError",
+        "IntegrationUnavailableError",
+        "UnsupportedIntegrationError",
+        "EnvironmentInfo",
+        "GpuInfo",
+        "LoaderConfig",
+        "LoaderFactory",
+        "LoaderSource",
+        "LoaderTemplate",
+        "MemoryLimitExceeded",
+        "MetricsSummary",
+        "OptimizationResult",
+        "ProfitabilityEstimate",
+        "RoundMeasurement",
+        "ReproducibilityInfo",
+        "RoundOrder",
+        "SELECTION_METRICS",
+        "SearchTrace",
+        "TIMING_PROFILES",
+        "TrainingStepFactory",
+        "ValidationObservation",
+        "ValidationResult",
+        "StabilityReport",
+        "StabilityRun",
+        "StabilitySummary",
+        "__version__",
+        "compare_measurements",
+        "evaluate_stability",
+        "optimize",
+    ]
+    assert payload["distributed_all"] == [
+        "DISTRIBUTED_PROTOCOL_VERSION",
+        "DistributedContext",
+        "optimize_distributed",
+        "resolve_context",
+    ]
+    assert payload["optimize"] == [
+        "dataset",
+        "batch_size",
+        "device",
+        "max_ram_gb",
+        "dataloader",
+        "dataloader_factory",
+        "mode",
+        "epochs",
+        "training_step_factory",
+        "training_rounds",
+        "training_validation_rounds",
+        "max_training_candidates",
+        "validation_policy",
+        "timing_profile",
+        "selection_metric",
+        "comparability_policy",
+        "sample_fingerprint_fn",
+        "warmup_runs",
+        "repetitions",
+        "rounds",
+        "max_batches",
+        "max_workers",
+        "seed",
+        "validation",
+        "validation_rounds",
+        "min_improvement",
+        "time_budget_s",
+        "search_strategy",
+        "planned_epochs",
+        "planned_sessions",
+        "cache_policy",
+        "cache_key",
+        "cache_identity_context",
+        "cache_directory",
+        "sample_count_fn",
+        "progress",
+    ]
+    assert payload["optimize_distributed"] == [
+        "dataloader",
+        "device",
+        "backend",
+        "process_group",
+        "local_rank",
+        "max_ram_gb",
+        "mode",
+        "epochs",
+        "training_step_factory",
+        "training_rounds",
+        "training_validation_rounds",
+        "max_training_candidates",
+        "validation_policy",
+        "timing_profile",
+        "selection_metric",
+        "comparability_policy",
+        "sample_fingerprint_fn",
+        "warmup_runs",
+        "repetitions",
+        "rounds",
+        "max_batches",
+        "max_workers",
+        "max_total_workers",
+        "seed",
+        "validation",
+        "validation_rounds",
+        "min_improvement",
+        "time_budget_s",
+        "search_strategy",
+        "planned_epochs",
+        "planned_sessions",
+        "cache_policy",
+        "cache_key",
+        "cache_identity_context",
+        "cache_directory",
+        "sample_count_fn",
+        "allow_experimental_training",
+        "progress",
+    ]
+    assert payload["evaluate_stability"] == ["experiment", "runs", "base_seed", "progress"]
+    assert payload["resolve_context"] == ["backend", "device", "process_group", "local_rank"]

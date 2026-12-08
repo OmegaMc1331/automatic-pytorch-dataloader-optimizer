@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "OmegaMc1331" }]
 keywords = ["pytorch", "dataloader", "benchmark", "performance", "training", "machine-learning"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",

@@ -117,6 +117,7 @@ class ProcessSupervisor:
         owned: dict[int, dict[tuple[int, float | None], _ProcessIdentity]] = {}
         inspected: dict[int, bool] = {}
         inspection_failed: dict[int, bool] = {}
+        start_events: dict[int, Any] = {}
 
         for spec in specs:
             log_path = (
@@ -125,9 +126,11 @@ class ProcessSupervisor:
                 else None
             )
             log_paths[spec.rank] = log_path
+            start_event = context.Event()
+            start_events[spec.rank] = start_event
             process = context.Process(
                 target=_process_entry,
-                args=(spec.target, spec.args, log_path),
+                args=(spec.target, spec.args, log_path, start_event),
                 name=f"apdo-rank-{spec.rank}",
             )
             try:
@@ -144,6 +147,7 @@ class ProcessSupervisor:
                 inspected,
                 inspection_failed,
             )
+            start_event.set()
 
         if startup_errors:
             for spec, process in zip(started_specs, processes, strict=True):
@@ -195,7 +199,8 @@ class ProcessSupervisor:
                         inspected,
                         inspection_failed,
                     )
-                process.join(self.poll_interval_s)
+                process.join(0)
+            time.sleep(min(self.poll_interval_s, 0.05))
 
         timed_out = any(item.is_alive() for item in processes)
         terminated = False
@@ -274,7 +279,10 @@ def _process_entry(
     target: Callable[..., Any],
     args: tuple[Any, ...],
     log_path: Path | None,
+    start_event: Any,
 ) -> None:
+    if not start_event.wait(timeout=30.0):
+        raise RuntimeError("qualification process did not receive the supervisor start signal")
     if log_path is None:
         target(*args)
         return
@@ -359,19 +367,32 @@ def _record_identity_snapshot(
     inspected: dict[int, bool],
     inspection_failed: dict[int, bool],
 ) -> None:
-    identity = _process_identity(process.pid)
-    if identity is None:
-        if not inspected.get(rank, False):
+    snapshot = _snapshot_process_tree(process, attempts=3)
+    if snapshot is None:
+        if not inspected.get(rank, False) or process.is_alive():
             inspection_failed[rank] = True
         return
-    snapshot = _snapshot_tree(identity)
-    if snapshot is None:
-        inspection_failed[rank] = True
-        return
     inspected[rank] = True
+    inspection_failed[rank] = False
     bucket = owned.setdefault(rank, {})
     for item in snapshot:
         bucket[(item.pid, item.create_time)] = item
+
+
+def _snapshot_process_tree(
+    process: mp.Process,
+    *,
+    attempts: int,
+) -> list[_ProcessIdentity] | None:
+    for attempt in range(attempts):
+        identity = _process_identity(process.pid)
+        if identity is not None:
+            snapshot = _snapshot_tree(identity)
+            if snapshot is not None:
+                return snapshot
+        if attempt + 1 < attempts and process.is_alive():
+            time.sleep(0.01)
+    return None
 
 
 def _process_identity(pid: int | None) -> _ProcessIdentity | None:
@@ -499,7 +520,7 @@ def _wait_for_identities(
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         alive, unknown = _live_identities(identities)
-        if not alive or unknown:
+        if not alive and not unknown:
             return
         time.sleep(0.05)
 
@@ -526,7 +547,12 @@ def _cleanup_statuses(
             statuses[spec.rank] = "not_verified"
             continue
         identities = list(owned.get(spec.rank, {}).values())
-        alive, unknown = _live_identities(identities)
+        deadline = time.monotonic() + 1.0
+        while True:
+            alive, unknown = _live_identities(identities)
+            if not unknown or time.monotonic() >= deadline:
+                break
+            time.sleep(0.02)
         if unknown:
             statuses[spec.rank] = "not_verified"
         elif alive:

@@ -16,7 +16,7 @@ DataLoader throughput depends on the dataset, storage, preprocessing cost, CPU t
 
 APDO runs the real loader, records repeated measurements, validates the search recommendation with fresh measurements, and retains the initial configuration when a gain is not confirmed. It does not estimate performance from hardware specifications and does not call a cloud service.
 
-## Features in v0.9.1
+## Features in v1.0.0
 
 - Optimizes a map-style dataset with a batch size, an existing `DataLoader`, or a config-aware loader factory.
 - Measures repeated epochs in one trial and reports iterator initialization, first-batch acquisition, worker shutdown, loader cleanup, epoch transitions, sustained throughput, and total trial wall separately.
@@ -57,18 +57,18 @@ APDO runs the real loader, records repeated measurements, validates the search r
 
 ## Installation
 
-v0.9.1 is distributed through GitHub Releases as a public beta pre-release. PyPI publication is not part of this release.
+v1.0.0 is distributed through GitHub Releases as the first stable release for the documented scope. PyPI publication is not part of this release.
 
 ```bash
-pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.1"
+pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
 ```
 
 Optional framework adapters:
 
 ```bash
-pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.1"
-pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.1"
-pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v0.9.1"
+pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
+pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
+pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
 ```
 
 For development from a clone:
@@ -286,7 +286,7 @@ Distributed support is limited to single-node full process groups, map-style
 datasets, and the standard `DistributedSampler`. Multi-node groups, subgroups,
 custom samplers, `IterableDataset`, FSDP, DeepSpeed, and heterogeneous
 per-rank configurations are rejected or out of scope. NCCL requires one CUDA
-device per rank and is not qualified on the v0.9.1 release host.
+device per rank and is not qualified on the v1.0.0 release host.
 
 ## Optional Lightning and Transformers integrations
 
@@ -625,6 +625,7 @@ python -m twine check dist/*
 - v0.8.0 adds collective contract consensus, authoritative trial-spec broadcast, pre-collective failure envelopes, work accounting, bounded collectives, amortized-only distributed selection, explicit experimental training gating, and distributed protocol `1.2`.
 - v0.9.0 hardens collective serialization with status-first exchanges, adds expected sample accounting and aggregate payload limits, introduces a deadline-bound process supervisor for qualification tests, and advances the distributed protocol to `1.3`.
 - v0.9.1 adds collective preparation/decode consensus and fatal transport classification, verifies supervisor cleanup by process identity, corrects the v0.9.0 training report erratum, adds evidence-integrity and 20-run stress qualification, covers four-rank Gloo in CI, and advances the distributed protocol to `1.4`.
+- v1.0.0 freezes the documented public API, hardens collective control and receive allocation, propagates fatal distributed failures without starting new collectives, fixes the supervisor startup/cleanup race, expands the API snapshot, adds two-rank integrity verification, and records the first v1.0.0 training, economic, stress, and distributed evidence bundle.
 - The grid or adaptive search, bootstrap selection, memory guard, CUDA transfer measurement, CLI, and reports remain available.
 - Only map-style datasets with `__len__` and `__getitem__` are supported.
 - Loader mode measures data loading; it does not measure model training. Training mode measures the user-supplied model step, so model architecture and device work affect the result.
@@ -633,11 +634,11 @@ python -m twine check dist/*
 - Training mode refuses loaders whose detected isolation status is not reproducible enough. Factory-managed state is the user's responsibility.
 - `max_ram_gb` is a sampled guard, not a hard memory limit.
 - macOS is not covered by CI in this release.
-- Lightning and Transformers integrations support one process and one device. DDP, FSDP, DeepSpeed, Accelerate-prepared loaders, and multi-GPU launches remain out of scope for the integrations in v0.9.1.
+- Lightning and Transformers integrations support one process and one device. DDP, FSDP, DeepSpeed, Accelerate-prepared loaders, and multi-GPU launches remain out of scope for the integrations in v1.0.0.
 - Distributed optimization supports one node, one process per device, the full process group, and the standard `DistributedSampler`. It does not support multi-node groups, subgroups, heterogeneous per-rank configurations, or DDP state management.
-- NCCL/CUDA distributed qualification requires one CUDA device per rank. The v0.9.1 release host has one CUDA device and no NCCL, so that path is `NOT_TESTED` rather than claimed as passing.
+- NCCL/CUDA distributed qualification requires one CUDA device per rank. The v1.0.0 release host has one CUDA device and no NCCL, so that path is `NOT_TESTED` rather than claimed as passing.
 - Four-rank Gloo is exercised by the Ubuntu CI distributed job. The local Windows qualification records a successful four-rank collective baseline and reports worker-process search failures from host resource limits rather than treating them as throughput evidence.
-- The v0.9.0 training benchmark remains inconclusive after the device/partial-epoch erratum; v0.9.1 does not claim an end-to-end training speedup or positive net economic result.
+- The v1.0.0 representative CUDA training run was inconclusive: the candidate showed a +16.2% median sustained gain across 10 valid paired observations, but the exact sign test returned p=0.0547, so the initial configuration was retained. The `cpu-heavy` economics run confirmed a +312.5% sustained loader gain but remained not profitable after lifecycle costs. v1.0.0 does not claim an end-to-end training speedup or positive net economic result.
 - Integration pipeline checks are structural or user-asserted; arbitrary collate, dataset, and model-input semantics are not proven. Transformers evaluation loaders are out of scope.
 - CUDA qualification on Windows uses `--rounds 2 --max-workers 1` because repeated worker startup can hang under pagefile pressure; the full worker search is qualified on CPU.
 

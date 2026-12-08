@@ -23,6 +23,13 @@ V091_DOCUMENTS = (
     "distributed_four_rank.json",
     "stress20.json",
 )
+V1_DOCUMENTS = (
+    "training/training.json",
+    "training/summary.json",
+    "economics/summary.json",
+    "distributed_two_rank.json",
+    "stress20.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -104,19 +111,35 @@ def _check_summary(path: Path, payload: list[dict[str, Any]], errors: list[str])
         _check_profitability(path, item.get("profitability") or {}, errors)
 
 
-def _check_four_rank(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+def _check_distributed(
+    path: Path,
+    payload: dict[str, Any],
+    errors: list[str],
+    *,
+    world_size: int,
+) -> None:
     _check_report(path, payload, errors)
     distributed = payload.get("distributed") or {}
     if distributed.get("protocol_version") != EXPECTED_DISTRIBUTED_PROTOCOL:
         errors.append(f"{path}: distributed protocol is not {EXPECTED_DISTRIBUTED_PROTOCOL}")
-    if distributed.get("world_size") != 4:
-        errors.append(f"{path}: world_size is not 4")
+    if distributed.get("world_size") != world_size:
+        errors.append(f"{path}: world_size is not {world_size}")
     if distributed.get("backend") != "gloo":
         errors.append(f"{path}: backend is not gloo")
     if distributed.get("device") != "cpu":
         errors.append(f"{path}: device is not cpu")
     if not distributed.get("single_node_verified"):
         errors.append(f"{path}: single-node topology is not verified")
+    if distributed.get("sample_accounting_verified") is not True:
+        errors.append(f"{path}: sample accounting is not verified")
+
+
+def _check_four_rank(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    _check_distributed(path, payload, errors, world_size=4)
+
+
+def _check_two_rank(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    _check_distributed(path, payload, errors, world_size=2)
 
 
 def _check_stress(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
@@ -157,6 +180,8 @@ def verify_evidence(root: Path, required: Sequence[str] = REQUIRED_DOCUMENTS) ->
             _check_stress(path, payload, errors)
         elif relative == "distributed_four_rank.json":
             _check_four_rank(path, payload, errors)
+        elif relative == "distributed_two_rank.json":
+            _check_two_rank(path, payload, errors)
         elif relative.startswith("training/"):
             if isinstance(payload, dict):
                 _check_report(path, payload, errors)
@@ -176,15 +201,20 @@ def main() -> int:
     parser.add_argument(
         "--evidence-directory",
         type=Path,
-        default=Path("benchmarks/evidence-v0.9.1"),
+        default=Path("benchmarks/evidence-v1.0.0"),
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1"),
-        default="v0.9.1",
+        choices=("v0.9.0", "v0.9.1", "v1.0.0"),
+        default="v1.0.0",
     )
     args = parser.parse_args()
-    required = REQUIRED_DOCUMENTS if args.release == "v0.9.0" else V091_DOCUMENTS
+    if args.release == "v0.9.0":
+        required = REQUIRED_DOCUMENTS
+    elif args.release == "v0.9.1":
+        required = V091_DOCUMENTS
+    else:
+        required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required)
     if errors:
         for error in errors:

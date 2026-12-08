@@ -1,0 +1,2 @@
+﻿https://pypi.org/pypi/apdo/json -> HTTP 404
+https://test.pypi.org/pypi/apdo/json -> HTTP 404

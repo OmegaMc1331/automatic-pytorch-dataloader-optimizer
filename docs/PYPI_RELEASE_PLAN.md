@@ -2,9 +2,9 @@
 
 ## A. Current status
 
-PyPI and TestPyPI publication are not part of v0.9.1. v0.9.1 is distributed
-through GitHub Releases as a public beta pre-release. No credentials, tokens, or
-publishing automation are committed to the repository.
+PyPI and TestPyPI publication are not part of v1.0.0. v1.0.0 is distributed
+through GitHub Releases for the documented stable scope. No credentials, tokens,
+or publishing automation are committed to the repository.
 
 On 2026-12-08, `https://pypi.org/pypi/apdo/json` and
 `https://test.pypi.org/pypi/apdo/json` both returned HTTP `404`. This means no
@@ -29,8 +29,8 @@ Before any PyPI publication:
 python -m build
 python -m twine check dist/*
 python -m venv .pypi-check
-.venv-check\Scripts\python -m pip install --no-deps dist\apdo-<version>-py3-none-any.whl
-.venv-check\Scripts\python -c "import apdo; print(apdo.__version__)"
+.pypi-check\Scripts\python -m pip install --no-deps dist\apdo-<version>-py3-none-any.whl
+.pypi-check\Scripts\python -c "import apdo; print(apdo.__version__)"
 ```
 
 On Linux or macOS, use the corresponding `bin/python` path.
@@ -62,6 +62,6 @@ pre-release checks. Do not rebuild between verification and upload.
 
 ## G. Decision
 
-No PyPI publication is authorized by the v0.9.1 release. Revisit after v1.0.0
-readiness is established, `apdo` ownership is verified through the publishing
-account, and the TestPyPI path has been exercised.
+No PyPI publication is authorized by the v1.0.0 release. Revisit after `apdo`
+ownership is verified through the publishing account and the TestPyPI path has
+been exercised.

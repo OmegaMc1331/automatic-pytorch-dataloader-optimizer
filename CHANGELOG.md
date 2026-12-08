@@ -2,6 +2,51 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.0] - 2026-12-08
+
+### Added
+
+- Frozen public API snapshot covering the complete `apdo` and
+  `apdo.distributed` exports, documented signatures, and protocol versions.
+- Two-rank evidence-integrity verification for distributed reports.
+- v1.0.0 training, economic, 20-run stress, and two-rank distributed evidence
+  bundle under `benchmarks/evidence-v1.0.0/`.
+- v1.0.0 baseline audit and collective-safety reports.
+
+### Changed
+
+- Package classifier advances from Beta to Production/Stable for the frozen
+  documented scope.
+- The package version advances to `1.0.0` without a protocol-version change.
+
+### Fixed
+
+- Control-tensor and receive-buffer allocation failures now fail closed before
+  any peer can be stranded by a mismatched collective.
+- Fatal distributed transport failures are re-raised before any new collective
+  starts.
+- Supervisor startup uses a barrier so the initial process identity snapshot
+  cannot race child target execution.
+- Supervisor cleanup no longer reports a false inspection failure when a
+  process exits between liveness and snapshot checks.
+
+### Known limitations
+
+- The supported stable scope remains automatic `DataLoader` optimization for
+  map-style datasets, optional single-process framework adapters, and
+  single-node standard-`DistributedSampler` distributed optimization.
+- Multi-node, subgroup, heterogeneous per-rank, FSDP, DeepSpeed, elastic,
+  tensor/pipeline parallelism, and `IterableDataset` remain out of scope.
+- NCCL/CUDA DDP is not qualified on the release host because NCCL is
+  unavailable and only one CUDA device is present.
+- Representative v1.0.0 CUDA training was inconclusive: +16.2% median sustained
+  candidate gain across 10 valid pairs with an exact sign-test p-value of
+  0.0547, so the initial configuration was retained. The `cpu-heavy` economics
+  result confirmed a +312.5% sustained loader gain but remained not profitable
+  after lifecycle costs.
+- PyPI/TestPyPI publication is not authorized and `apdo` name ownership remains
+  unverified.
+
 ## [0.9.1] - 2026-12-08
 
 ### Added

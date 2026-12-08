@@ -36,6 +36,7 @@ from apdo.errors import (
     DistributedContractError,
     DistributedCoordinatorError,
     DistributedError,
+    DistributedFatalError,
     DistributedTrialSpecError,
 )
 from apdo.loader import initial_loader_config
@@ -674,6 +675,8 @@ def _consensus_stage(
     error: BaseException | None = None
     try:
         value = factory()
+    except DistributedFatalError:
+        raise
     except BaseException as exc:
         error = exc
     envelope = {
@@ -715,6 +718,8 @@ def _coordinated_decision(
         try:
             value = factory()
             payload = {"ok": True, "value": value}
+        except DistributedFatalError:
+            raise
         except BaseException as exc:
             payload = {
                 "ok": False,
