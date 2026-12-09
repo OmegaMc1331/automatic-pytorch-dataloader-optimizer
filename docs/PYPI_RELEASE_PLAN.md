@@ -28,9 +28,10 @@ The release artifacts are never rebuilt for publication.
    `docs/PYPI_PUBLICATION_AUDIT.md`.
 2. The `testpypi` and `pypi` GitHub environments exist with required reviewers.
 3. TestPyPI and PyPI trusted publishers are configured for `publish.yml`.
-4. The non-publishing `verify` target passes isolated install, extras, and
-   dependency-audit gates.
-5. The owner explicitly authorizes TestPyPI publication.
+4. The non-publishing `verify` target passes isolated install and extras gates
+   and records dependency-audit findings.
+5. The owner reviews the dependency findings and explicitly authorizes TestPyPI
+   publication.
 
 ## D. Qualification
 

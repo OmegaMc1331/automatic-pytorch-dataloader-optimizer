@@ -143,9 +143,11 @@ Do not run either publication target until the owner has:
 
 1. Accepted or corrected the sdist local-path warning in
    `docs/PYPI_PUBLICATION_AUDIT.md`.
-2. Created both protected GitHub environments.
-3. Created both trusted publishers.
-4. Approved the `verify` run.
+2. Reviewed the upstream dependency findings in
+   `docs/PYPI_PUBLICATION_AUDIT.md`.
+3. Confirmed both protected GitHub environments.
+4. Created both trusted publishers.
+5. Approved the `verify` run.
 
 TestPyPI:
 

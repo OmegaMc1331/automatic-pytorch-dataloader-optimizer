@@ -96,6 +96,20 @@ still be created separately on TestPyPI and PyPI with these values:
 No TestPyPI or PyPI upload was performed during this audit. The release is
 currently distributed only through GitHub Releases.
 
+### F5. Upstream dependency audit findings
+
+Workflow run `48350819095` qualified the wheel, sdist, and every extra on Linux.
+All installs and APDO reports passed. The dependency audit exited with findings
+in the qualified PyTorch CPU environment:
+
+- `filelock==4.2.4`: 30 advisories; fixed in `4.3.0`.
+- `setuptools==78.1.0`: 5 advisories; fixed in `78.1.1`, `83.0.0`, or `84.1.0`.
+
+`apdo` does not declare these packages directly. They come from the
+`torch==2.15.0+cpu` dependency set. The owner must accept the upstream risk for
+`v1.0.0` or wait for a PyTorch dependency set with fixes before authorizing
+TestPyPI. Do not modify the release artifacts to work around the findings.
+
 ## G. Status
 
 | Check | Status |
@@ -111,8 +125,8 @@ currently distributed only through GitHub Releases.
 | Environment protections | Configured; required reviewer and `main` branch policy |
 | TestPyPI publication | Not published |
 | PyPI publication | Not published |
-| Isolated Linux qualification | Not yet run in the publication workflow |
-| Dependency audit of publication environments | Not yet run in the publication workflow |
+| Isolated Linux qualification | Pass; workflow run `48350819095` |
+| Dependency audit of publication environments | Findings in upstream PyTorch dependencies |
 
 ## H. Commands used
 
