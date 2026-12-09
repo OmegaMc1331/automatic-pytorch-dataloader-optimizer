@@ -1,0 +1,77 @@
+{
+  "tag": "v1.0.0",
+  "version": "1.0.0",
+  "release_commit": "fed72d11df8af84e7beeda597d181a4a85cb38a5",
+  "tag_object": "b60222971b15ca3e95cfeca0464452c798c3f0af",
+  "ci_run_id": "48145901132",
+  "release_url": "https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/releases/tag/v1.0.0",
+  "checksums": {
+    "filename": "SHA256SUMS",
+    "sha256": "21a5f8a83d4d95f65fbea051c9b7d592855e22fe810475b0963fd6ee0d325e18",
+    "size": 272
+  },
+  "artifacts": [
+    {
+      "filename": "apdo-1.0.0-py3-none-any.whl",
+      "sha256": "dc51b765d7116b17b738bfd4fcd4cc77ae9b07b7d056f4e31815bde3c93e45d7",
+      "size": 154156
+    },
+    {
+      "filename": "apdo-1.0.0.tar.gz",
+      "sha256": "88bf9058e8ac75d2856ea6cca43cd51bb86eee0203d05edf36beda4166b56ea5",
+      "size": 334623
+    }
+  ],
+  "metadata": {
+    "name": "apdo",
+    "version": "1.0.0",
+    "requires_python": ">=3.10",
+    "license_expression": "MIT",
+    "classifiers": [
+      "Development Status :: 5 - Production/Stable",
+      "Intended Audience :: Developers",
+      "Intended Audience :: Science/Research",
+      "Programming Language :: Python :: 3",
+      "Programming Language :: Python :: 3.10",
+      "Programming Language :: Python :: 3.11",
+      "Programming Language :: Python :: 3.12",
+      "Programming Language :: Python :: 3.13",
+      "Programming Language :: Python :: 3.14",
+      "Topic :: Scientific/Engineering :: Artificial Intelligence",
+      "Typing :: Typed"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/blob/main/CHANGELOG.md",
+      "Homepage": "https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer",
+      "Issues": "https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/issues",
+      "Repository": "https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer"
+    },
+    "requires_dist": [
+      "accelerate<1.17,>=1.16; extra == 'integrations'",
+      "accelerate<1.17,>=1.16; extra == 'transformers'",
+      "build>=1.2; extra == 'dev'",
+      "lightning<2.7,>=2.6.6; extra == 'integrations'",
+      "lightning<2.7,>=2.6.6; extra == 'lightning'",
+      "packaging>=23; extra == 'integrations'",
+      "packaging>=23; extra == 'lightning'",
+      "packaging>=23; extra == 'transformers'",
+      "pip-audit>=2.10; extra == 'dev'",
+      "psutil>=5.9; extra == 'dev'",
+      "pytest>=8; extra == 'dev'",
+      "ruff>=0.9; extra == 'dev'",
+      "torch>=2.10",
+      "transformers<5.15,>=5.14; extra == 'integrations'",
+      "transformers<5.15,>=5.14; extra == 'transformers'",
+      "twine>=5; extra == 'dev'"
+    ],
+    "provides_extras": [
+      "dev",
+      "integrations",
+      "lightning",
+      "transformers"
+    ],
+    "entry_points": [
+      "apdo = apdo.cli:main"
+    ]
+  }
+}

@@ -1,0 +1,616 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "verify, testpypi, or pypi"
+        required: true
+        default: verify
+        type: choice
+        options:
+          - verify
+          - testpypi
+          - pypi
+      release_tag:
+        description: "GitHub release tag"
+        required: true
+        default: v1.0.0
+        type: string
+      confirmation:
+        description: "Type VERIFY, PUBLISH-TESTPYPI, or PUBLISH-PYPI"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apdo-pypi-publication
+  cancel-in-progress: false
+
+jobs:
+  verify-release:
+    name: Verify GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      TARGET: ${{ inputs.target }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate publication request
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          case "$TARGET" in
+            verify) expected="VERIFY" ;;
+            testpypi) expected="PUBLISH-TESTPYPI" ;;
+            pypi) expected="PUBLISH-PYPI" ;;
+            *) echo "unsupported target: $TARGET"; exit 1 ;;
+          esac
+          test "$CONFIRMATION" = "$expected"
+          VERSION="${RELEASE_TAG#v}"
+          test -f "packaging/pypi-${VERSION}.json"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install verification tools
+        run: python -m pip install --upgrade pip twine
+      - name: Verify release identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --force --tags
+          VERSION="${RELEASE_TAG#v}"
+          MANIFEST="packaging/pypi-${VERSION}.json"
+          mkdir -p integrity
+          python benchmarks/verify_github_release.py \
+            --manifest "$MANIFEST" \
+            --output integrity/github-release.json
+      - name: Download release distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          mkdir -p artifacts
+          gh release download "$RELEASE_TAG" \
+            --pattern "apdo-${VERSION}-py3-none-any.whl" \
+            --pattern "apdo-${VERSION}.tar.gz" \
+            --pattern "SHA256SUMS" \
+            --dir artifacts
+      - name: Verify release distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          MANIFEST="packaging/pypi-${VERSION}.json"
+          cp "$MANIFEST" integrity/manifest.json
+          python benchmarks/verify_pypi_artifacts.py \
+            --artifacts artifacts \
+            --manifest "$MANIFEST" \
+            --output integrity/artifact-verification.json
+          python -m twine check artifacts/*
+          cp artifacts/SHA256SUMS integrity/release-SHA256SUMS
+          sha256sum artifacts/* | tee integrity/generated-artifact-files.sha256
+      - name: Upload release distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-distributions
+          path: |
+            artifacts/*.whl
+            artifacts/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload release integrity evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity/
+          if-no-files-found: error
+          retention-days: 14
+
+  qualify-release-artifacts:
+    name: Qualify ${{ matrix.install }}
+    needs: verify-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        install:
+          - wheel
+          - sdist
+          - lightning
+          - transformers
+          - integrations
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download verified distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: release-distributions
+          path: dist
+      - name: Download integrity evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity
+      - name: Reverify distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dist-check"
+          cp dist/* "$RUNNER_TEMP/dist-check/"
+          cp integrity/release-SHA256SUMS "$RUNNER_TEMP/dist-check/SHA256SUMS"
+          python benchmarks/verify_pypi_artifacts.py \
+            --artifacts "$RUNNER_TEMP/dist-check" \
+            --manifest integrity/manifest.json \
+            --output "$RUNNER_TEMP/reverification.json"
+      - name: Create isolated environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/apdo-env"
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip install \
+            "torch==2.15.0" \
+            --index-url https://download.pytorch.org/whl/cpu
+      - name: Install release artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          INSTALL="${{ matrix.install }}"
+          WHEEL="dist/apdo-${VERSION}-py3-none-any.whl"
+          SDIST="dist/apdo-${VERSION}.tar.gz"
+          case "$INSTALL" in
+            wheel) "$RUNNER_TEMP/apdo-env/bin/python" -m pip install "$WHEEL" ;;
+            sdist) "$RUNNER_TEMP/apdo-env/bin/python" -m pip install "$SDIST" ;;
+            *) "$RUNNER_TEMP/apdo-env/bin/python" -m pip install "${WHEEL}[${INSTALL}]" ;;
+          esac
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip check
+          "$RUNNER_TEMP/apdo-env/bin/apdo" --version
+      - name: Qualify installed package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          INSTALL="${{ matrix.install }}"
+          case "$INSTALL" in
+            wheel|sdist) EXTRA="none" ;;
+            *) EXTRA="$INSTALL" ;;
+          esac
+          EVIDENCE="$GITHUB_WORKSPACE/qualification-evidence/${INSTALL}"
+          mkdir -p "$EVIDENCE"
+          cp benchmarks/qualify_installed_package.py "$RUNNER_TEMP/qualify_installed_package.py"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/apdo-env/bin/python" qualify_installed_package.py \
+            --expected-version "$VERSION" \
+            --extra "$EXTRA" \
+            --output-dir "$EVIDENCE" \
+            --forbid-path "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip freeze > "$EVIDENCE/pip-freeze.txt"
+          "$RUNNER_TEMP/apdo-env/bin/python" - <<'PY' > "$EVIDENCE/environment.json"
+          import importlib.metadata
+          import json
+          import platform
+          import sys
+
+          print(json.dumps({
+              "python": sys.version,
+              "platform": platform.platform(),
+              "apdo": importlib.metadata.version("apdo"),
+              "torch": importlib.metadata.version("torch"),
+          }, indent=2, sort_keys=True))
+          PY
+      - name: Audit installed dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          INSTALL="${{ matrix.install }}"
+          EVIDENCE="$GITHUB_WORKSPACE/qualification-evidence/${INSTALL}"
+          python -m venv "$RUNNER_TEMP/audit-env"
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip install pip-audit
+          SITE=$("$RUNNER_TEMP/apdo-env/bin/python" -c "import site; print(site.getsitepackages()[0])")
+          set +e
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip_audit \
+            --path "$SITE" \
+            --progress-spinner off \
+            --format json \
+            --output "$EVIDENCE/pip-audit.json"
+          status=$?
+          set -e
+          printf '%s\n' "$status" > "$EVIDENCE/pip-audit-status.txt"
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::pip-audit reported findings or could not complete for ${INSTALL}"
+          fi
+      - name: Upload qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-${{ matrix.install }}
+          path: qualification-evidence/${{ matrix.install }}/
+          if-no-files-found: warn
+          retention-days: 14
+
+  verify-testpypi:
+    name: Verify existing TestPyPI release
+    if: ${{ inputs.target == 'pypi' }}
+    needs: verify-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download integrity evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity
+      - name: Verify TestPyPI hashes and metadata
+        run: |
+          python benchmarks/verify_pypi_index.py \
+            --index-url https://test.pypi.org \
+            --manifest integrity/manifest.json \
+            --require-attestations \
+            --output integrity/testpypi-existing.json
+      - name: Upload TestPyPI gate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: testpypi-existing
+          path: integrity/testpypi-existing.json
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-testpypi:
+    name: Publish TestPyPI
+    if: ${{ inputs.target == 'testpypi' }}
+    needs:
+      - verify-release
+      - qualify-release-artifacts
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/apdo/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download verified distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: release-distributions
+          path: dist
+      - name: Download integrity evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity
+      - name: Reverify distributions before upload
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist-check"
+          cp dist/* "$RUNNER_TEMP/dist-check/"
+          cp integrity/release-SHA256SUMS "$RUNNER_TEMP/dist-check/SHA256SUMS"
+          python benchmarks/verify_pypi_artifacts.py \
+            --artifacts "$RUNNER_TEMP/dist-check" \
+            --manifest integrity/manifest.json \
+            --output "$RUNNER_TEMP/testpypi-preupload.json"
+      - name: Publish TestPyPI distributions
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist
+          attestations: true
+          print-hash: true
+
+  qualify-testpypi:
+    name: Qualify TestPyPI installation
+    if: ${{ inputs.target == 'testpypi' }}
+    needs: publish-testpypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download integrity evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity
+      - name: Download and verify TestPyPI files
+        run: |
+          mkdir -p downloads
+          python benchmarks/verify_pypi_index.py \
+            --index-url https://test.pypi.org \
+            --manifest integrity/manifest.json \
+            --download-dir downloads \
+            --output integrity/testpypi-published.json
+      - name: Install from TestPyPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          python -m venv "$RUNNER_TEMP/testpypi-wheel"
+          "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip install \
+            "torch==2.15.0" \
+            --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip install \
+            --index-url https://test.pypi.org/simple/ \
+            --no-deps \
+            --only-binary=:all: \
+            "apdo==${VERSION}"
+          "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip check
+          "$RUNNER_TEMP/testpypi-wheel/bin/apdo" --version
+      - name: Qualify TestPyPI wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          EVIDENCE="$GITHUB_WORKSPACE/testpypi-evidence/wheel"
+          mkdir -p "$EVIDENCE"
+          cp benchmarks/qualify_installed_package.py "$RUNNER_TEMP/qualify_installed_package.py"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/testpypi-wheel/bin/python" qualify_installed_package.py \
+            --expected-version "$VERSION" \
+            --output-dir "$EVIDENCE" \
+            --forbid-path "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip freeze > "$EVIDENCE/pip-freeze.txt"
+      - name: Install TestPyPI sdist
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          python -m venv "$RUNNER_TEMP/testpypi-sdist"
+          "$RUNNER_TEMP/testpypi-sdist/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/testpypi-sdist/bin/python" -m pip install \
+            "torch==2.15.0" \
+            --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/testpypi-sdist/bin/python" -m pip install \
+            --no-deps \
+            "downloads/apdo-${VERSION}.tar.gz"
+          "$RUNNER_TEMP/testpypi-sdist/bin/python" -m pip check
+          "$RUNNER_TEMP/testpypi-sdist/bin/apdo" --version
+      - name: Qualify TestPyPI sdist
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          EVIDENCE="$GITHUB_WORKSPACE/testpypi-evidence/sdist"
+          mkdir -p "$EVIDENCE"
+          cp benchmarks/qualify_installed_package.py "$RUNNER_TEMP/qualify_installed_package.py"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/testpypi-sdist/bin/python" qualify_installed_package.py \
+            --expected-version "$VERSION" \
+            --output-dir "$EVIDENCE" \
+            --forbid-path "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/testpypi-sdist/bin/python" -m pip freeze > "$EVIDENCE/pip-freeze.txt"
+      - name: Upload TestPyPI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testpypi-evidence
+          path: |
+            testpypi-evidence/
+            integrity/testpypi-published.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish-pypi:
+    name: Publish PyPI
+    if: ${{ inputs.target == 'pypi' }}
+    needs:
+      - verify-release
+      - qualify-release-artifacts
+      - verify-testpypi
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/apdo/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download verified distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: release-distributions
+          path: dist
+      - name: Download integrity evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity
+      - name: Reverify distributions before upload
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist-check"
+          cp dist/* "$RUNNER_TEMP/dist-check/"
+          cp integrity/release-SHA256SUMS "$RUNNER_TEMP/dist-check/SHA256SUMS"
+          python benchmarks/verify_pypi_artifacts.py \
+            --artifacts "$RUNNER_TEMP/dist-check" \
+            --manifest integrity/manifest.json \
+            --output "$RUNNER_TEMP/pypi-preupload.json"
+      - name: Publish PyPI distributions
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist
+          attestations: true
+          print-hash: true
+
+  verify-pypi-index:
+    name: Verify published PyPI release
+    if: ${{ inputs.target == 'pypi' }}
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download integrity evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: release-integrity
+          path: integrity
+      - name: Download and verify PyPI files
+        run: |
+          mkdir -p downloads
+          python benchmarks/verify_pypi_index.py \
+            --index-url https://pypi.org \
+            --manifest integrity/manifest.json \
+            --download-dir downloads \
+            --require-attestations \
+            --output integrity/pypi-published.json
+      - name: Upload published files and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: pypi-published
+          path: |
+            downloads/
+            integrity/pypi-published.json
+          if-no-files-found: error
+          retention-days: 14
+
+  qualify-pypi:
+    name: Qualify PyPI ${{ matrix.install }}
+    if: ${{ inputs.target == 'pypi' }}
+    needs: verify-pypi-index
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        install:
+          - core
+          - unpinned
+          - sdist
+          - lightning
+          - transformers
+          - integrations
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download published files
+        uses: actions/download-artifact@v4
+        with:
+          name: pypi-published
+          path: published
+      - name: Create isolated environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/apdo-env"
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip install \
+            "torch==2.15.0" \
+            --index-url https://download.pytorch.org/whl/cpu
+      - name: Install published package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          INSTALL="${{ matrix.install }}"
+          PYTHON="$RUNNER_TEMP/apdo-env/bin/python"
+          case "$INSTALL" in
+            core) "$PYTHON" -m pip install "apdo==${VERSION}" ;;
+            unpinned) "$PYTHON" -m pip install apdo ;;
+            sdist) "$PYTHON" -m pip install --no-deps "published/downloads/apdo-${VERSION}.tar.gz" ;;
+            *) "$PYTHON" -m pip install "apdo[${INSTALL}]==${VERSION}" ;;
+          esac
+          "$PYTHON" -m pip check
+          "$RUNNER_TEMP/apdo-env/bin/apdo" --version
+          "$PYTHON" - <<'PY'
+          import importlib.metadata
+          import json
+
+          print(json.dumps({"apdo": importlib.metadata.version("apdo")}, indent=2))
+          PY
+      - name: Qualify installed package
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          INSTALL="${{ matrix.install }}"
+          case "$INSTALL" in
+            core|unpinned|sdist) EXTRA="none" ;;
+            *) EXTRA="$INSTALL" ;;
+          esac
+          EVIDENCE="$GITHUB_WORKSPACE/pypi-evidence/${INSTALL}"
+          mkdir -p "$EVIDENCE"
+          cp benchmarks/qualify_installed_package.py "$RUNNER_TEMP/qualify_installed_package.py"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/apdo-env/bin/python" qualify_installed_package.py \
+            --expected-version "$VERSION" \
+            --extra "$EXTRA" \
+            --output-dir "$EVIDENCE" \
+            --forbid-path "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/apdo-env/bin/python" -m pip freeze > "$EVIDENCE/pip-freeze.txt"
+      - name: Audit installed dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          INSTALL="${{ matrix.install }}"
+          EVIDENCE="$GITHUB_WORKSPACE/pypi-evidence/${INSTALL}"
+          python -m venv "$RUNNER_TEMP/audit-env"
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip install pip-audit
+          SITE=$("$RUNNER_TEMP/apdo-env/bin/python" -c "import site; print(site.getsitepackages()[0])")
+          set +e
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip_audit \
+            --path "$SITE" \
+            --progress-spinner off \
+            --format json \
+            --output "$EVIDENCE/pip-audit.json"
+          status=$?
+          set -e
+          printf '%s\n' "$status" > "$EVIDENCE/pip-audit-status.txt"
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::pip-audit reported findings or could not complete for ${INSTALL}"
+          fi
+      - name: Upload PyPI installation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pypi-qualification-${{ matrix.install }}
+          path: pypi-evidence/${{ matrix.install }}/
+          if-no-files-found: warn
+          retention-days: 14

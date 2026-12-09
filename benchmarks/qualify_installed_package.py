@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import argparse
+import importlib
+import importlib.metadata
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+
+def _load_extra(extra: str) -> dict[str, str]:
+    imports: dict[str, str] = {}
+    if extra in {"lightning", "integrations"}:
+        imports["lightning"] = importlib.import_module("lightning").__version__
+        adapter = importlib.import_module("apdo.integrations").optimize_datamodule
+        imports["apdo.integrations.optimize_datamodule"] = adapter.__name__
+    if extra in {"transformers", "integrations"}:
+        imports["transformers"] = importlib.import_module("transformers").__version__
+        adapter = importlib.import_module("apdo.integrations").optimize_training_arguments
+        imports["apdo.integrations.optimize_training_arguments"] = adapter.__name__
+    return imports
+
+
+def _module_path_allowed(module_path: Path, forbidden: list[Path]) -> bool:
+    resolved = module_path.resolve()
+    return all(
+        resolved != path.resolve() and path.resolve() not in resolved.parents for path in forbidden
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--expected-version", default="1.0.0")
+    parser.add_argument(
+        "--extra",
+        choices=("none", "lightning", "transformers", "integrations"),
+        default="none",
+    )
+    parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--forbid-path", action="append", default=[], type=Path)
+    args = parser.parse_args()
+
+    import torch
+    from torch.utils.data import TensorDataset
+
+    import apdo
+
+    distribution_version = importlib.metadata.version("apdo")
+    module_path = Path(apdo.__file__).resolve()
+    if apdo.__version__ != args.expected_version:
+        raise RuntimeError(f"unexpected apdo.__version__: {apdo.__version__}")
+    if distribution_version != args.expected_version:
+        raise RuntimeError(f"unexpected distribution version: {distribution_version}")
+    if not _module_path_allowed(module_path, args.forbid_path):
+        raise RuntimeError(f"apdo was imported from a forbidden path: {module_path}")
+
+    extra_imports = _load_extra(args.extra)
+    output_dir = args.output_dir.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    features = torch.randn(256, 16)
+    labels = torch.randint(0, 10, (256,))
+    dataset = TensorDataset(features, labels)
+    cpu_count = os.cpu_count() or 1
+    result = apdo.optimize(
+        dataset,
+        batch_size=32,
+        device="cpu",
+        max_batches=12,
+        rounds=2,
+        validation_rounds=8,
+        warmup_runs=1,
+        max_workers=min(2, cpu_count),
+        seed=42,
+        search_strategy="grid",
+        cache_policy="off",
+        planned_epochs=10,
+    )
+    json_path = output_dir / "benchmark.json"
+    html_path = output_dir / "benchmark.html"
+    result.to_json(json_path)
+    result.to_html(html_path)
+
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    if payload["schema_version"] != 5:
+        raise RuntimeError(f"unexpected report schema: {payload['schema_version']}")
+    if payload["apdo_version"] != args.expected_version:
+        raise RuntimeError(f"unexpected report version: {payload['apdo_version']}")
+    if "recommended" not in payload or "config" not in payload["recommended"]:
+        raise RuntimeError("report is missing the recommended configuration")
+    if not html_path.read_text(encoding="utf-8").startswith("<!DOCTYPE html>"):
+        raise RuntimeError("HTML report does not start with a document declaration")
+
+    summary: dict[str, Any] = {
+        "status": "passed",
+        "apdo_version": apdo.__version__,
+        "distribution_version": distribution_version,
+        "module_path": str(module_path),
+        "python": sys.version.split()[0],
+        "torch": torch.__version__,
+        "extra": args.extra,
+        "extra_imports": extra_imports,
+        "optimization": {
+            "validation_status": result.validation.status,
+            "recommended_num_workers": result.best_config.num_workers,
+            "report_schema": payload["schema_version"],
+            "json_bytes": json_path.stat().st_size,
+            "html_bytes": html_path.stat().st_size,
+        },
+    }
+    (output_dir / "qualification.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

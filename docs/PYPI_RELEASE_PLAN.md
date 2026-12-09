@@ -2,66 +2,108 @@
 
 ## A. Current status
 
-PyPI and TestPyPI publication are not part of v1.0.0. v1.0.0 is distributed
-through GitHub Releases for the documented stable scope. No credentials, tokens,
-or publishing automation are committed to the repository.
+`v1.0.0` is published on GitHub Releases and is not yet published on TestPyPI or
+PyPI. The `apdo` name was not found through either public JSON API, but ownership
+is unverified until the owner configures a trusted publisher.
 
-On 2026-12-08, `https://pypi.org/pypi/apdo/json` and
-`https://test.pypi.org/pypi/apdo/json` both returned HTTP `404`. This means no
-public JSON project was returned; it does not establish ownership or
-availability. The name remains unverified.
+No upload credential is stored in the repository. Publication uses the manual
+`publish.yml` workflow and GitHub OIDC.
 
-## B. Preconditions
+## B. Source of truth
 
-Before any PyPI publication:
+- Release: `v1.0.0`
+- Release commit: `fed72d11df8af84e7beeda597d181a4a85cb38a5`
+- Wheel:
+  `apdo-1.0.0-py3-none-any.whl`,
+  SHA256 `dc51b765d7116b17b738bfd4fcd4cc77ae9b07b7d056f4e31815bde3c93e45d7`
+- Sdist:
+  `apdo-1.0.0.tar.gz`,
+  SHA256 `88bf9058e8ac75d2856ea6cca43cd51bb86eee0203d05edf36beda4166b56ea5`
 
-1. v1.0.0 API freeze is approved and documented.
-2. The release commit passes CI on all supported Python versions.
-3. Wheel and sdist are built from the exact release commit.
-4. `twine check` passes.
-5. A clean-environment install and import check passes.
-6. The README, changelog, license, and security policy are present in the sdist.
-7. A TestPyPI dry run succeeds without changing project ownership.
+The release artifacts are never rebuilt for publication.
 
-## C. Build and verification commands
+## C. Preconditions
 
-```bash
-python -m build
-python -m twine check dist/*
-python -m venv .pypi-check
-.pypi-check\Scripts\python -m pip install --no-deps dist\apdo-<version>-py3-none-any.whl
-.pypi-check\Scripts\python -c "import apdo; print(apdo.__version__)"
-```
+1. The owner accepts or corrects the sdist local-path warning recorded in
+   `docs/PYPI_PUBLICATION_AUDIT.md`.
+2. The `testpypi` and `pypi` GitHub environments exist with required reviewers.
+3. TestPyPI and PyPI trusted publishers are configured for `publish.yml`.
+4. The non-publishing `verify` target passes isolated install, extras, and
+   dependency-audit gates.
+5. The owner explicitly authorizes TestPyPI publication.
 
-On Linux or macOS, use the corresponding `bin/python` path.
-
-## D. TestPyPI sequence
+## D. Qualification
 
 ```bash
-python -m twine upload --repository testpypi dist/*
-python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ apdo
+gh workflow run publish.yml \
+  --ref main \
+  -f target=verify \
+  -f release_tag=v1.0.0 \
+  -f confirmation=VERIFY
 ```
 
-The TestPyPI install must be tested in a fresh environment with the supported
-PyTorch version. A successful upload alone is not release acceptance.
+The workflow verifies the GitHub release, downloads the exact assets, verifies
+hashes and metadata, installs the wheel, sdist, and every optional extra in
+isolated Linux environments, runs a small CPU optimization, and records
+dependency audits. No upload occurs.
 
-## E. Production publication
+## E. TestPyPI sequence
 
-Use PyPI Trusted Publishing with a GitHub environment restricted to the release
-workflow. Do not store a long-lived PyPI token in repository secrets.
+After explicit authorization:
 
-The production upload must use the artifacts that passed TestPyPI and the GitHub
-pre-release checks. Do not rebuild between verification and upload.
+```bash
+gh workflow run publish.yml \
+  --ref main \
+  -f target=testpypi \
+  -f release_tag=v1.0.0 \
+  -f confirmation=PUBLISH-TESTPYPI
+```
 
-## F. Failure and yank policy
+The `testpypi` environment requires manual approval. The upload uses the immutable
+GitHub assets and OIDC only.
 
-- A bad upload is yanked, not deleted.
+Post-publication verification uses a fresh environment and does not mix indexes:
+
+```bash
+python -m pip install \
+  --index-url https://test.pypi.org/simple/ \
+  --no-deps \
+  --only-binary=:all: \
+  "apdo==1.0.0"
+```
+
+Do not use `--extra-index-url` for TestPyPI verification. The sdist is installed
+from the downloaded and hash-verified distribution file.
+
+## F. Production sequence
+
+After TestPyPI passes and the owner separately authorizes PyPI:
+
+```bash
+gh workflow run publish.yml \
+  --ref main \
+  -f target=pypi \
+  -f release_tag=v1.0.0 \
+  -f confirmation=PUBLISH-PYPI
+```
+
+The `pypi` environment requires manual approval. The workflow verifies the
+existing TestPyPI release, uploads the same wheel and sdist to PyPI, verifies the
+PyPI JSON, hashes, metadata, attestations, and runs clean-environment installs for
+the core package, unpinned install, sdist, and every extra.
+
+## G. Failure and yank policy
+
+- A bad publication is yanked, not deleted.
 - A replacement release receives a new version.
-- Tags and GitHub release assets are not moved to point at a different commit.
-- Security advisories are handled through `SECURITY.md`.
+- Tags and GitHub release assets are not moved.
+- A failed TestPyPI upload is not retried by changing the artifact under the same
+  version.
+- Security issues follow `SECURITY.md`.
 
-## G. Decision
+## H. Decision
 
-No PyPI publication is authorized by the v1.0.0 release. Revisit after `apdo`
-ownership is verified through the publishing account and the TestPyPI path has
-been exercised.
+No PyPI publication is currently authorized. Follow
+`docs/PYPI_PUBLICATION_SETUP.md` for one-time controls,
+`docs/PYPI_PUBLICATION_AUDIT.md` for artifact evidence, and
+`docs/PYPI_PUBLICATION_REPORT.md` for current status.

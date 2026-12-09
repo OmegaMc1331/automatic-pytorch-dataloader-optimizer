@@ -2,15 +2,15 @@
 
 ## A. Purpose
 
-This document defines the public surface that APDO intends to keep compatible
-through v1.0.0. It does not promise that every internal module, report field, or
-implementation detail is frozen.
+This document defines the public surface frozen by APDO `v1.0.0`. It does not
+promise that every internal module, report field, or implementation detail is
+frozen.
 
 ## B. Stability tiers
 
 | Tier | Surface | Commitment |
 | --- | --- | --- |
-| Stable | `apdo.optimize`, `apdo.evaluate_stability`, `apdo.OptimizationResult`, `apdo.LoaderConfig`, `apdo.BenchmarkSettings`, documented exceptions | Backward-compatible within the v0.x line; no removal before v1.0 |
+| Stable | `apdo.optimize`, `apdo.evaluate_stability`, `apdo.OptimizationResult`, `apdo.LoaderConfig`, `apdo.BenchmarkSettings`, documented exceptions | Backward-compatible within the v1.x line; removal follows the deprecation policy |
 | Stable | `apdo.distributed.optimize_distributed`, `apdo.distributed.DistributedContext`, `DISTRIBUTED_PROTOCOL_VERSION` | Same as above; distributed protocol changes are additive or versioned |
 | Stable | JSON schema `5`, benchmark protocol `6.0`, integration protocol `2` | Additive fields only; no field removal or reinterpretation without a protocol bump |
 | Stable | CLI commands documented in `README.md` | Backward-compatible flags; new flags are additive |
@@ -49,7 +49,7 @@ New report fields may be added. Consumers must ignore unknown fields. Existing
 fields must not change type or meaning within schema `5`.
 
 Distributed reports add a `distributed` object. Its protocol version is
-`1.4` in v0.9.1. New protocol metadata may be added; existing metadata must
+`1.4` in v1.0.0. New protocol metadata may be added; existing metadata must
 remain readable.
 
 ## E. Deprecation policy
@@ -68,8 +68,8 @@ cache file layout beyond validation rules, internal scheduling order, private
 attributes, and exact numeric results. Measurements are machine- and
 workload-specific.
 
-## G. v1.0.0 freeze intent
+## G. v1.0.0 freeze
 
-v1.0.0 will freeze the stable tier above. Experimental distributed training,
+v1.0.0 freezes the stable tier above. Experimental distributed training,
 NCCL/multi-GPU qualification, and any new integrations remain outside that
 freeze unless separately qualified and documented.

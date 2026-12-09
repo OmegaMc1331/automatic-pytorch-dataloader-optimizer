@@ -57,7 +57,7 @@ APDO runs the real loader, records repeated measurements, validates the search r
 
 ## Installation
 
-v1.0.0 is distributed through GitHub Releases as the first stable release for the documented scope. PyPI publication is not part of this release.
+v1.0.0 is distributed through GitHub Releases as the first stable release for the documented scope. PyPI publication has not been verified yet; use the GitHub release until `docs/PYPI_PUBLICATION_REPORT.md` records a verified PyPI release.
 
 ```bash
 pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
