@@ -65,9 +65,9 @@ jobs:
             echo "confirmation does not match target ${TARGET}"
             exit 1
           }
-          VERSION="${RELEASE_TAG#v}"
-          test -f "packaging/pypi-${VERSION}.json" || {
-            echo "missing packaging/pypi-${VERSION}.json"
+          MANIFEST="packaging/pypi-${RELEASE_TAG}.json"
+          test -f "$MANIFEST" || {
+            echo "missing ${MANIFEST}"
             ls -la packaging || true
             exit 1
           }
@@ -81,8 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --force --tags
-          VERSION="${RELEASE_TAG#v}"
-          MANIFEST="packaging/pypi-${VERSION}.json"
+          MANIFEST="packaging/pypi-${RELEASE_TAG}.json"
           mkdir -p integrity
           python benchmarks/verify_github_release.py \
             --manifest "$MANIFEST" \
@@ -102,8 +101,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="${RELEASE_TAG#v}"
-          MANIFEST="packaging/pypi-${VERSION}.json"
+          MANIFEST="packaging/pypi-${RELEASE_TAG}.json"
           cp "$MANIFEST" integrity/manifest.json
           python benchmarks/verify_pypi_artifacts.py \
             --artifacts artifacts \
