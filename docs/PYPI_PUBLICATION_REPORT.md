@@ -19,6 +19,8 @@ and no upload has occurred.
 | Trusted publishers | `NOT_CONFIGURED` |
 | Verification workflow | `PASS` |
 | Dependency audit | `FINDINGS` |
+| Owner risk decision | `ACCEPTED` |
+| Sdist path decision | `ACCEPTED` |
 
 ## B. Completed gates
 
@@ -36,14 +38,24 @@ and no upload has occurred.
 | TestPyPI publication | Not published | Owner authorization required |
 | PyPI publication | Not published | TestPyPI success and separate owner authorization required |
 
+### Owner decisions
+
+On `2026-12-09` the owner accepted the exact `v1.0.0` sdist including the known
+public Windows path. No corrective `v1.0.1` is planned for that warning.
+
+The owner also accepted the upstream PyTorch dependency findings for `v1.0.0`
+with the caveat documented below. The release artifacts must not be modified to
+work around the findings. Trusted publisher configuration remains pending, and
+no TestPyPI or PyPI publication is yet authorized.
+
 ## C. Open gates
 
 | Gate | Status | Owner action |
 | --- | --- | --- |
-| Sdist local-path warning | Warning | Accept the known public path in `docs/V0.4.0_BASELINE_AUDIT.md` or authorize a corrective version |
+| Sdist local-path warning | Accepted | Exact `v1.0.0` accepted on `2026-12-09`; no corrective version |
 | Package-name ownership | Unverified | Create the trusted publisher from the owner's PyPI and TestPyPI accounts |
 | Trusted publishers | Not configured | Configure `publish.yml` for both indexes |
-| Dependency audit | Findings | Review the upstream PyTorch dependency advisories before authorizing TestPyPI |
+| Dependency audit | Accepted owner risk | Upstream PyTorch findings accepted on `2026-12-09`; caveat documented |
 | TestPyPI authorization | Not granted | Review `verify` evidence, then approve |
 | PyPI authorization | Not granted | Review TestPyPI evidence, then approve separately |
 
@@ -126,7 +138,7 @@ download hashes, attestations, and clean-environment installs all pass.
 
 ## H. Current decision
 
-No publication is approved. The next actions are to configure the trusted
-publishers, resolve the sdist local-path decision, and review the upstream
-dependency findings. Only then may TestPyPI authorization be requested. TestPyPI
-authorization must remain separate from PyPI authorization.
+No publication is approved. The sdist and dependency decisions are recorded.
+The remaining owner action is to configure both trusted publishers. After that,
+explicit TestPyPI authorization is still required. TestPyPI authorization must
+remain separate from PyPI authorization.

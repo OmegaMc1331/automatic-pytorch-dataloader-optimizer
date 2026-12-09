@@ -141,10 +141,10 @@ environment snapshots, and dependency audits.
 
 Do not run either publication target until the owner has:
 
-1. Accepted or corrected the sdist local-path warning in
-   `docs/PYPI_PUBLICATION_AUDIT.md`.
-2. Reviewed the upstream dependency findings in
-   `docs/PYPI_PUBLICATION_AUDIT.md`.
+1. Accepted the sdist local-path warning for exact `v1.0.0` (recorded
+   `2026-12-09`).
+2. Accepted the upstream dependency findings for `v1.0.0` (recorded
+   `2026-12-09`).
 3. Confirmed both protected GitHub environments.
 4. Created both trusted publishers.
 5. Approved the `verify` run.

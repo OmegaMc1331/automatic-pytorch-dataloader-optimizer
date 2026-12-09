@@ -68,9 +68,9 @@ C:\Users\aurel\Automatic PyTorch DataLoader Optimizer
 
 The path is already present in the public repository and is not a credential,
 token, or private key. The artifact verifier records it as a warning and does not
-fail the release. The owner must accept this known public path before publishing
-the exact `v1.0.0` artifacts. If it is unacceptable, a corrective release is
-required; the `v1.0.0` assets must not be modified.
+fail the release. On `2026-12-09` the owner accepted this known public path for
+the exact `v1.0.0` artifacts. No corrective release is planned for this warning.
+The `v1.0.0` assets must not be modified.
 
 ### F2. Package-name ownership is unverified
 
@@ -106,9 +106,9 @@ in the qualified PyTorch CPU environment:
 - `setuptools==78.1.0`: 5 advisories; fixed in `78.1.1`, `83.0.0`, or `84.1.0`.
 
 `apdo` does not declare these packages directly. They come from the
-`torch==2.15.0+cpu` dependency set. The owner must accept the upstream risk for
-`v1.0.0` or wait for a PyTorch dependency set with fixes before authorizing
-TestPyPI. Do not modify the release artifacts to work around the findings.
+`torch==2.15.0+cpu` dependency set. On `2026-12-09` the owner accepted this
+upstream risk for `v1.0.0` with the caveat documented here. Do not modify the
+release artifacts to work around the findings.
 
 ## G. Status
 
@@ -118,7 +118,7 @@ TestPyPI. Do not modify the release artifacts to work around the findings.
 | Asset hashes and sizes | Pass |
 | `twine check` | Pass |
 | Metadata and entry point | Pass |
-| Archive content inspection | Pass with F1 warning |
+| Archive content inspection | Pass with F1 warning; owner accepted exact `v1.0.0` |
 | Credential scan | Pass; no credential patterns found |
 | Package-name ownership | Unverified |
 | Trusted publishers | Not configured |
@@ -126,7 +126,7 @@ TestPyPI. Do not modify the release artifacts to work around the findings.
 | TestPyPI publication | Not published |
 | PyPI publication | Not published |
 | Isolated Linux qualification | Pass; workflow run `48350819095` |
-| Dependency audit of publication environments | Findings in upstream PyTorch dependencies |
+| Dependency audit of publication environments | Findings in upstream PyTorch dependencies; owner accepted risk |
 
 ## H. Commands used
 
