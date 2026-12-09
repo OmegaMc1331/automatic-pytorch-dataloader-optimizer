@@ -107,7 +107,7 @@ jobs:
             --artifacts artifacts \
             --manifest "$MANIFEST" \
             --output integrity/artifact-verification.json
-          python -m twine check artifacts/*
+          python -m twine check artifacts/*.whl artifacts/*.tar.gz
           cp artifacts/SHA256SUMS integrity/release-SHA256SUMS
           sha256sum artifacts/* | tee integrity/generated-artifact-files.sha256
       - name: Upload release distributions
