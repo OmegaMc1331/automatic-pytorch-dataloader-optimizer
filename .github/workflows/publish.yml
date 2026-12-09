@@ -49,16 +49,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = "refs/heads/main"
+          printf 'ref=%s target=%s confirmation=%s release_tag=%s\n' \
+            "$GITHUB_REF" "$TARGET" "$CONFIRMATION" "$RELEASE_TAG"
+          test "$GITHUB_REF" = "refs/heads/main" || {
+            echo "publication must be dispatched from main"
+            exit 1
+          }
           case "$TARGET" in
             verify) expected="VERIFY" ;;
             testpypi) expected="PUBLISH-TESTPYPI" ;;
             pypi) expected="PUBLISH-PYPI" ;;
             *) echo "unsupported target: $TARGET"; exit 1 ;;
           esac
-          test "$CONFIRMATION" = "$expected"
+          test "$CONFIRMATION" = "$expected" || {
+            echo "confirmation does not match target ${TARGET}"
+            exit 1
+          }
           VERSION="${RELEASE_TAG#v}"
-          test -f "packaging/pypi-${VERSION}.json"
+          test -f "packaging/pypi-${VERSION}.json" || {
+            echo "missing packaging/pypi-${VERSION}.json"
+            ls -la packaging || true
+            exit 1
+          }
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
