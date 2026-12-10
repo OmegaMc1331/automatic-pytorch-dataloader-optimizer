@@ -44,8 +44,9 @@ All notable changes to this project are documented in this file.
   0.0547, so the initial configuration was retained. The `cpu-heavy` economics
   result confirmed a +312.5% sustained loader gain but remained not profitable
   after lifecycle costs.
-- PyPI/TestPyPI publication is not authorized and `apdo` name ownership remains
-  unverified.
+- TestPyPI publication completed and passed verification on 2026-12-10.
+  PyPI publication is not authorized and `apdo` ownership remains unverified on
+  PyPI.
 
 ## [0.9.1] - 2026-12-08
 

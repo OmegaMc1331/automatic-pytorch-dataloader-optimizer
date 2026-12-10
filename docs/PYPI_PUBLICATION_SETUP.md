@@ -82,8 +82,10 @@ the API rejects reviewer configuration, use the repository settings page instead
 ## D. Trusted publishers
 
 Current state: the owner reported both trusted publishers configured on
-`2026-12-09`. Pending publisher settings are not exposed by the public PyPI API,
-so the first TestPyPI OIDC exchange is the authoritative field check.
+`2026-12-09`. The successful TestPyPI upload on `2026-12-10` verified the
+TestPyPI fields through OIDC. PyPI fields remain owner-attested because pending
+publisher settings are not exposed by the public PyPI API; the first PyPI OIDC
+exchange is the production check.
 
 Create a pending publisher on [TestPyPI](https://test.pypi.org/manage/account/publishing/)
 and one on [PyPI](https://pypi.org/manage/account/publishing/).
@@ -143,31 +145,22 @@ environment snapshots, and dependency audits.
 
 ## G. Publication sequence
 
-Do not run either publication target until the owner has:
+TestPyPI is complete: run `48644279926` passed, including index verification and
+published wheel/sdist qualification.
+
+Do not run the PyPI target until the owner has:
 
 1. Accepted the sdist local-path warning for exact `v1.0.0` (recorded
    `2026-12-09`).
 2. Accepted the upstream dependency findings for `v1.0.0` (recorded
    `2026-12-09`).
 3. Confirmed both protected GitHub environments.
-4. Confirmed both trusted publishers (owner-attested configured `2026-12-09`).
+4. Confirmed both trusted publishers (TestPyPI verified by OIDC; PyPI
+   owner-attested `2026-12-09`).
 5. Approved the `verify` run (`48639502684`, passed `2026-12-09`).
-6. Explicitly authorized the TestPyPI publication.
-
-TestPyPI:
-
-```bash
-gh workflow run publish.yml \
-  --ref main \
-  -f target=testpypi \
-  -f release_tag=v1.0.0 \
-  -f confirmation=PUBLISH-TESTPYPI
-```
-
-The workflow pauses at the `testpypi` environment. Approve that deployment only
-after confirming the target and confirmation string. After upload it verifies the
-TestPyPI JSON, hashes, metadata, attestations, exact pinned install, sdist install,
-and both qualification reports.
+6. Completed and verified TestPyPI publication (`48644279926`, passed
+   `2026-12-10`).
+7. Explicitly authorized the PyPI publication.
 
 PyPI:
 
@@ -180,9 +173,9 @@ gh workflow run publish.yml \
 ```
 
 The workflow pauses at the `pypi` environment. Approve only after the TestPyPI
-release has passed. The production job verifies the existing TestPyPI release
-before uploading the same wheel and sdist to PyPI, then verifies and qualifies the
-published PyPI release.
+release has passed and the owner has separately authorized PyPI. The production
+job verifies the existing TestPyPI release before uploading the same wheel and
+sdist to PyPI, then verifies and qualifies the published PyPI release.
 
 ## H. Credentials and recovery
 
