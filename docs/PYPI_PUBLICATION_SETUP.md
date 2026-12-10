@@ -81,6 +81,10 @@ the API rejects reviewer configuration, use the repository settings page instead
 
 ## D. Trusted publishers
 
+Current state: the owner reported both trusted publishers configured on
+`2026-12-09`. Pending publisher settings are not exposed by the public PyPI API,
+so the first TestPyPI OIDC exchange is the authoritative field check.
+
 Create a pending publisher on [TestPyPI](https://test.pypi.org/manage/account/publishing/)
 and one on [PyPI](https://pypi.org/manage/account/publishing/).
 
@@ -146,8 +150,9 @@ Do not run either publication target until the owner has:
 2. Accepted the upstream dependency findings for `v1.0.0` (recorded
    `2026-12-09`).
 3. Confirmed both protected GitHub environments.
-4. Created both trusted publishers.
-5. Approved the `verify` run.
+4. Confirmed both trusted publishers (owner-attested configured `2026-12-09`).
+5. Approved the `verify` run (`48639502684`, passed `2026-12-09`).
+6. Explicitly authorized the TestPyPI publication.
 
 TestPyPI:
 

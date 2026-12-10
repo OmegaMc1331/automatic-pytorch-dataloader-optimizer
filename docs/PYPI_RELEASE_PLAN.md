@@ -3,11 +3,13 @@
 ## A. Current status
 
 `v1.0.0` is published on GitHub Releases and is not yet published on TestPyPI or
-PyPI. The `apdo` name was not found through either public JSON API, but ownership
-is unverified until the owner configures a trusted publisher.
+PyPI. The `apdo` name was not found through either public JSON API. The owner
+reports both trusted publishers configured, but pending settings are not
+publicly readable; ownership is verified at the first TestPyPI OIDC exchange.
 
 No upload credential is stored in the repository. Publication uses the manual
-`publish.yml` workflow and GitHub OIDC.
+`publish.yml` workflow and GitHub OIDC. The latest non-publishing verification
+run `48639502684` passed for the wheel, sdist, and every extra.
 
 ## B. Source of truth
 
@@ -27,9 +29,10 @@ The release artifacts are never rebuilt for publication.
 1. The owner accepts or corrects the sdist local-path warning recorded in
    `docs/PYPI_PUBLICATION_AUDIT.md`.
 2. The `testpypi` and `pypi` GitHub environments exist with required reviewers.
-3. TestPyPI and PyPI trusted publishers are configured for `publish.yml`.
+3. TestPyPI and PyPI trusted publishers are owner-attested configured for
+   `publish.yml`; the first OIDC exchange validates the exact fields.
 4. The non-publishing `verify` target passes isolated install and extras gates
-   and records dependency-audit findings.
+   and records dependency-audit findings (`48639502684`, passed).
 5. The owner reviews the dependency findings and explicitly authorizes TestPyPI
    publication.
 
@@ -104,7 +107,9 @@ the core package, unpinned install, sdist, and every extra.
 
 ## H. Decision
 
-No PyPI publication is currently authorized. Follow
+No publication is currently authorized. TestPyPI is ready for an explicit owner
+authorization request; PyPI remains blocked until TestPyPI publication and
+qualification pass, followed by a separate owner authorization. Follow
 `docs/PYPI_PUBLICATION_SETUP.md` for one-time controls,
 `docs/PYPI_PUBLICATION_AUDIT.md` for artifact evidence, and
 `docs/PYPI_PUBLICATION_REPORT.md` for current status.

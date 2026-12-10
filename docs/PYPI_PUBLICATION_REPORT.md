@@ -2,8 +2,8 @@
 
 ## A. Summary
 
-Status: publication preparation is complete locally, but no upload is authorized
-and no upload has occurred.
+Status: publication preparation is complete locally. TestPyPI authorization is
+pending, and no upload has occurred.
 
 | Item | Value |
 | --- | --- |
@@ -13,11 +13,11 @@ and no upload has occurred.
 | Source commit | `fed72d11df8af84e7beeda597d181a4a85cb38a5` |
 | TestPyPI status | `NOT_PUBLISHED` |
 | PyPI status | `NOT_PUBLISHED` |
-| Authorization status | `AWAITING_OWNER_APPROVAL` |
+| Authorization status | `AWAITING_TESTPYPI_AUTHORIZATION` |
 | Package-name ownership | `UNVERIFIED` |
 | GitHub environment protection | `CONFIGURED` |
-| Trusted publishers | `NOT_CONFIGURED` |
-| Verification workflow | `PASS` |
+| Trusted publishers | `OWNER_ATTESTED_CONFIGURED` |
+| Verification workflow | `PASS` (`48639502684`) |
 | Dependency audit | `FINDINGS` |
 | Owner risk decision | `ACCEPTED` |
 | Sdist path decision | `ACCEPTED` |
@@ -34,7 +34,7 @@ and no upload has occurred.
 | Workflow static validation | Pass | YAML parses and `actionlint` reports no errors |
 | GitHub environment protection | Pass | `testpypi` and `pypi` require owner review; deployments are restricted to `main` |
 | Local smoke qualification | Pass | Downloaded wheel installed outside the workspace; core and `integrations` reports passed on Windows |
-| Isolated Linux qualification | Pass | Workflow run `48350819095`; wheel, sdist, and all extras passed |
+| Isolated Linux qualification | Pass | Workflow run `48639502684`; wheel, sdist, and all extras passed |
 | TestPyPI publication | Not published | Owner authorization required |
 | PyPI publication | Not published | TestPyPI success and separate owner authorization required |
 
@@ -45,18 +45,20 @@ public Windows path. No corrective `v1.0.1` is planned for that warning.
 
 The owner also accepted the upstream PyTorch dependency findings for `v1.0.0`
 with the caveat documented below. The release artifacts must not be modified to
-work around the findings. Trusted publisher configuration remains pending, and
-no TestPyPI or PyPI publication is yet authorized.
+work around the findings. The owner reported both trusted publishers configured
+on `2026-12-09`; pending publisher settings are not exposed by the public PyPI
+API, so the first TestPyPI OIDC exchange is the authoritative field check. No
+TestPyPI or PyPI publication is yet authorized.
 
 ## C. Open gates
 
 | Gate | Status | Owner action |
 | --- | --- | --- |
 | Sdist local-path warning | Accepted | Exact `v1.0.0` accepted on `2026-12-09`; no corrective version |
-| Package-name ownership | Unverified | Create the trusted publisher from the owner's PyPI and TestPyPI accounts |
-| Trusted publishers | Not configured | Configure `publish.yml` for both indexes |
+| Package-name ownership | Unverified | Claimed at first TestPyPI upload; a pending publisher does not reserve the name |
+| Trusted publishers | Owner-attested configured | Public API cannot read pending settings; first OIDC exchange validates |
 | Dependency audit | Accepted owner risk | Upstream PyTorch findings accepted on `2026-12-09`; caveat documented |
-| TestPyPI authorization | Not granted | Review `verify` evidence, then approve |
+| TestPyPI authorization | Not granted | Review the final GO/NO-GO, then approve |
 | PyPI authorization | Not granted | Review TestPyPI evidence, then approve separately |
 
 The local-path finding is not a credential or private key. It is a warning
@@ -77,8 +79,8 @@ to PyPI.
 ## E. Isolated qualification
 
 Workflow run
-[`48350819095`](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48350819095)
-completed successfully for commit `4123f10ac8045c6c1c081fd5486498429091dd71`.
+[`48639502684`](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48639502684)
+completed successfully for commit `2c385a84e292bbdfdba843a3d9c4f063149612e9`.
 
 | Install | Result | Extra import check |
 | --- | --- | --- |
@@ -107,10 +109,11 @@ silently upgrade unrelated dependencies during artifact qualification.
 
 ## F. Publication sequence
 
-1. Owner configures trusted publishers and confirms the protected environments.
-2. Operator dispatches target `verify` with confirmation `VERIFY`.
-3. Owner reviews the isolated qualification and dependency-audit evidence.
-4. Owner explicitly authorizes TestPyPI.
+1. [Done] Owner configured the trusted publishers and confirmed the protected
+   environments.
+2. [Done] Operator dispatched target `verify` with confirmation `VERIFY`.
+3. [Done] Owner accepted the isolated qualification and dependency-audit evidence.
+4. [Pending] Owner explicitly authorizes TestPyPI.
 5. Operator dispatches target `testpypi` with confirmation `PUBLISH-TESTPYPI`.
 6. The `testpypi` environment deployment is approved.
 7. The workflow verifies and qualifies the published TestPyPI release.
@@ -138,7 +141,33 @@ download hashes, attestations, and clean-environment installs all pass.
 
 ## H. Current decision
 
-No publication is approved. The sdist and dependency decisions are recorded.
-The remaining owner action is to configure both trusted publishers. After that,
-explicit TestPyPI authorization is still required. TestPyPI authorization must
+TestPyPI is ready for an explicit owner authorization request. PyPI remains
+`NO-GO` until TestPyPI publication, index verification, and isolated
+qualification all pass, followed by a separate owner authorization. The sdist and
+dependency decisions are recorded. Trusted publisher settings are owner-attested
+configured; their exact values cannot be read through the public PyPI API, so the
+first OIDC token exchange is the authoritative check. TestPyPI authorization must
 remain separate from PyPI authorization.
+
+## I. TestPyPI preflight
+
+Last check: `2026-12-09`, `main`
+`2c385a84e292bbdfdba843a3d9c4f063149612e9`.
+
+| Control | Result |
+| --- | --- |
+| Release identity and immutable assets | Pass |
+| Distribution hashes and metadata | Pass |
+| Latest `verify` workflow `48639502684` | Pass for wheel, sdist, and all extras |
+| Protected `testpypi` environment | Pass; owner reviewer, `main` only, no admin bypass |
+| Workflow identity | Pass; `publish.yml`, OIDC, pinned publisher action |
+| Long-lived credentials or `skip-existing` | Absent |
+| Package name | HTTP `404` on both indexes; unclaimed but not reserved |
+| Trusted publisher fields | Owner-attested; first TestPyPI OIDC exchange validates |
+| Sdist local-path warning | Accepted for exact `v1.0.0` |
+| Dependency findings | Accepted upstream risk for exact `v1.0.0` |
+| TestPyPI upload | `NO-GO` until explicit owner authorization |
+| PyPI upload | `NO-GO` by instruction |
+
+Overall: **GO to request TestPyPI authorization**. There is no authorization yet,
+and no upload has occurred.

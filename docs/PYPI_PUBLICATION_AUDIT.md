@@ -53,8 +53,9 @@ pages returned HTTP `200` with a Fastly `Client Challenge`, which is not project
 evidence.
 
 Status: no public JSON project was found, but package-name ownership is not
-verified. A trusted publisher configured from the owner's PyPI account is the
-ownership check. A pending publisher does not reserve the name.
+verified. The owner reports the trusted publishers configured; the first
+TestPyPI OIDC exchange is the ownership check. A pending publisher does not
+reserve the name.
 
 ## F. Findings
 
@@ -78,18 +79,23 @@ The package name is absent from both public JSON APIs, but only the publishing
 account can confirm ownership through trusted publishing. If the name is taken,
 stop. Do not rename the project or publish under another name without approval.
 
-### F3. Trusted publishers are not configured
+### F3. Trusted publishers are owner-attested configured
 
 The `testpypi` and `pypi` GitHub environments were configured on `2026-12-09`
 with required reviewer `OmegaMc1331`, self-review prevention disabled, admin
-bypass disabled, and a `main` branch deployment policy. Trusted publishers must
-still be created separately on TestPyPI and PyPI with these values:
+bypass disabled, and a `main` branch deployment policy. The owner reported both
+TestPyPI and PyPI trusted publishers configured on `2026-12-09` with these
+values:
 
 - Project: `apdo`
 - Owner: `OmegaMc1331`
 - Repository: `automatic-pytorch-dataloader-optimizer`
 - Workflow: `publish.yml`
 - Environment: `testpypi` or `pypi`
+
+Pending trusted publisher settings are not exposed by the public PyPI API. The
+first TestPyPI OIDC token exchange is the authoritative field check. A mismatch
+must fail before upload; do not work around it with a token.
 
 ### F4. No publication has occurred
 
@@ -98,7 +104,7 @@ currently distributed only through GitHub Releases.
 
 ### F5. Upstream dependency audit findings
 
-Workflow run `48350819095` qualified the wheel, sdist, and every extra on Linux.
+Workflow run `48639502684` qualified the wheel, sdist, and every extra on Linux.
 All installs and APDO reports passed. The dependency audit exited with findings
 in the qualified PyTorch CPU environment:
 
@@ -120,12 +126,12 @@ release artifacts to work around the findings.
 | Metadata and entry point | Pass |
 | Archive content inspection | Pass with F1 warning; owner accepted exact `v1.0.0` |
 | Credential scan | Pass; no credential patterns found |
-| Package-name ownership | Unverified |
-| Trusted publishers | Not configured |
+| Package-name ownership | Unverified; pending publisher does not reserve the name |
+| Trusted publishers | Owner-attested configured; publicly unreadable, first OIDC check pending |
 | Environment protections | Configured; required reviewer and `main` branch policy |
 | TestPyPI publication | Not published |
 | PyPI publication | Not published |
-| Isolated Linux qualification | Pass; workflow run `48350819095` |
+| Isolated Linux qualification | Pass; workflow run `48639502684` |
 | Dependency audit of publication environments | Findings in upstream PyTorch dependencies; owner accepted risk |
 
 ## H. Commands used
