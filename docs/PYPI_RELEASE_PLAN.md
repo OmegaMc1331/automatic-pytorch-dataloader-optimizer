@@ -2,10 +2,11 @@
 
 ## A. Current status
 
-`v1.0.0` is published on GitHub Releases and TestPyPI. PyPI is not published.
-TestPyPI publication run `48644279926` passed, including JSON, hash, attestation,
-wheel, and sdist qualification. The `apdo` name is claimed on TestPyPI; PyPI
-ownership remains unverified.
+`v1.0.0` is published on GitHub Releases, TestPyPI, and PyPI. TestPyPI
+publication run `48644279926` passed, including JSON, hash, attestation, wheel,
+and sdist qualification. Production PyPI publication run `48837595966` passed
+with the same artifacts, plus unpinned and extras qualification. The `apdo` name
+is claimed on both indexes.
 
 No upload credential is stored in the repository. Publication uses the manual
 `publish.yml` workflow and GitHub OIDC. The non-publishing verification run
@@ -29,8 +30,8 @@ The release artifacts are never rebuilt for publication.
 1. The owner accepts or corrects the sdist local-path warning recorded in
    `docs/PYPI_PUBLICATION_AUDIT.md`.
 2. The `testpypi` and `pypi` GitHub environments exist with required reviewers.
-3. TestPyPI trusted publisher is verified by OIDC; PyPI remains owner-attested
-   configured for `publish.yml` until the first production exchange.
+3. TestPyPI and PyPI trusted publishers are verified by successful OIDC
+   exchanges for `publish.yml`.
 4. The non-publishing `verify` target passes isolated install and extras gates
    and records dependency-audit findings (`48639502684`, passed).
 5. TestPyPI publication and post-publication qualification pass
@@ -55,7 +56,7 @@ dependency audits. No upload occurs.
 ## E. TestPyPI sequence
 
 Completed on `2026-12-10` with run `48644279926`, after explicit owner
-authorization.
+authorization. This section is retained as the reproducible procedure.
 
 ```bash
 gh workflow run publish.yml \
@@ -84,7 +85,8 @@ from the downloaded and hash-verified distribution file.
 
 ## F. Production sequence
 
-After TestPyPI passes and the owner separately authorizes PyPI:
+Completed on `2026-12-11` with run `48837595966`, after explicit owner
+authorization:
 
 ```bash
 gh workflow run publish.yml \
@@ -94,10 +96,11 @@ gh workflow run publish.yml \
   -f confirmation=PUBLISH-PYPI
 ```
 
-The `pypi` environment requires manual approval. The workflow verifies the
-existing TestPyPI release, uploads the same wheel and sdist to PyPI, verifies the
-PyPI JSON, hashes, metadata, attestations, and runs clean-environment installs for
-the core package, unpinned install, sdist, and every extra.
+The `pypi` environment required manual approval. The workflow verified the
+existing TestPyPI release, uploaded the same wheel and sdist to PyPI, verified
+the PyPI JSON, hashes, metadata, and attestations, and ran clean-environment
+installs for the core package, unpinned install, sdist, and every extra. Do not
+republish `1.0.0`; use a new version for any correction.
 
 ## G. Failure and yank policy
 
@@ -110,9 +113,8 @@ the core package, unpinned install, sdist, and every extra.
 
 ## H. Decision
 
-TestPyPI publication is complete and verified. PyPI is not authorized and must
-not be dispatched until the owner separately reviews the TestPyPI evidence and
-grants explicit production authorization. Follow
-`docs/PYPI_PUBLICATION_SETUP.md` for one-time controls,
-`docs/PYPI_PUBLICATION_AUDIT.md` for artifact evidence, and
-`docs/PYPI_PUBLICATION_REPORT.md` for current status.
+TestPyPI and PyPI publication are complete and verified for the immutable
+`v1.0.0` artifacts. Follow `docs/PYPI_PUBLICATION_SETUP.md` for one-time
+controls, `docs/PYPI_PUBLICATION_AUDIT.md` for artifact and provenance evidence,
+and `docs/PYPI_PUBLICATION_REPORT.md` for current status. Future corrections use
+a new version and repeat the full gate sequence.

@@ -81,11 +81,12 @@ the API rejects reviewer configuration, use the repository settings page instead
 
 ## D. Trusted publishers
 
-Current state: the owner reported both trusted publishers configured on
-`2026-12-09`. The successful TestPyPI upload on `2026-12-10` verified the
-TestPyPI fields through OIDC. PyPI fields remain owner-attested because pending
-publisher settings are not exposed by the public PyPI API; the first PyPI OIDC
-exchange is the production check.
+Current state: both trusted publishers are verified. The successful TestPyPI
+upload on `2026-12-10` verified the TestPyPI fields through OIDC. The successful
+production upload on `2026-12-11` verified the PyPI fields through OIDC. The PyPI
+provenance identifies repository `OmegaMc1331/automatic-pytorch-dataloader-optimizer`,
+workflow `.github/workflows/publish.yml`, ref `refs/heads/main`, environment
+`pypi`, and run `48837595966`.
 
 Create a pending publisher on [TestPyPI](https://test.pypi.org/manage/account/publishing/)
 and one on [PyPI](https://pypi.org/manage/account/publishing/).
@@ -146,23 +147,24 @@ environment snapshots, and dependency audits.
 ## G. Publication sequence
 
 TestPyPI is complete: run `48644279926` passed, including index verification and
-published wheel/sdist qualification.
+published wheel/sdist qualification. Production PyPI is also complete: run
+`48837595966` passed, including index verification and published wheel, sdist,
+unpinned, and extras qualification.
 
-Do not run the PyPI target until the owner has:
+The conditions for the completed production release were:
 
-1. Accepted the sdist local-path warning for exact `v1.0.0` (recorded
+1. Accepted sdist local-path warning for exact `v1.0.0` (recorded
    `2026-12-09`).
-2. Accepted the upstream dependency findings for `v1.0.0` (recorded
-   `2026-12-09`).
+2. Accepted upstream dependency findings for `v1.0.0` (recorded `2026-12-09`).
 3. Confirmed both protected GitHub environments.
-4. Confirmed both trusted publishers (TestPyPI verified by OIDC; PyPI
-   owner-attested `2026-12-09`).
+4. Verified both trusted publishers.
 5. Approved the `verify` run (`48639502684`, passed `2026-12-09`).
 6. Completed and verified TestPyPI publication (`48644279926`, passed
    `2026-12-10`).
-7. Explicitly authorized the PyPI publication.
+7. Explicitly authorized and approved the PyPI publication (`48837595966`,
+   passed `2026-12-11`).
 
-PyPI:
+The production command used was:
 
 ```bash
 gh workflow run publish.yml \
@@ -172,10 +174,9 @@ gh workflow run publish.yml \
   -f confirmation=PUBLISH-PYPI
 ```
 
-The workflow pauses at the `pypi` environment. Approve only after the TestPyPI
-release has passed and the owner has separately authorized PyPI. The production
-job verifies the existing TestPyPI release before uploading the same wheel and
-sdist to PyPI, then verifies and qualifies the published PyPI release.
+The workflow paused at the `pypi` environment and uploaded the same immutable
+wheel and sdist to PyPI. It then verified and qualified the published PyPI
+release. Do not dispatch `pypi` again for `1.0.0`; PyPI filenames are immutable.
 
 ## H. Credentials and recovery
 

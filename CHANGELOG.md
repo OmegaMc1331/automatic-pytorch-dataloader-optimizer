@@ -12,6 +12,9 @@ All notable changes to this project are documented in this file.
 - v1.0.0 training, economic, 20-run stress, and two-rank distributed evidence
   bundle under `benchmarks/evidence-v1.0.0/`.
 - v1.0.0 baseline audit and collective-safety reports.
+- PyPI publication of `apdo==1.0.0` on `2026-12-11` through GitHub OIDC trusted
+  publishing. The published wheel and sdist match the immutable GitHub release
+  hashes and have verified, subject-matched attestations.
 
 ### Changed
 
@@ -44,9 +47,9 @@ All notable changes to this project are documented in this file.
   0.0547, so the initial configuration was retained. The `cpu-heavy` economics
   result confirmed a +312.5% sustained loader gain but remained not profitable
   after lifecycle costs.
-- TestPyPI publication completed and passed verification on 2026-12-10.
-  PyPI publication is not authorized and `apdo` ownership remains unverified on
-  PyPI.
+- TestPyPI publication completed and passed verification on 2026-12-10;
+  production PyPI publication completed and passed verification on 2026-12-11.
+  The `apdo` name is claimed on both indexes for `1.0.0`.
 
 ## [0.9.1] - 2026-12-08
 

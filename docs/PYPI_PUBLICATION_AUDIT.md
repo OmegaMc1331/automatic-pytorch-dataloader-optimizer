@@ -7,7 +7,7 @@ to TestPyPI and PyPI. It records authorization status but does not itself
 authorize an upload. The release is the source of truth; publication must not
 rebuild or replace its assets.
 
-Audit date: `2026-12-10`.
+Audit date: `2026-12-11`.
 
 ## B. Release identity
 
@@ -50,14 +50,13 @@ Both distributions were downloaded from the GitHub release and matched
 At release time on `2026-12-08`, `https://pypi.org/pypi/apdo/json` and
 `https://test.pypi.org/pypi/apdo/json` both returned HTTP `404`.
 
-After the authorized upload on `2026-12-10`,
-`https://test.pypi.org/pypi/apdo/json` returns HTTP `200` for `apdo==1.0.0`.
-`https://pypi.org/pypi/apdo/json` still returns HTTP `404`.
+After the authorized TestPyPI upload on `2026-12-10`, the TestPyPI JSON returned
+HTTP `200` for `apdo==1.0.0`. After the authorized production upload on
+`2026-12-11`, `https://pypi.org/pypi/apdo/1.0.0/json` returns HTTP `200`.
 
-Status: TestPyPI ownership is claimed by the owner's trusted publisher and
-verified by the successful OIDC exchange. PyPI ownership remains unverified
-until the first production upload. A pending publisher does not reserve the
-name.
+Status: `apdo` ownership is claimed on both indexes by the owner's trusted
+publisher and verified by successful OIDC exchanges. A pending publisher does
+not reserve the name; the completed uploads are the ownership evidence.
 
 ## F. Findings
 
@@ -75,13 +74,12 @@ fail the release. On `2026-12-09` the owner accepted this known public path for
 the exact `v1.0.0` artifacts. No corrective release is planned for this warning.
 The `v1.0.0` assets must not be modified.
 
-### F2. PyPI package-name ownership is unverified
+### F2. PyPI package-name ownership is verified
 
 TestPyPI ownership is claimed and verified by the published `apdo==1.0.0`
-release. The PyPI JSON API still returns HTTP `404`; only the production
-publishing account can confirm PyPI ownership through trusted publishing. If the
-name is taken, stop. Do not rename the project or publish under another name
-without approval.
+release. Production PyPI ownership is claimed and verified by the successful
+`apdo==1.0.0` OIDC upload. The PyPI JSON API returns HTTP `200` for the release.
+No name conflict occurred.
 
 ### F3. Trusted publishers
 
@@ -97,19 +95,23 @@ trusted publishers configured on `2026-12-09` with these values:
 - Environment: `testpypi` or `pypi`
 
 The successful TestPyPI upload on `2026-12-10` verified the TestPyPI fields
-through OIDC. PyPI fields remain owner-attested because pending settings are not
-exposed by the public API; the first PyPI OIDC exchange is the production check.
-A mismatch must fail before upload; do not work around it with a token.
+through OIDC. The successful production upload on `2026-12-11` verified the PyPI
+fields through OIDC. The PyPI provenance certificate names repository
+`OmegaMc1331/automatic-pytorch-dataloader-optimizer`, workflow
+`.github/workflows/publish.yml`, ref `refs/heads/main`, environment `pypi`, and
+run `48837595966`. A mismatch must fail before upload; do not work around it
+with a token.
 
-### F4. TestPyPI published; PyPI not published
+### F4. TestPyPI and PyPI published
 
-TestPyPI run `48644279926` published `apdo==1.0.0` after owner approval. The
-published wheel and sdist match the GitHub release hashes and have
-subject-matched attestations. The published wheel and sdist both installed and
-ran in isolated qualification jobs.
+TestPyPI run `48644279926` published `apdo==1.0.0` after owner approval. PyPI run
+`48837595966` published the same wheel and sdist after separate owner approval.
+Both indexes report matching hashes and subject-matched attestations. The
+published PyPI wheel, sdist, unpinned install, and every extra passed isolated
+qualification jobs.
 
-No PyPI upload has occurred. The release remains distributed through GitHub
-Releases and TestPyPI. PyPI publication is not authorized.
+No artifact was rebuilt for publication. The release remains distributed through
+GitHub Releases, TestPyPI, and PyPI.
 
 ### F5. Upstream dependency audit findings
 
@@ -135,13 +137,16 @@ release artifacts to work around the findings.
 | Metadata and entry point | Pass |
 | Archive content inspection | Pass with F1 warning; owner accepted exact `v1.0.0` |
 | Credential scan | Pass; no credential patterns found |
-| Package-name ownership | TestPyPI claimed; PyPI unverified |
-| Trusted publishers | TestPyPI verified by OIDC; PyPI owner-attested |
+| Package-name ownership | TestPyPI and PyPI claimed |
+| Trusted publishers | TestPyPI and PyPI verified by OIDC |
 | Environment protections | Configured; required reviewer and `main` branch policy |
 | TestPyPI publication | Published and verified; run `48644279926` |
-| PyPI publication | Not published; not authorized |
+| PyPI publication | Published and verified; run `48837595966` |
 | Isolated Linux qualification | Pass; workflow run `48639502684` |
 | Published TestPyPI qualification | Pass; wheel and sdist |
+| Published PyPI qualification | Pass; wheel, sdist, unpinned, and all extras |
+| PyPI provenance identity | Pass; expected repo, workflow, `main`, and `pypi` environment |
+| PyPI DSSE signatures | Pass; both envelopes verified with their certificates |
 | Dependency audit of publication environments | Findings in upstream PyTorch dependencies; owner accepted risk |
 
 ## H. Commands used

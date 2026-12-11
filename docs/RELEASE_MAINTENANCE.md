@@ -23,6 +23,8 @@
 10. Publish the same wheel and sdist to PyPI after separate authorization.
 11. Verify the PyPI JSON, hashes, metadata, attestations, and installs.
 12. Update the README and release notes only after PyPI verification passes.
+13. Record the PyPI run, index JSON, hashes, provenance identity, and
+    installation results in the publication report.
 
 The workflow supports only `workflow_dispatch` from `main`. Do not add push or tag
 triggers that bypass environment approval.
@@ -83,6 +85,9 @@ configurations before the next publication.
 - Publisher action:
   `pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086`
 - Required approvals: separate TestPyPI and PyPI authorizations
+- `1.0.0` status: published and verified on GitHub, TestPyPI, and PyPI
+- TestPyPI run: `48644279926`
+- Production PyPI run: `48837595966`
 
 See `docs/PYPI_PUBLICATION_SETUP.md` for the one-time setup and
 `docs/PYPI_PUBLICATION_REPORT.md` for the current publication status.

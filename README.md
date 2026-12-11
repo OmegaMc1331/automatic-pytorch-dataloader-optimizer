@@ -1,6 +1,7 @@
 # Automatic PyTorch DataLoader Optimizer
 
 [![CI](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/apdo.svg)](https://pypi.org/project/apdo/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
@@ -57,18 +58,24 @@ APDO runs the real loader, records repeated measurements, validates the search r
 
 ## Installation
 
-v1.0.0 is distributed through GitHub Releases as the first stable release for the documented scope. PyPI publication has not been verified yet; use the GitHub release until `docs/PYPI_PUBLICATION_REPORT.md` records a verified PyPI release.
+`apdo` 1.0.0 is available on [PyPI](https://pypi.org/project/apdo/1.0.0/) for the documented scope. Install the exact release with:
 
 ```bash
-pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
+pip install apdo==1.0.0
 ```
 
 Optional framework adapters:
 
 ```bash
-pip install "apdo[lightning] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
-pip install "apdo[transformers] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
-pip install "apdo[integrations] @ git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
+pip install "apdo[lightning]==1.0.0"
+pip install "apdo[transformers]==1.0.0"
+pip install "apdo[integrations]==1.0.0"
+```
+
+The immutable GitHub release remains available for reproducible source installs:
+
+```bash
+pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
 ```
 
 For development from a clone:
