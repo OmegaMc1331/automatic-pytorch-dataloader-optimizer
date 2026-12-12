@@ -227,18 +227,54 @@ def _spawn_contract_worker(queue) -> None:
     queue.put(payload)
 
 
+def _compile_fn(source: str, name: str, filename: str = "<test>"):
+    namespace: dict[str, object] = {}
+    exec(compile(source, filename, "exec"), namespace)
+    return namespace[name]
+
+
 def test_code_digest_equalities_and_differences() -> None:
     assert _code_digest(_simple_a.__code__) == _code_digest(_simple_b.__code__)
-    assert _code_digest(_nested_a.__code__) == _code_digest(_nested_b.__code__)
-    assert _code_digest(_deep_nested_a.__code__) == _code_digest(_deep_nested_b.__code__)
-    assert _code_digest(_comp_a.__code__) == _code_digest(_comp_b.__code__)
-    assert _code_digest(_gen_a.__code__) == _code_digest(_gen_b.__code__)
-    assert _code_digest(_lambda_a.__code__) == _code_digest(_lambda_b.__code__)
+
+    nested_src = "def factory():\n    def step(batch):\n        return batch * 2\n    return step\n"
+    nested_diff_src = (
+        "def factory():\n    def step(batch):\n        return batch * 3\n    return step\n"
+    )
+    deep_src = (
+        "def factory():\n"
+        "    def outer(scale):\n"
+        "        def inner(batch):\n"
+        "            return batch + scale\n"
+        "        return inner\n"
+        "    return outer\n"
+    )
+    comp_src = "def fn(items):\n    return [item * 2 for item in items if item > 0]\n"
+    gen_src = "def fn(items):\n    return sum(item + 1 for item in items)\n"
+    lambda_src = "def fn():\n    return lambda x: x + 5\n"
+
+    assert _code_digest(_compile_fn(nested_src, "factory", "/a.py").__code__) == _code_digest(
+        _compile_fn(nested_src, "factory", "/b.py").__code__
+    )
+    assert _code_digest(_compile_fn(deep_src, "factory", "/a.py").__code__) == _code_digest(
+        _compile_fn(deep_src, "factory", "/b.py").__code__
+    )
+    assert _code_digest(_compile_fn(comp_src, "fn", "/a.py").__code__) == _code_digest(
+        _compile_fn(comp_src, "fn", "/b.py").__code__
+    )
+    assert _code_digest(_compile_fn(gen_src, "fn", "/a.py").__code__) == _code_digest(
+        _compile_fn(gen_src, "fn", "/b.py").__code__
+    )
+    assert _code_digest(_compile_fn(lambda_src, "fn", "/a.py").__code__) == _code_digest(
+        _compile_fn(lambda_src, "fn", "/b.py").__code__
+    )
     assert _code_digest(_frozenset_a.__code__) == _code_digest(_frozenset_b.__code__)
     fs_first = _simple_a.__code__.replace(co_consts=(frozenset([1, 2, "alpha", (3, 4), None]),))
     fs_second = _simple_a.__code__.replace(co_consts=(frozenset([None, (3, 4), "alpha", 2, 1]),))
     assert _code_digest(fs_first) == _code_digest(fs_second)
 
+    assert _code_digest(_compile_fn(nested_src, "factory").__code__) != _code_digest(
+        _compile_fn(nested_diff_src, "factory").__code__
+    )
     assert _code_digest(_nested_a.__code__) != _code_digest(_nested_different.__code__)
     assert _code_digest(_args_standard.__code__) != _code_digest(_args_posonly.__code__)
     assert _code_digest(_args_standard.__code__) != _code_digest(_args_kwonly.__code__)
