@@ -385,7 +385,16 @@ jobs:
           "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip install \
             "torch==2.15.0" \
             --index-url https://download.pytorch.org/whl/cpu
+          python benchmarks/wait_pypi_simple.py \
+            --index-url https://test.pypi.org \
+            --manifest integrity/manifest.json \
+            --timeout-s 180 \
+            --interval-s 10 \
+            --min-consecutive-hits 2 \
+            --pip-python "$RUNNER_TEMP/testpypi-wheel/bin/python" \
+            --output integrity/testpypi-simple-visible.json
           "$RUNNER_TEMP/testpypi-wheel/bin/python" -m pip install \
+            --no-cache-dir \
             --index-url https://test.pypi.org/simple/ \
             --no-deps \
             --only-binary=:all: \
@@ -587,8 +596,10 @@ jobs:
           python benchmarks/wait_pypi_simple.py \
             --index-url https://pypi.org \
             --manifest published/integrity/manifest.json \
-            --timeout-s 120 \
-            --interval-s 5
+            --timeout-s 180 \
+            --interval-s 10 \
+            --min-consecutive-hits 2 \
+            --pip-python "$RUNNER_TEMP/apdo-env/bin/python"
       - name: Install published package
         shell: bash
         run: |
@@ -597,10 +608,10 @@ jobs:
           INSTALL="${{ matrix.install }}"
           PYTHON="$RUNNER_TEMP/apdo-env/bin/python"
           case "$INSTALL" in
-            core) "$PYTHON" -m pip install "apdo==${VERSION}" ;;
-            unpinned) "$PYTHON" -m pip install apdo ;;
-            sdist) "$PYTHON" -m pip install --no-deps "published/downloads/apdo-${VERSION}.tar.gz" ;;
-            *) "$PYTHON" -m pip install "apdo[${INSTALL}]==${VERSION}" ;;
+            core) "$PYTHON" -m pip install --no-cache-dir "apdo==${VERSION}" ;;
+            unpinned) "$PYTHON" -m pip install --no-cache-dir apdo ;;
+            sdist) "$PYTHON" -m pip install --no-cache-dir --no-deps "published/downloads/apdo-${VERSION}.tar.gz" ;;
+            *) "$PYTHON" -m pip install --no-cache-dir "apdo[${INSTALL}]==${VERSION}" ;;
           esac
           "$PYTHON" -m pip check
           "$RUNNER_TEMP/apdo-env/bin/apdo" --version

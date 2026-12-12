@@ -63,16 +63,29 @@ All notable changes to this project are documented in this file.
 ### Verified highlights
 
 - External Project C (`thuml/Time-Series-Library`, `ETTm1`, `DLinear`,
-  predeclared 15-epoch horizon): optimization cost reduced `-78.78%`
-  (`717.77 s -> 152.28 s`), confirmed `num_workers=0` (`10/10` valid pairs),
-  yielding **`+61.60 s` observed `NET_POSITIVE` savings** across 3 independent
-  alternating 15-epoch training pairs (`366.99 s -> 153.11 s`; observed
-  break-even reduced from `36.15` to `10.68` epochs).
+  predeclared 15-epoch horizon): with `recommendation_policy="performance"`,
+  optimization cost dropped `-78.78%` (`717.77 s -> 152.28 s` vs `v1.0.0`),
+  confirming and adopting `num_workers=0` (`10/10` valid pairs) and yielding
+  **`+61.60 s` observed `NET_POSITIVE` savings** across 3 independent
+  alternating 15-epoch training pairs (`366.99 s -> 153.11 s`; projected
+  break-even derived from measurements reduced from `36.15` to `10.68` epochs).
+  Under `recommendation_policy="profitable"` on loader-only full-epoch runs
+  (`202.98 s` / `221.63 s`), `num_workers=0` was statistically confirmed
+  (`10/10`) but rejected as `retained_unprofitable` (`adoption_benefit = 0 s`).
 - External Project B (`bert-base-cased`, RTX 4060, `mode="training"`):
-  compute-bound early stopping reduced optimization cost `-87.05%`
-  (`823.69 s -> 106.67 s`).
+  compute-bound early stopping completed in `106.67 s` (`-87.05%` vs `v1.0.0`'s
+  `823.69 s`, noting that `v1.1.0` ran `mode="training"` on `1,024`
+  deterministic tokenized pairs rather than `v1.0.0`'s `3,668`-example GLUE MRPC
+  loader-only campaign).
+- External Project A (`kuangliu/pytorch-cifar`, `ResNet18`, CIFAR-10): emitted
+  capped-window (`64/391`) and sustained-divergence warnings (`573.26 s`,
+  `-27.72%` vs `v1.0.0`); no new independent `ResNet18` training pairs were
+  executed, so the `v1.0.0` capped loader-only regression is not claimed to be
+  resolved without user opt-in to `max_batches=None` or `mode="training"` with
+  a `dataloader_factory`.
 - External Project D (`Lightning` MNIST `optimize_datamodule`): optimization
-  cost reduced `-72.02%` (`762.22 s -> 213.28 s`).
+  cost reduced `-72.02%` vs `v1.0.0` (`762.22 s -> 213.28 s`), retaining
+  `num_workers=0`.
 - Controlled 20-run stress suite: `20/20` passed with `all_cleanup_verified=True`.
 
 ### Known limitations
@@ -82,6 +95,8 @@ All notable changes to this project are documented in this file.
   completion gate) because 11 `num_workers=2` spawns alone require `~125–150 s`;
   `v1.1.0` stops early at `32.42 s` (`0 s` overrun) rather than exhausting the
   full budget.
+- External qualification baselines are compared against archived `v1.0.0`
+  measurements rather than an exhaustive four-project `v1.0.1` rerun.
 - Multi-GPU NCCL qualification, multi-node distributed support, and FSDP /
   DeepSpeed remain out of scope (`v1.2.0`+).
 - TestPyPI and PyPI publication for `1.1.0` require separate explicit owner
