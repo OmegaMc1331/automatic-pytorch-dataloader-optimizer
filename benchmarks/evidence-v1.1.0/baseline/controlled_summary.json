@@ -1,0 +1,284 @@
+{
+  "apdo_version": "1.1.0",
+  "part1": {
+    "budget": {
+      "adaptive_budget_20s": {
+        "actual_wall_s": 19.9616,
+        "best_config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "overrun_s": 0.0,
+        "pruned_count": 0,
+        "requested_budget_s": 20.0,
+        "valid_pairs": 0,
+        "validation_reserved_s": 0.0,
+        "validation_status": "not_possible"
+      },
+      "adaptive_budget_45s": {
+        "actual_wall_s": 41.6243,
+        "best_config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "overrun_s": 0.0,
+        "pruned_count": 0,
+        "requested_budget_s": 45.0,
+        "valid_pairs": 0,
+        "validation_reserved_s": 0.0,
+        "validation_status": "not_possible"
+      },
+      "efficient_budget_20s": {
+        "actual_wall_s": 21.4107,
+        "best_config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "overrun_s": 1.4104219999862835,
+        "pruned_count": 1,
+        "requested_budget_s": 20.0,
+        "valid_pairs": 0,
+        "validation_reserved_s": 0.0,
+        "validation_status": "not_possible"
+      },
+      "efficient_budget_45s": {
+        "actual_wall_s": 36.0374,
+        "best_config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "overrun_s": 0.0,
+        "pruned_count": 4,
+        "requested_budget_s": 45.0,
+        "valid_pairs": 8,
+        "validation_reserved_s": 29.828880449337845,
+        "validation_status": "confirmed"
+      }
+    },
+    "candidate_pruning": {
+      "cpu_heavy_efficient": {
+        "best_config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 4
+        },
+        "false_pruned_multiworker": false,
+        "pruned_candidates": 0,
+        "search_candidate": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 4
+        },
+        "validation_status": "confirmed",
+        "wall_s": 81.1437
+      },
+      "nw0_dominant_adaptive": {
+        "best_config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "improvement_percent": 50028.17277124151,
+        "measured_candidates": 6,
+        "net_savings_s": 91.00131016249361,
+        "profitability_status": "profitable",
+        "pruned_candidates": 0,
+        "reported_duration_s": 73.256,
+        "strategy": "adaptive",
+        "total_trials": 12,
+        "valid_pairs": 8,
+        "validation_status": "confirmed",
+        "wall_s": 73.2606
+      },
+      "nw0_dominant_efficient": {
+        "best_config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "improvement_percent": 60878.321762523185,
+        "measured_candidates": 2,
+        "net_savings_s": 107.96874053803185,
+        "profitability_status": "profitable",
+        "pruned_candidates": 4,
+        "reported_duration_s": 34.5084,
+        "strategy": "efficient",
+        "total_trials": 4,
+        "valid_pairs": 8,
+        "validation_status": "confirmed",
+        "wall_s": 34.5132
+      },
+      "nw0_dominant_grid": {
+        "best_config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "improvement_percent": 45890.85994297652,
+        "measured_candidates": 9,
+        "net_savings_s": 42.91474968758121,
+        "profitability_status": "profitable",
+        "pruned_candidates": 0,
+        "reported_duration_s": 114.1895,
+        "strategy": "grid",
+        "total_trials": 18,
+        "valid_pairs": 8,
+        "validation_status": "confirmed",
+        "wall_s": 114.1942
+      }
+    }
+  },
+  "part2": {
+    "compute_bound": {
+      "adaptive_baseline": {
+        "best_config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "classification": "compute_bound",
+        "validation_status": "regression",
+        "wall_s": 94.094
+      },
+      "cost_reduction_percent": 97.14,
+      "efficient_early_stop": {
+        "best_config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "classification": "compute_bound",
+        "data_wait_fraction": 0.01064280177665591,
+        "early_stop": {
+          "estimated_remaining_cost_s": 39.592058324758625,
+          "explanation": "Training-aware baseline diagnostics indicate a compute-bound workload (data wait 1.1%, max plausible loader speedup 1.1% < 5.0% min_improvement); stopping further multi-worker search and retaining the baseline configuration.",
+          "incurred_cost_s": 2.6880367000121623,
+          "is_heuristic": true,
+          "max_plausible_gross_savings_s": 0.011436853235782186,
+          "reason": "compute_bound_diagnostic",
+          "should_stop": true
+        },
+        "pruned_count": 2,
+        "wall_s": 2.6884
+      }
+    },
+    "diagnostic_overhead_ms": 0.0493,
+    "lifecycle": {
+      "absolute_error_s": 0.00129,
+      "capped_batches": 8,
+      "full_epoch_batches": 32,
+      "measured_full_epoch_s": 0.02983,
+      "projected_first_epoch_s": 0.02853,
+      "projection": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 8 measured batches to 32 epoch batches (25.0% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.25,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 32,
+        "fixed_setup_s": 0.002236399974208325,
+        "is_projected": true,
+        "measured_batches": 8,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 339075072,
+        "planned_epochs": 5,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 0.028533764324882735,
+        "projected_full_epoch_throughput": 35904.67557951336,
+        "projected_horizon_duration_s": 0.14490522159862199,
+        "projected_subsequent_epoch_s": 0.028533764324882735,
+        "shutdown_s": 1.1500087566673756e-06,
+        "steady_batch_s": 0.0008867714287979262,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.0010427000233903527
+      },
+      "relative_error_percent": 4.34
+    },
+    "persistent_workers": {
+      "persistent_workers_false": {
+        "assumptions": [],
+        "config": {
+          "num_workers": 1,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "coverage_ratio": 1.0,
+        "evidence": "measured_multi_epoch",
+        "expected_batches": 8,
+        "fixed_setup_s": 0.002694699971470982,
+        "is_projected": false,
+        "measured_batches": 8,
+        "measured_epochs": 2,
+        "memory_retained_bytes": 339648512,
+        "planned_epochs": 10,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 2.7825473000120837,
+        "projected_full_epoch_throughput": 92.08209479971529,
+        "projected_horizon_duration_s": 28.49523915007012,
+        "projected_subsequent_epoch_s": 2.8566663500096183,
+        "shutdown_s": 0.3582600499794353,
+        "steady_batch_s": 0.002839885714430628,
+        "worker_pids_persisted": false,
+        "worker_startup_s": 2.404391449992545
+      },
+      "persistent_workers_true": {
+        "assumptions": [],
+        "config": {
+          "num_workers": 1,
+          "persistent_workers": true,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "coverage_ratio": 1.0,
+        "evidence": "measured_multi_epoch",
+        "expected_batches": 8,
+        "fixed_setup_s": 0.3478345499315765,
+        "is_projected": false,
+        "measured_batches": 8,
+        "measured_epochs": 2,
+        "memory_retained_bytes": 339648512,
+        "planned_epochs": 10,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 2.4238456500170287,
+        "projected_full_epoch_throughput": 105.74071116086549,
+        "projected_horizon_duration_s": 2.967785250162706,
+        "projected_subsequent_epoch_s": 0.02178945002378896,
+        "shutdown_s": 0.0,
+        "steady_batch_s": 0.002812778573050829,
+        "worker_pids_persisted": true,
+        "worker_startup_s": 2.404145350010367
+      }
+    }
+  },
+  "python": "3.14.5",
+  "stress": {
+    "all_cleanup_verified": true,
+    "failures": 0,
+    "runs": 20,
+    "successes": 20
+  },
+  "torch": "2.14.0+cu130"
+}

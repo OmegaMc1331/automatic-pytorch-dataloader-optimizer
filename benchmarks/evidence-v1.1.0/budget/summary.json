@@ -1,0 +1,62 @@
+{
+  "adaptive_budget_20s": {
+    "actual_wall_s": 19.9616,
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "overrun_s": 0.0,
+    "pruned_count": 0,
+    "requested_budget_s": 20.0,
+    "valid_pairs": 0,
+    "validation_reserved_s": 0.0,
+    "validation_status": "not_possible"
+  },
+  "adaptive_budget_45s": {
+    "actual_wall_s": 41.6243,
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "overrun_s": 0.0,
+    "pruned_count": 0,
+    "requested_budget_s": 45.0,
+    "valid_pairs": 0,
+    "validation_reserved_s": 0.0,
+    "validation_status": "not_possible"
+  },
+  "efficient_budget_20s": {
+    "actual_wall_s": 21.4107,
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "overrun_s": 1.4104219999862835,
+    "pruned_count": 1,
+    "requested_budget_s": 20.0,
+    "valid_pairs": 0,
+    "validation_reserved_s": 0.0,
+    "validation_status": "not_possible"
+  },
+  "efficient_budget_45s": {
+    "actual_wall_s": 36.0374,
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "overrun_s": 0.0,
+    "pruned_count": 4,
+    "requested_budget_s": 45.0,
+    "valid_pairs": 8,
+    "validation_reserved_s": 29.828880449337845,
+    "validation_status": "confirmed"
+  }
+}

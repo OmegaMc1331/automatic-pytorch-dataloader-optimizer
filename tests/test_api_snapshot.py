@@ -61,8 +61,12 @@ print(json.dumps(payload, sort_keys=True))
     assert payload["top_level_all"] == [
         "BENCHMARK_PROTOCOL_VERSION",
         "CACHE_POLICIES",
+        "EARLY_STOP_REASONS",
+        "PRUNING_REASONS",
+        "RECOMMENDATION_POLICIES",
         "SEARCH_STRATEGIES",
         "VALIDATION_STATUSES",
+        "WORKLOAD_CLASSES",
         "ApdoError",
         "BenchmarkError",
         "BenchmarkSettings",
@@ -77,7 +81,9 @@ print(json.dumps(payload, sort_keys=True))
         "ConfigurationError",
         "CycleMetrics",
         "DatasetError",
+        "EarlyStopDecision",
         "FingerprintError",
+        "FullEpochProjection",
         "IntegrationError",
         "IntegrationUnavailableError",
         "UnsupportedIntegrationError",
@@ -100,6 +106,7 @@ print(json.dumps(payload, sort_keys=True))
         "TrainingStepFactory",
         "ValidationObservation",
         "ValidationResult",
+        "WorkloadDiagnostic",
         "StabilityReport",
         "StabilityRun",
         "StabilitySummary",
@@ -151,6 +158,8 @@ print(json.dumps(payload, sort_keys=True))
         "cache_directory",
         "sample_count_fn",
         "progress",
+        "recommendation_policy",
+        "early_stopping",
     ]
     assert payload["optimize_distributed"] == [
         "dataloader",
@@ -217,6 +226,8 @@ def test_public_defaults_dataclasses_exceptions_cli_and_integrations_match_v1_0(
     assert opt_defaults["cache_policy"] == "off"
     assert opt_defaults["time_budget_s"] is None
     assert opt_defaults["validation"] is True
+    assert opt_defaults["recommendation_policy"] == "performance"
+    assert opt_defaults["early_stopping"] is None
 
     dist_defaults = {
         name: param.default
@@ -239,7 +250,8 @@ def test_public_defaults_dataclasses_exceptions_cli_and_integrations_match_v1_0(
         "persistent_workers",
     ]
     assert "initial_config" in {f.name for f in dataclasses.fields(apdo.BenchmarkSettings)}
-    assert not hasattr(apdo.OptimizationResult, "initial_config")
+    assert hasattr(apdo.OptimizationResult, "initial_config")
+    assert hasattr(apdo.OptimizationResult, "validated_config")
     for attr in (
         "best_config",
         "fastest_config",

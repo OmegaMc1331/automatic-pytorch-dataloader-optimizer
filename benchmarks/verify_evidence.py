@@ -30,6 +30,16 @@ V1_DOCUMENTS = (
     "distributed_two_rank.json",
     "stress20.json",
 )
+V110_DOCUMENTS = (
+    "candidate-pruning/nw0_dominant_grid.json",
+    "candidate-pruning/nw0_dominant_adaptive.json",
+    "candidate-pruning/nw0_dominant_efficient.json",
+    "candidate-pruning/cpu_heavy_efficient.json",
+    "budget/efficient_budget_45s.json",
+    "compute-bound/compute_bound_efficient.json",
+    "compute-bound/compute_bound_adaptive.json",
+    "stress/stress20.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -166,7 +176,75 @@ def _check_stress(path: Path, payload: dict[str, Any], errors: list[str]) -> Non
             errors.append(f"{path}: stress run {record.get('run')} has an invalid duration")
 
 
-def verify_evidence(root: Path, required: Sequence[str] = REQUIRED_DOCUMENTS) -> list[str]:
+def _check_v110_report(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    _check_report(path, payload, errors)
+    _check_profitability(path, payload.get("profitability") or {}, errors)
+
+    trace = payload.get("search_trace") or {}
+    stages = trace.get("stages") or []
+    recalc_measured = sum(
+        1
+        for stage in stages
+        for cand in stage.get("candidates") or ()
+        if cand.get("status") in {"screened", "promoted", "not_promoted", "finalist", "validated"}
+    )
+    if trace.get("measured_count") != recalc_measured:
+        errors.append(
+            f"{path}: search_trace.measured_count={trace.get('measured_count')} "
+            f"!= recalculated {recalc_measured}"
+        )
+    pruned = trace.get("pruned_candidates") or []
+    if trace.get("pruned_count") != len(pruned):
+        errors.append(
+            f"{path}: search_trace.pruned_count={trace.get('pruned_count')} != {len(pruned)}"
+        )
+    for item in pruned:
+        if item.get("measured_rounds") != 0 or item.get("selection_value") is not None:
+            errors.append(f"{path}: pruned candidate has fabricated measurement values")
+
+    val = payload.get("validation") or {}
+    obs = val.get("observations") or []
+    valid_obs = [item for item in obs if item.get("valid") is True]
+    if val.get("completed_pairs") != len(obs):
+        errors.append(
+            f"{path}: validation.completed_pairs={val.get('completed_pairs')} != {len(obs)}"
+        )
+    if val.get("valid_pairs") != len(valid_obs):
+        errors.append(
+            f"{path}: validation.valid_pairs={val.get('valid_pairs')} != {len(valid_obs)}"
+        )
+    if val.get("status") == "confirmed" and val.get("valid_pairs", 0) < 8:
+        errors.append(f"{path}: confirmed status with fewer than 8 valid pairs")
+
+    budget = payload.get("budget") or {}
+    budget_s = budget.get("budget_s")
+    elapsed_s = budget.get("elapsed_s")
+    overrun_s = budget.get("budget_overrun_s")
+    if isinstance(budget_s, (int, float)) and isinstance(elapsed_s, (int, float)):
+        expected_overrun = max(0.0, elapsed_s - budget_s)
+        if isinstance(overrun_s, (int, float)) and abs(overrun_s - expected_overrun) > 1e-3:
+            errors.append(
+                f"{path}: budget_overrun_s={overrun_s} != "
+                f"max(0, elapsed - budget)={expected_overrun}"
+            )
+
+    prof = payload.get("profitability") or {}
+    gross = prof.get("gross_future_savings_s")
+    cost = prof.get("optimization_cost_s")
+    net = prof.get("net_savings_s")
+    if (
+        all(isinstance(v, (int, float)) for v in (gross, cost, net))
+        and abs((gross - cost) - net) > 1e-3
+    ):
+        errors.append(f"{path}: net_savings_s={net} != gross({gross}) - cost({cost})")
+
+
+def verify_evidence(
+    root: Path,
+    required: Sequence[str] = REQUIRED_DOCUMENTS,
+    *,
+    release: str = "v1.0.0",
+) -> list[str]:
     errors: list[str] = []
     for relative in required:
         path = root / relative
@@ -176,8 +254,10 @@ def verify_evidence(root: Path, required: Sequence[str] = REQUIRED_DOCUMENTS) ->
         payload = _load(path, errors)
         if payload is None:
             continue
-        if relative == "stress20.json":
+        if relative.endswith("stress20.json"):
             _check_stress(path, payload, errors)
+        elif release == "v1.1.0" and isinstance(payload, dict):
+            _check_v110_report(path, payload, errors)
         elif relative == "distributed_four_rank.json":
             _check_four_rank(path, payload, errors)
         elif relative == "distributed_two_rank.json":
@@ -205,7 +285,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0"),
+        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0"),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -213,9 +293,11 @@ def main() -> int:
         required = REQUIRED_DOCUMENTS
     elif args.release == "v0.9.1":
         required = V091_DOCUMENTS
+    elif args.release == "v1.1.0":
+        required = V110_DOCUMENTS
     else:
         required = V1_DOCUMENTS
-    errors = verify_evidence(args.evidence_directory, required)
+    errors = verify_evidence(args.evidence_directory, required, release=args.release)
     if errors:
         for error in errors:
             print(error)

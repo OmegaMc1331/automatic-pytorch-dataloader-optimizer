@@ -1,6 +1,37 @@
 # APDO Migration Guide
 
-## A. v1.0.0 to v1.0.1
+## A. v1.0.1 to v1.1.0
+
+`v1.1.0` is a backward-compatible minor release focused on search efficiency,
+dynamic validation budget reservation, full-epoch lifecycle projections,
+training-aware compute-bound diagnostics, and profitability-aware
+recommendations.
+
+- **Zero breaking changes**: All `v1.0.1` call sites, defaults
+  (`search_strategy="grid"`, `selection_metric="sustained"`,
+  `validation_policy="minimum"`, `recommendation_policy="performance"`),
+  statistical gates, JSON schema (`5`), benchmark protocol (`6.0`),
+  distributed protocol (`1.5`), and integration protocol (`2`) remain intact.
+- **Opt-in `v1.1.0` capabilities**:
+  - Pass `search_strategy="efficient"` to enable baseline-first screening,
+    conservative multi-worker pruning, and early dynamic validation budget
+    reservation.
+  - Pass `recommendation_policy="profitable"` alongside `planned_epochs` to
+    adopt a statistically confirmed candidate only when modeled net savings
+    (including the conservative bound) are positive over the declared horizon.
+  - Pass `early_stopping=True` (enabled automatically for
+    `search_strategy="efficient"`) to stop compute-bound training searches
+    early without weakening validation guarantees.
+  - Access `result.initial_config` directly as a read-only alias for
+    `result.settings.initial_config`, and inspect `result.validated_config`,
+    `result.economically_preferred_config`, `result.adoption_decision`,
+    `result.workload_diagnostic`, `result.lifecycle_projection`, and
+    `result.early_stop`.
+- **Distributed note**: `optimize_distributed` continues to use protocol `1.5`
+  and supports `search_strategy="grid"` and `"adaptive"` only; passing
+  `search_strategy="efficient"` in distributed mode raises `ConfigurationError`.
+
+## B. v1.0.0 to v1.0.1
 
 v1.0.1 is a strictly corrective, backward-compatible patch release. No stable
 public function, class, default value, CLI flag, or statistical guarantee is

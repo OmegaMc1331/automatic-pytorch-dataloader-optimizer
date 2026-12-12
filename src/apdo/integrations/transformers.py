@@ -188,7 +188,9 @@ def optimize_training_arguments(
     )
     recommended = result.best_config
     pending_updates = _training_argument_updates(training_args, recommended, supported_fields)
-    updates = pending_updates if result.validation.confirmed else {}
+    updates = (
+        pending_updates if result.validation.confirmed and recommended != original_config else {}
+    )
     changes = [
         {
             "setting": DATALOADER_ARGUMENT_FIELDS[change["setting"]],

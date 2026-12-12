@@ -1,0 +1,27 @@
+{
+  "apdo_version": "1.1.0",
+  "capped64_loader_efficient": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": true,
+      "prefetch_factor": null
+    },
+    "duration_s": 573.26,
+    "measured_candidates": 6,
+    "pruned_candidates": 6,
+    "validation_status": "confirmed",
+    "vs_v100_opt_cost_reduction_percent": 27.72,
+    "warnings_observed": [
+      "capped window 64/391 (16.4%) amortized representativeness warning",
+      "sustained (-49.5%) vs amortized (+389.1%) material divergence warning"
+    ]
+  },
+  "commit": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+  "license": "MIT",
+  "project": "Project A - kuangliu/pytorch-cifar (CIFAR-10, ResNet18)",
+  "training_mode_finding": {
+    "status": "rejected_by_reproducibility_guard",
+    "reason": "RandomCrop and RandomHorizontalFlip on DataLoader yield partial reproducibility status; mode='training' requires an explicit dataloader_factory for random dataset transforms."
+  }
+}

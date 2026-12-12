@@ -22,7 +22,6 @@ from apdo.config import (
     BENCHMARK_PROTOCOL_VERSION,
     CACHE_POLICIES,
     MAX_BENCHMARK_EPOCHS,
-    SEARCH_STRATEGIES,
     SELECTION_METRICS,
     TIMING_PROFILES,
     VALIDATION_POLICIES,
@@ -1041,8 +1040,12 @@ def _validate_arguments(
         not isinstance(time_budget_s, float | int) or time_budget_s <= 0
     ):
         raise ConfigurationError("time_budget_s must be positive or None")
-    if search_strategy not in SEARCH_STRATEGIES:
-        raise ConfigurationError(f"search_strategy must be one of {SEARCH_STRATEGIES}")
+    if search_strategy not in ("grid", "adaptive"):
+        raise ConfigurationError(
+            "distributed mode supports search_strategy='grid' or 'adaptive' only; "
+            "single-node efficient search and profitability policies are not supported "
+            "in distributed mode"
+        )
     _check_positive(planned_epochs, "planned_epochs")
     _check_positive(planned_sessions, "planned_sessions")
     validate_cache_policy(cache_policy)

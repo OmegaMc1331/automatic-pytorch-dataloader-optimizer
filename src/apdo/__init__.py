@@ -7,6 +7,7 @@ from apdo.config import (
     BENCHMARK_PROTOCOL_VERSION,
     CACHE_POLICIES,
     COMPARABILITY_POLICIES,
+    RECOMMENDATION_POLICIES,
     SEARCH_STRATEGIES,
     SELECTION_METRICS,
     TIMING_PROFILES,
@@ -26,6 +27,7 @@ from apdo.errors import (
     UnsupportedIntegrationError,
 )
 from apdo.isolation import ReproducibilityInfo
+from apdo.lifecycle import FullEpochProjection
 from apdo.loader import LoaderFactory, LoaderSource, LoaderTemplate
 from apdo.metrics import MetricsSummary
 from apdo.optimizer import optimize
@@ -33,7 +35,7 @@ from apdo.order import RoundOrder
 from apdo.profitability import ProfitabilityEstimate
 from apdo.report import OptimizationResult
 from apdo.resources import EnvironmentInfo, GpuInfo
-from apdo.search import SearchTrace
+from apdo.search import PRUNING_REASONS, SearchTrace
 from apdo.stability import StabilityReport, StabilityRun, StabilitySummary, evaluate_stability
 from apdo.training import TrainingStepFactory
 from apdo.validation import (
@@ -41,12 +43,22 @@ from apdo.validation import (
     ValidationObservation,
     ValidationResult,
 )
+from apdo.workload import (
+    EARLY_STOP_REASONS,
+    WORKLOAD_CLASSES,
+    EarlyStopDecision,
+    WorkloadDiagnostic,
+)
 
 __all__ = [
     "BENCHMARK_PROTOCOL_VERSION",
     "CACHE_POLICIES",
+    "EARLY_STOP_REASONS",
+    "PRUNING_REASONS",
+    "RECOMMENDATION_POLICIES",
     "SEARCH_STRATEGIES",
     "VALIDATION_STATUSES",
+    "WORKLOAD_CLASSES",
     "ApdoError",
     "BenchmarkError",
     "BenchmarkSettings",
@@ -61,7 +73,9 @@ __all__ = [
     "ConfigurationError",
     "CycleMetrics",
     "DatasetError",
+    "EarlyStopDecision",
     "FingerprintError",
+    "FullEpochProjection",
     "IntegrationError",
     "IntegrationUnavailableError",
     "UnsupportedIntegrationError",
@@ -84,6 +98,7 @@ __all__ = [
     "TrainingStepFactory",
     "ValidationObservation",
     "ValidationResult",
+    "WorkloadDiagnostic",
     "StabilityReport",
     "StabilityRun",
     "StabilitySummary",

@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from apdo.metrics import MetricsSummary, PassMetrics, bootstrap_mean_ci, mean
+from apdo.metrics import MetricsSummary, PassMetrics, bootstrap_mean_ci, mean, median
 
 PROFITABILITY_STATUSES = (
     "profitable",
@@ -57,13 +57,16 @@ class ProfitabilityEstimate:
     break_even_sessions: float | None = None
     lifecycle_evidence: str = "unavailable"
     assumptions: tuple[str, ...] = ()
+    is_projected_epoch: bool = False
+    economic_uncertainty: str = "unavailable"
+    paired_statistics: dict[str, Any] | None = None
 
     @property
     def profitable(self) -> bool:
         return self.status == "profitable"
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "status": self.status,
             "scope": self.scope,
             "baseline_epoch_s": self.baseline_epoch_s,
@@ -83,10 +86,15 @@ class ProfitabilityEstimate:
             "break_even_min_epochs": self.break_even_min_epochs,
             "break_even_sessions": self.break_even_sessions,
             "lifecycle_evidence": self.lifecycle_evidence,
+            "is_projected_epoch": self.is_projected_epoch,
+            "economic_uncertainty": self.economic_uncertainty,
             "assumptions": list(self.assumptions),
             "validation_status": self.validation_status,
             "reason": self.reason,
         }
+        if self.paired_statistics is not None:
+            payload["paired_statistics"] = self.paired_statistics
+        return payload
 
     def summary(self) -> str:
         if self.status == "not_evaluated":
@@ -125,6 +133,8 @@ def estimate_profitability(
     scope: str = "loader",
     paired_observations: Sequence[Any] | None = None,
     distributed: bool = False,
+    expected_batches: int | None = None,
+    allow_projected_epoch: bool = False,
 ) -> ProfitabilityEstimate:
     cost = max(0.0, float(optimization_cost_s))
     if planned_sessions < 1:
@@ -218,6 +228,8 @@ def estimate_profitability(
         epochs=epochs,
         planned_epochs=planned_epochs,
         planned_sessions=planned_sessions,
+        expected_batches=expected_batches,
+        allow_projected_epoch=allow_projected_epoch,
     )
     if profiles is None:
         return _estimate(
@@ -236,7 +248,16 @@ def estimate_profitability(
             lifecycle_evidence="unavailable",
         )
 
-    baseline_future, optimized_future, savings, evidence, assumptions, deltas = profiles
+    (
+        baseline_future,
+        optimized_future,
+        savings,
+        evidence,
+        assumptions,
+        deltas,
+        is_projected,
+        paired_stats,
+    ) = profiles
     horizon_epochs = planned_epochs * planned_sessions
     gross = baseline_future - optimized_future
     net = gross - cost
@@ -253,6 +274,7 @@ def estimate_profitability(
         deltas=deltas,
     )
 
+    uncertainty = _economic_uncertainty(gross, savings, is_projected=is_projected)
     if gross <= 0.0:
         status = "not_profitable"
         reason = "the validated recommendation did not reduce modeled lifecycle duration"
@@ -289,6 +311,9 @@ def estimate_profitability(
         assumptions=assumptions,
         validation_status=validation_status,
         reason=reason,
+        is_projected_epoch=is_projected,
+        economic_uncertainty=uncertainty,
+        paired_statistics=paired_stats,
     )
 
 
@@ -300,6 +325,8 @@ def _lifecycle_profiles(
     epochs: int,
     planned_epochs: int,
     planned_sessions: int,
+    expected_batches: int | None = None,
+    allow_projected_epoch: bool = False,
 ) -> (
     tuple[
         float,
@@ -308,6 +335,8 @@ def _lifecycle_profiles(
         str,
         tuple[str, ...],
         tuple[float, float, float],
+        bool,
+        dict[str, Any] | None,
     ]
     | None
 ):
@@ -315,18 +344,32 @@ def _lifecycle_profiles(
         baseline_futures: list[float] = []
         optimized_futures: list[float] = []
         savings: list[float] = []
+        relative_gains: list[float] = []
         baseline_profiles: list[LifecycleProfile] = []
         candidate_profiles: list[LifecycleProfile] = []
         evidence: set[str] = set()
         assumptions: list[str] = []
+        any_projected = False
         for pair in paired_observations:
             baseline_pass, candidate_pass = _pair_passes(pair)
             if baseline_pass is None or candidate_pass is None:
                 continue
-            baseline_profile = _profile_from_pass(baseline_pass, planned_epochs)
-            candidate_profile = _profile_from_pass(candidate_pass, planned_epochs)
+            baseline_profile = _profile_from_pass(
+                baseline_pass,
+                planned_epochs,
+                expected_batches=expected_batches,
+                allow_projected_epoch=allow_projected_epoch,
+            )
+            candidate_profile = _profile_from_pass(
+                candidate_pass,
+                planned_epochs,
+                expected_batches=expected_batches,
+                allow_projected_epoch=allow_projected_epoch,
+            )
             if baseline_profile is None or candidate_profile is None:
                 continue
+            if not baseline_profile.full_epoch or not candidate_profile.full_epoch:
+                any_projected = True
             baseline_duration = baseline_profile.session_duration(planned_epochs)
             candidate_duration = candidate_profile.session_duration(planned_epochs)
             if planned_sessions > 1:
@@ -335,6 +378,8 @@ def _lifecycle_profiles(
             baseline_futures.append(baseline_duration)
             optimized_futures.append(candidate_duration)
             savings.append(baseline_duration - candidate_duration)
+            if candidate_duration > 0.0:
+                relative_gains.append((baseline_duration / candidate_duration - 1.0) * 100.0)
             baseline_profiles.append(baseline_profile)
             candidate_profiles.append(candidate_profile)
             evidence.add(baseline_profile.evidence)
@@ -344,18 +389,19 @@ def _lifecycle_profiles(
         if not savings:
             return None
         savings_ci: tuple[float, ...] | None = None
-        if len(savings) >= 2:
+        if len(savings) >= 2 and not any_projected:
             savings_ci = bootstrap_mean_ci(
                 savings,
                 confidence=0.95,
                 resamples=2000,
                 seed=0,
             )
-        label = (
-            "conditional_single_epoch"
-            if "conditional_single_epoch" in evidence
-            else "paired_validation"
-        )
+        if "projected_full_epoch" in evidence:
+            label = "projected_full_epoch"
+        elif "conditional_single_epoch" in evidence:
+            label = "conditional_single_epoch"
+        else:
+            label = "paired_validation"
         deltas = (
             mean([item.fixed_setup_s for item in baseline_profiles])
             - mean([item.fixed_setup_s for item in candidate_profiles]),
@@ -364,13 +410,28 @@ def _lifecycle_profiles(
             mean([item.subsequent_epoch_s for item in baseline_profiles])
             - mean([item.subsequent_epoch_s for item in candidate_profiles]),
         )
+        mean_base = mean(baseline_futures)
+        mean_opt = mean(optimized_futures)
+        paired_stats = {
+            "pair_count": len(savings),
+            "mean_paired_diff_s": mean(savings),
+            "median_paired_diff_s": median(savings),
+            "diff_of_medians_s": median(baseline_futures) - median(optimized_futures),
+            "median_relative_improvement_percent": (
+                median(relative_gains) if relative_gains else None
+            ),
+            "aggregate_duration_ratio": (mean_base / mean_opt if mean_opt > 0.0 else None),
+            "is_projected_epoch": any_projected,
+        }
         return (
-            mean(baseline_futures),
-            mean(optimized_futures),
+            mean_base,
+            mean_opt,
             savings_ci,
             label,
             tuple(dict.fromkeys(assumptions)),
             deltas,
+            any_projected,
+            paired_stats,
         )
 
     baseline_profile = _profile_from_summary(baseline_summary, epochs, planned_epochs)
@@ -396,6 +457,8 @@ def _lifecycle_profiles(
             baseline_profile.first_epoch_s - optimized_profile.first_epoch_s,
             baseline_profile.subsequent_epoch_s - optimized_profile.subsequent_epoch_s,
         ),
+        False,
+        None,
     )
 
 
@@ -411,10 +474,14 @@ def _pair_passes(pair: Any) -> tuple[PassMetrics | None, PassMetrics | None]:
     return None, None
 
 
-def _profile_from_pass(metrics: PassMetrics, planned_epochs: int) -> LifecycleProfile | None:
-    if not metrics.full_epoch or not metrics.cycles:
-        return None
-    if any(not cycle.full_epoch for cycle in metrics.cycles):
+def _profile_from_pass(
+    metrics: PassMetrics,
+    planned_epochs: int,
+    *,
+    expected_batches: int | None = None,
+    allow_projected_epoch: bool = False,
+) -> LifecycleProfile | None:
+    if not metrics.cycles:
         return None
     total = metrics.total_elapsed_s
     if total is None or not math.isfinite(total) or total <= 0.0:
@@ -422,6 +489,52 @@ def _profile_from_pass(metrics: PassMetrics, planned_epochs: int) -> LifecyclePr
     walls = [cycle.cycle_wall_s for cycle in metrics.cycles]
     if any(not math.isfinite(value) or value <= 0.0 for value in walls):
         return None
+
+    full = metrics.full_epoch and all(cycle.full_epoch for cycle in metrics.cycles)
+    if not full:
+        if not allow_projected_epoch:
+            return None
+        resolved_expected = expected_batches or metrics.expected_batches
+        if resolved_expected is None or resolved_expected < 2:
+            return None
+        first_cycle = metrics.cycles[0]
+        if first_cycle.batches < 2:
+            return None
+        fixed = max(0.0, total - sum(walls))
+        steady_batch = first_cycle.duration_s / max(1, first_cycle.batches - 1)
+        if not math.isfinite(steady_batch) or steady_batch < 0.0:
+            return None
+        first_startup = max(0.0, first_cycle.iterator_init_s + first_cycle.first_batch_s)
+        first = (
+            first_startup
+            + steady_batch * (resolved_expected - 1)
+            + max(0.0, first_cycle.shutdown_s)
+        )
+        if len(metrics.cycles) >= 2:
+            sub_walls = []
+            for cycle in metrics.cycles[1:]:
+                c_steady = cycle.duration_s / max(1, cycle.batches - 1)
+                c_start = max(0.0, cycle.iterator_init_s + cycle.first_batch_s)
+                sub_walls.append(
+                    c_start + c_steady * (resolved_expected - 1) + max(0.0, cycle.shutdown_s)
+                )
+            subsequent = sum(sub_walls) / len(sub_walls)
+        else:
+            subsequent = first
+        return LifecycleProfile(
+            fixed_setup_s=fixed,
+            first_epoch_s=first,
+            subsequent_epoch_s=subsequent,
+            measured_epochs=len(metrics.cycles),
+            full_epoch=False,
+            evidence="projected_full_epoch",
+            assumptions=(
+                f"Projected from a capped {first_cycle.batches}/{resolved_expected}-batch window "
+                "using measured steady per-batch latency plus startup and shutdown; not an "
+                "empirical full-epoch measurement.",
+            ),
+        )
+
     fixed = max(0.0, total - sum(walls))
     first = walls[0]
     assumptions: tuple[str, ...] = ()
@@ -505,6 +618,26 @@ def _break_even(
     return max(1.0, epochs), max(1, math.ceil(epochs)), break_even_sessions
 
 
+def _economic_uncertainty(
+    gross: float,
+    savings_ci: tuple[float, ...] | None,
+    *,
+    is_projected: bool,
+) -> str:
+    if is_projected:
+        return "high"
+    if savings_ci is None:
+        return "unavailable"
+    width = savings_ci[1] - savings_ci[0]
+    scale = max(abs(gross), 1e-6)
+    rel = width / scale
+    if rel <= 0.25:
+        return "low"
+    if rel <= 0.75:
+        return "moderate"
+    return "high"
+
+
 def _estimate(
     *,
     status: str,
@@ -529,6 +662,9 @@ def _estimate(
     break_even_sessions: float | None = None,
     lifecycle_evidence: str = "unavailable",
     assumptions: tuple[str, ...] = (),
+    is_projected_epoch: bool = False,
+    economic_uncertainty: str = "unavailable",
+    paired_statistics: dict[str, Any] | None = None,
 ) -> ProfitabilityEstimate:
     if saved_per_epoch_s is None and baseline_epoch_s is not None and optimized_epoch_s is not None:
         saved_per_epoch_s = baseline_epoch_s - optimized_epoch_s
@@ -555,6 +691,9 @@ def _estimate(
         break_even_sessions=break_even_sessions,
         lifecycle_evidence=lifecycle_evidence,
         assumptions=assumptions,
+        is_projected_epoch=is_projected_epoch,
+        economic_uncertainty=economic_uncertainty,
+        paired_statistics=paired_statistics,
     )
 
 

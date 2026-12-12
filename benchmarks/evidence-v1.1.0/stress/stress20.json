@@ -1,0 +1,211 @@
+{
+  "all_cleanup_verified": true,
+  "failures": 0,
+  "parent_rss_end_bytes": 338894848,
+  "parent_rss_peak_bytes": 338894848,
+  "parent_rss_start_bytes": 338718720,
+  "records": [
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.7727,
+      "error": null,
+      "parent_rss_bytes": 338763776,
+      "remaining_child_pids": [],
+      "run": 1,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 7.9908,
+      "error": null,
+      "parent_rss_bytes": 338792448,
+      "remaining_child_pids": [],
+      "run": 2,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 7.9288,
+      "error": null,
+      "parent_rss_bytes": 338792448,
+      "remaining_child_pids": [],
+      "run": 3,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 7.9361,
+      "error": null,
+      "parent_rss_bytes": 338792448,
+      "remaining_child_pids": [],
+      "run": 4,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.4,
+      "error": null,
+      "parent_rss_bytes": 338792448,
+      "remaining_child_pids": [],
+      "run": 5,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.5309,
+      "error": null,
+      "parent_rss_bytes": 338812928,
+      "remaining_child_pids": [],
+      "run": 6,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 38.1785,
+      "error": null,
+      "parent_rss_bytes": 338812928,
+      "remaining_child_pids": [],
+      "run": 7,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.4224,
+      "error": null,
+      "parent_rss_bytes": 338812928,
+      "remaining_child_pids": [],
+      "run": 8,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 8.0461,
+      "error": null,
+      "parent_rss_bytes": 338812928,
+      "remaining_child_pids": [],
+      "run": 9,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 8.0233,
+      "error": null,
+      "parent_rss_bytes": 338812928,
+      "remaining_child_pids": [],
+      "run": 10,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 8.3529,
+      "error": null,
+      "parent_rss_bytes": 338812928,
+      "remaining_child_pids": [],
+      "run": 11,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.4875,
+      "error": null,
+      "parent_rss_bytes": 338821120,
+      "remaining_child_pids": [],
+      "run": 12,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.4217,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 13,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 38.0919,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 14,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.8331,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 15,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 8.0126,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 16,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.5151,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 17,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 8.0259,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 18,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 8.0046,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 19,
+      "success": true
+    },
+    {
+      "best_config": "num_workers=0, pin_memory=False",
+      "cleanup_verified": true,
+      "duration_s": 37.7361,
+      "error": null,
+      "parent_rss_bytes": 338894848,
+      "remaining_child_pids": [],
+      "run": 20,
+      "success": true
+    }
+  ],
+  "runs": 20,
+  "successes": 20
+}

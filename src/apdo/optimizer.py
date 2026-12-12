@@ -20,7 +20,7 @@ from apdo.benchmark import (
     benchmark_rounds,
     benchmark_source,
 )
-from apdo.budget import BudgetController, estimate_validation_budget
+from apdo.budget import BudgetController
 from apdo.cache import (
     CACHE_POLICIES,
     ConfigCache,
@@ -32,6 +32,7 @@ from apdo.config import (
     BENCHMARK_MODES,
     BENCHMARK_PROTOCOL_VERSION,
     MAX_BENCHMARK_EPOCHS,
+    RECOMMENDATION_POLICIES,
     SEARCH_STRATEGIES,
     SELECTION_METRICS,
     TIMING_PROFILES,
@@ -41,6 +42,7 @@ from apdo.config import (
 )
 from apdo.diagnostics import multiworker_failure_warning
 from apdo.errors import BenchmarkError, ConfigurationError, DatasetError
+from apdo.lifecycle import compare_lifecycle_projections, project_measurement_lifecycle
 from apdo.loader import (
     LoaderFactory,
     LoaderSource,
@@ -55,16 +57,27 @@ from apdo.metrics import (
     selection_value,
 )
 from apdo.order import RoundOrder
-from apdo.profitability import estimate_profitability
+from apdo.profitability import ProfitabilityEstimate, estimate_profitability
 from apdo.report import OptimizationResult
 from apdo.resources import available_cpu_count, collect_environment
-from apdo.search import adaptive_worker_counts, build_search_trace
+from apdo.search import (
+    SearchCandidate,
+    adaptive_worker_counts,
+    build_search_trace,
+    make_pruned_candidate,
+    should_prune_multiworker_family,
+)
 from apdo.training import TrainingStepFactory
 from apdo.validation import (
     ValidationObservation,
     ValidationResult,
     analyze_validation,
     final_configuration,
+)
+from apdo.workload import (
+    EarlyStopDecision,
+    diagnose_workload,
+    evaluate_early_stop,
 )
 
 MATERIAL_BAND = 0.95
@@ -131,6 +144,8 @@ def optimize(
     cache_directory: str | Path | None = None,
     sample_count_fn: Callable[[Any], int] | None = None,
     progress: Callable[[str], None] | None = None,
+    recommendation_policy: str = "performance",
+    early_stopping: bool | None = None,
 ) -> OptimizationResult:
     warmup_runs = _positive_int(warmup_runs, "warmup_runs")
     repetitions = _positive_int(repetitions, "repetitions")
@@ -152,6 +167,13 @@ def optimize(
     time_budget = _positive_float(time_budget_s, "time_budget_s")
     if search_strategy not in SEARCH_STRATEGIES:
         raise ConfigurationError(f"search_strategy must be one of {SEARCH_STRATEGIES}")
+    if recommendation_policy not in RECOMMENDATION_POLICIES:
+        raise ConfigurationError(f"recommendation_policy must be one of {RECOMMENDATION_POLICIES}")
+    if early_stopping is not None and not isinstance(early_stopping, bool):
+        raise ConfigurationError("early_stopping must be a boolean or None")
+    effective_early_stopping = (
+        search_strategy == "efficient" if early_stopping is None else early_stopping
+    )
     if cache_policy not in CACHE_POLICIES:
         raise ConfigurationError(f"cache_policy must be one of {CACHE_POLICIES}")
     if cache_key is not None:
@@ -290,6 +312,8 @@ def optimize(
         planned_sessions=planned_sessions,
         cache_policy=cache_policy,
         cache_key=cache_key,
+        recommendation_policy=recommendation_policy,
+        early_stopping=effective_early_stopping,
     )
 
     cache = ConfigCache(cache_directory) if cache_policy != "off" else None
@@ -337,6 +361,16 @@ def optimize(
             "Selection uses total-trial amortized throughput, including loader construction, "
             "worker startup, epoch transitions, and cleanup."
         )
+        if not plan.full_epoch and plan.expected_batches > 0:
+            coverage = plan.batches / plan.expected_batches
+            if coverage < 0.5:
+                warnings.append(
+                    f"selection_metric='amortized' is running on a capped window of "
+                    f"{plan.batches}/{plan.expected_batches} batches ({coverage * 100.0:.1f}% "
+                    "of a full epoch); worker startup cost is over-weighted relative to a "
+                    "full epoch. Use max_batches=None or mode='training' when evaluating "
+                    "full-epoch GPU-overlapped workloads."
+                )
     if comparability_policy == "strict" and sample_fingerprint_fn is None:
         warnings.append(
             "Strict comparability requires a sample_fingerprint_fn; without one, sample "
@@ -350,9 +384,29 @@ def optimize(
 
     max_ram_bytes = int(max_ram_value * 1_000_000_000) if max_ram_value is not None else None
     pin_options = _pin_options(resolved_device)
-    worker_counts = _build_worker_counts(resolved_max_workers, cpu_count)
-    if search_strategy == "adaptive":
+    full_worker_counts = _build_worker_counts(resolved_max_workers, cpu_count)
+    worker_counts = list(full_worker_counts)
+    pruned_candidates: list[SearchCandidate] = []
+    if search_strategy in {"adaptive", "efficient"}:
         worker_counts = list(adaptive_worker_counts(worker_counts))
+        if search_strategy == "efficient":
+            for omitted_workers in full_worker_counts:
+                if omitted_workers not in worker_counts:
+                    for pin_memory in pin_options:
+                        pruned_candidates.append(
+                            make_pruned_candidate(
+                                LoaderConfig(
+                                    num_workers=omitted_workers,
+                                    pin_memory=pin_memory,
+                                    prefetch_factor=2 if omitted_workers > 0 else None,
+                                    persistent_workers=False,
+                                ),
+                                phase="worker_scan",
+                                pruning_reason="low_expected_utility",
+                                detail="omitted from efficient screening worker grid",
+                                selection_metric=selection_metric,
+                            )
+                        )
     stage_one = _stage_one_configs(worker_counts, pin_options, initial_config)
     cached_config = cache_lookup.entry.recommended_config if cache_hit and cache_lookup else None
     direct_revalidation = cache_policy == "revalidate" and cached_config is not None
@@ -367,7 +421,9 @@ def optimize(
     stage_total = 3 if mode == "training" else 2
     search_epochs = 1 if mode == "training" else resolved_epochs
     screening_rounds = (
-        min(2, effective_rounds) if search_strategy == "adaptive" else effective_rounds
+        min(2, effective_rounds)
+        if search_strategy in {"adaptive", "efficient"}
+        else effective_rounds
     )
     if search_strategy == "adaptive":
         warnings.append(
@@ -375,172 +431,41 @@ def optimize(
             "worker finalist; the selected candidate still requires fresh independent "
             "validation."
         )
-    stage_one_result = _run_stage(
-        source=source,
-        configs=stage_one,
-        phase="worker_scan",
-        progress=progress,
-        device=resolved_device,
-        plan=plan,
-        warmup_rounds=warmup_runs,
-        rounds=screening_rounds,
-        max_ram_bytes=max_ram_bytes,
-        seed=seed,
-        deadline=deadline,
-        stage_number=1,
-        stage_total=stage_total,
-        epochs=search_epochs,
-        timing_profile=timing_profile,
-        comparability_policy=comparability_policy,
-        fingerprint_fn=sample_fingerprint_fn,
-        budget=budget,
-        budget_category="search",
-    )
-    measurements = list(stage_one_result.measurements)
-    orders = list(stage_one_result.orders)
-    if direct_revalidation:
-        stage_one_name = "cache_revalidation"
-    elif search_strategy == "adaptive":
-        stage_one_name = "screening"
-    else:
-        stage_one_name = "worker_scan"
-    search_stages: list[tuple[str, StageResult]] = [(stage_one_name, stage_one_result)]
-    budget_exhausted = stage_one_result.budget_exhausted
-    stage_one_successes = [item for item in measurements if item.succeeded]
-    if not stage_one_successes:
-        detail = "\n".join(_failure_lines(measurements))
-        raise BenchmarkError("No DataLoader configuration completed successfully.\n" + detail)
-
-    baseline = next(
-        (item for item in stage_one_successes if item.config == initial_config),
-        None,
-    )
-    if baseline is None:
-        failed_baseline = next(
-            (item for item in measurements if item.config == initial_config),
-            None,
-        )
-        detail = ""
-        if failed_baseline is not None:
-            detail = f"\n  {failed_baseline.error_type}: {failed_baseline.error_message}"
-        raise BenchmarkError(
-            "The initial DataLoader configuration failed, so APDO cannot establish a "
-            "safe fallback baseline." + detail
+    elif search_strategy == "efficient":
+        warnings.append(
+            "Efficient search uses baseline diagnostics, conservative multi-worker "
+            "pruning, and dynamic validation budget reservation; any non-baseline "
+            "recommendation still requires fresh independent validation."
         )
 
-    validation_budget_s = estimate_validation_budget(
-        budget.estimated_next_trial_s
-        or (baseline.summary.median_total_elapsed_s if baseline.summary is not None else None),
-        validation_rounds=validation_rounds_used,
-        warmup_runs=warmup_runs,
-    )
+    early_stop_decision: EarlyStopDecision | None = None
+    diag_elapsed_s = 0.0
+    measurements: list[ConfigMeasurement] = []
+    orders: list[RoundOrder] = []
+    search_stages: list[tuple[str, StageResult]] = []
+    budget_exhausted = False
     validation_reserved = True
-    if validation and budget.budget_s is not None:
-        validation_reserved = budget.reserve_validation(validation_budget_s)
-        if not validation_reserved:
-            warnings.append(
-                "The time budget is too small to reserve a complete independent validation; "
-                "validation will be skipped and the initial configuration retained."
-            )
 
-    finalist_workers = _finalist_workers(
-        stage_one_successes,
-        selection_metric,
-        limit=1 if search_strategy == "adaptive" else FINALIST_WORKERS,
-    )
-    seen = {item.config for item in measurements}
-    stage_two: list[LoaderConfig] = []
-    for workers in finalist_workers:
-        for pin_memory in pin_options:
-            for prefetch_factor in PREFETCH_CANDIDATES:
-                for persistent_workers in PERSISTENT_CANDIDATES:
-                    config = LoaderConfig(
-                        num_workers=workers,
-                        pin_memory=pin_memory,
-                        prefetch_factor=prefetch_factor,
-                        persistent_workers=persistent_workers,
-                    )
-                    if config not in seen:
-                        seen.add(config)
-                        stage_two.append(config)
-
-    if direct_revalidation:
-        _emit(progress, "Stage 2: skipped for direct cache revalidation")
-        warnings.append(
-            "A matching cache entry was revalidated directly against the initial "
-            "configuration; no fallback search was run, and the candidate still requires "
-            "fresh independent validation."
-        )
-    elif _budget_expired(budget, deadline):
-        budget_exhausted = True
-        _emit(progress, "Stage 2: skipped because the time budget was exhausted")
-        warnings.append(
-            "The time budget was exhausted before the flag sweep; only stage-one "
-            "configurations were considered."
-        )
-    elif stage_two:
-        stage_two_result = _run_stage(
+    if (
+        effective_early_stopping
+        and mode == "training"
+        and not direct_revalidation
+        and training_step_factory is not None
+    ):
+        probe_start = time.perf_counter()
+        probe_result = _run_stage(
             source=source,
-            configs=stage_two,
-            phase="flag_sweep",
+            configs=(initial_config,),
+            phase="baseline_diagnostic",
             progress=progress,
             device=resolved_device,
             plan=plan,
             warmup_rounds=warmup_runs,
-            rounds=effective_rounds,
+            rounds=min(2, training_rounds_value),
             max_ram_bytes=max_ram_bytes,
             seed=seed,
             deadline=deadline,
-            stage_number=2,
-            stage_total=stage_total,
-            epochs=search_epochs,
-            timing_profile=timing_profile,
-            comparability_policy=comparability_policy,
-            fingerprint_fn=sample_fingerprint_fn,
-            budget=budget,
-            budget_category="search",
-        )
-        measurements.extend(stage_two_result.measurements)
-        orders.extend(stage_two_result.orders)
-        search_stages.append(("flag_sweep", stage_two_result))
-        budget_exhausted = budget_exhausted or stage_two_result.budget_exhausted
-        if stage_two_result.budget_exhausted:
-            warnings.append("The time budget stopped the flag sweep before all rounds completed.")
-    else:
-        _emit(progress, "Stage 2: no additional multi-worker configurations to test")
-
-    _emit(progress, "Selecting a loader search recommendation")
-    loader_selection = _select_configuration(measurements, selection_metric)
-    selection = loader_selection
-    warnings.extend(
-        _excluded_metric_warnings(
-            loader_selection.excluded,
-            selection_metric,
-            "loader search",
-        )
-    )
-    if mode == "training":
-        baseline = _measurement_for_config(measurements, initial_config)
-        training_candidates = _training_candidates(
-            baseline=baseline,
-            selection=loader_selection,
-            measurements=measurements,
-            limit=max_training_candidates,
-            selection_metric=selection_metric,
-        )
-        training_result = _run_stage(
-            source=source,
-            configs=training_candidates,
-            phase="training_finalists",
-            progress=progress,
-            device=resolved_device,
-            plan=plan,
-            warmup_rounds=warmup_runs,
-            rounds=training_rounds_value,
-            max_ram_bytes=max_ram_bytes,
-            seed=seed,
-            deadline=deadline,
-            stage_number=3,
+            stage_number=1,
             stage_total=stage_total,
             epochs=resolved_epochs,
             training_step_factory=training_step_factory,
@@ -548,39 +473,538 @@ def optimize(
             comparability_policy=comparability_policy,
             fingerprint_fn=sample_fingerprint_fn,
             budget=budget,
-            budget_category="training_finalist",
+            budget_category="search",
         )
-        measurements.extend(training_result.measurements)
-        orders.extend(training_result.orders)
-        search_stages.append(("training_finalists", training_result))
-        budget_exhausted = budget_exhausted or training_result.budget_exhausted
-        training_successes = [item for item in training_result.measurements if item.succeeded]
-        baseline = next(
-            (item for item in training_successes if item.config == initial_config),
+        measurements.extend(probe_result.measurements)
+        orders.extend(probe_result.orders)
+        search_stages.append(("baseline_diagnostic", probe_result))
+        budget_exhausted = budget_exhausted or probe_result.budget_exhausted
+        probe_baseline = next(
+            (
+                item
+                for item in probe_result.measurements
+                if item.succeeded and item.config == initial_config
+            ),
             None,
         )
-        if baseline is None:
-            detail = "\n".join(_failure_lines(training_result.measurements))
+        if probe_baseline is None:
+            detail = "\n".join(_failure_lines(probe_result.measurements))
             raise BenchmarkError(
                 "The initial configuration did not complete a successful training "
                 "measurement, so APDO cannot establish a safe fallback.\n" + detail
             )
-        selection = _select_configuration(training_successes, selection_metric)
+        diag_t0 = time.perf_counter()
+        probe_diag = diagnose_workload(
+            probe_baseline,
+            mode=mode,
+            all_measurements=measurements,
+            max_ram_bytes=max_ram_bytes,
+            diagnostic_overhead_s=0.0,
+        )
+        diag_elapsed_s += time.perf_counter() - diag_t0
+        est_trial = budget.estimate_trial_cost(initial_config) or (
+            probe_baseline.summary.median_total_elapsed_s
+            if probe_baseline.summary is not None and probe_baseline.summary.median_total_elapsed_s
+            else 0.0
+        )
+        est_val = budget.estimate_pair_validation_cost(
+            initial_config,
+            initial_config,
+            validation_rounds=validation_rounds_used,
+            warmup_runs=warmup_runs,
+        )
+        est_remaining = est_val + est_trial * max(1, len(stage_one) - 1) * (
+            screening_rounds + warmup_runs
+        )
+        baseline_epoch_s = (
+            probe_baseline.summary.median_total_elapsed_s / max(1, resolved_epochs)
+            if probe_baseline.summary is not None and probe_baseline.summary.median_total_elapsed_s
+            else None
+        )
+        decision = evaluate_early_stop(
+            diagnostic=probe_diag,
+            incurred_cost_s=time.perf_counter() - start_time,
+            estimated_remaining_cost_s=est_remaining,
+            min_improvement=min_improvement,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            baseline_epoch_s=baseline_epoch_s,
+            remaining_budget_s=budget.remaining_s,
+            required_validation_s=est_val if validation else None,
+            baseline_num_workers=initial_config.num_workers,
+        )
+        if decision.should_stop:
+            early_stop_decision = decision
+            prune_tag = (
+                "insufficient_budget"
+                if decision.reason == "insufficient_validation_budget"
+                else "low_expected_utility"
+            )
+            for cfg in stage_one:
+                if cfg != initial_config:
+                    pruned_candidates.append(
+                        make_pruned_candidate(
+                            cfg,
+                            phase="worker_scan",
+                            pruning_reason=prune_tag,
+                            detail=decision.explanation,
+                            selection_metric=selection_metric,
+                        )
+                    )
+            warnings.append(f"Early stop ({decision.reason}): {decision.explanation}")
+        del probe_start
+
+    stage_one_successes: list[ConfigMeasurement] = []
+    stage_two: list[LoaderConfig] = []
+
+    if early_stop_decision is not None and early_stop_decision.should_stop:
+        baseline = next(
+            item for item in measurements if item.succeeded and item.config == initial_config
+        )
+        stage_one_successes = [baseline]
+        selection = _select_configuration([baseline], selection_metric)
+    else:
+        efficient_remaining_stage_one: list[LoaderConfig] = []
+        if search_strategy == "efficient" and not direct_revalidation:
+            probe_configs = [initial_config]
+            if initial_config.num_workers > 0:
+                zero_cfg = LoaderConfig(num_workers=0, pin_memory=initial_config.pin_memory)
+                if zero_cfg in stage_one and zero_cfg not in probe_configs:
+                    probe_configs.append(zero_cfg)
+            efficient_remaining_stage_one = [cfg for cfg in stage_one if cfg not in probe_configs]
+            stage_one_result = _run_stage(
+                source=source,
+                configs=probe_configs,
+                phase="worker_scan",
+                progress=progress,
+                device=resolved_device,
+                plan=plan,
+                warmup_rounds=warmup_runs,
+                rounds=screening_rounds,
+                max_ram_bytes=max_ram_bytes,
+                seed=seed,
+                deadline=deadline,
+                stage_number=1,
+                stage_total=stage_total,
+                epochs=search_epochs,
+                timing_profile=timing_profile,
+                comparability_policy=comparability_policy,
+                fingerprint_fn=sample_fingerprint_fn,
+                budget=budget,
+                budget_category="search",
+            )
+            measurements.extend(stage_one_result.measurements)
+            orders.extend(stage_one_result.orders)
+            search_stages.append(("screening", stage_one_result))
+            budget_exhausted = budget_exhausted or stage_one_result.budget_exhausted
+
+            stage_one_items = list(stage_one_result.measurements)
+            probe_successes = [item for item in stage_one_items if item.succeeded]
+            if not probe_successes:
+                detail = "\n".join(_failure_lines(stage_one_result.measurements))
+                raise BenchmarkError(
+                    "No DataLoader configuration completed successfully.\n" + detail
+                )
+            baseline = next(
+                (item for item in probe_successes if item.config == initial_config),
+                None,
+            )
+            if baseline is None:
+                failed_baseline = next(
+                    (
+                        item
+                        for item in stage_one_result.measurements
+                        if item.config == initial_config
+                    ),
+                    None,
+                )
+                detail = ""
+                if failed_baseline is not None:
+                    detail = f"\n  {failed_baseline.error_type}: {failed_baseline.error_message}"
+                raise BenchmarkError(
+                    "The initial DataLoader configuration failed, so APDO cannot establish a "
+                    "safe fallback baseline." + detail
+                )
+
+            tentative_cand = (
+                max(
+                    probe_successes,
+                    key=lambda item: _metric_value(_summary(item), selection_metric),
+                ).config
+                if len(probe_successes) > 1
+                else initial_config
+            )
+            validation_budget_s = budget.estimate_pair_validation_cost(
+                initial_config,
+                tentative_cand,
+                validation_rounds=validation_rounds_used,
+                warmup_runs=warmup_runs,
+            )
+            if validation and budget.budget_s is not None:
+                validation_reserved = budget.reserve_validation(validation_budget_s)
+                if not validation_reserved:
+                    warnings.append(
+                        "The time budget is too small to reserve a complete independent "
+                        "validation; validation will be skipped and the initial configuration "
+                        "retained."
+                    )
+
+            prune_mw, prune_reason_text = should_prune_multiworker_family(
+                probe_successes,
+                selection_metric=selection_metric,
+                expected_batches=plan.expected_batches,
+                planned_epochs=planned_epochs,
+                planned_sessions=planned_sessions,
+            )
+            remaining_to_run: list[LoaderConfig] = []
+            for cfg in efficient_remaining_stage_one:
+                if prune_mw and cfg.num_workers > 0:
+                    pruned_candidates.append(
+                        make_pruned_candidate(
+                            cfg,
+                            phase="worker_scan",
+                            pruning_reason="dominated_with_margin",
+                            detail=prune_reason_text,
+                            selection_metric=selection_metric,
+                            estimated_cost_s=budget.estimate_trial_cost(cfg),
+                        )
+                    )
+                else:
+                    remaining_to_run.append(cfg)
+
+            if remaining_to_run:
+                if validation and budget.budget_s is not None and not validation_reserved:
+                    for cfg in remaining_to_run:
+                        pruned_candidates.append(
+                            make_pruned_candidate(
+                                cfg,
+                                phase="worker_scan",
+                                pruning_reason="insufficient_budget",
+                                detail="remaining budget cannot cover independent validation",
+                                selection_metric=selection_metric,
+                                estimated_cost_s=budget.estimate_trial_cost(cfg),
+                            )
+                        )
+                elif budget.budget_s is not None and not budget.can_start(
+                    "search",
+                    budget.estimate_trial_cost(remaining_to_run[0]) or 0.0,
+                ):
+                    for cfg in remaining_to_run:
+                        pruned_candidates.append(
+                            make_pruned_candidate(
+                                cfg,
+                                phase="worker_scan",
+                                pruning_reason="insufficient_budget",
+                                detail=(
+                                    "remaining unreserved search budget preserved for validation"
+                                ),
+                                selection_metric=selection_metric,
+                                estimated_cost_s=budget.estimate_trial_cost(cfg),
+                            )
+                        )
+                else:
+                    extra_stage_one = _run_stage(
+                        source=source,
+                        configs=remaining_to_run,
+                        phase="worker_scan",
+                        progress=progress,
+                        device=resolved_device,
+                        plan=plan,
+                        warmup_rounds=warmup_runs,
+                        rounds=screening_rounds,
+                        max_ram_bytes=max_ram_bytes,
+                        seed=seed,
+                        deadline=deadline,
+                        stage_number=1,
+                        stage_total=stage_total,
+                        epochs=search_epochs,
+                        timing_profile=timing_profile,
+                        comparability_policy=comparability_policy,
+                        fingerprint_fn=sample_fingerprint_fn,
+                        budget=budget,
+                        budget_category="search",
+                    )
+                    measurements.extend(extra_stage_one.measurements)
+                    stage_one_items.extend(extra_stage_one.measurements)
+                    orders.extend(extra_stage_one.orders)
+                    search_stages.append(("screening_extended", extra_stage_one))
+                    budget_exhausted = budget_exhausted or extra_stage_one.budget_exhausted
+
+            stage_one_successes = [item for item in stage_one_items if item.succeeded]
+        else:
+            stage_one_result = _run_stage(
+                source=source,
+                configs=stage_one,
+                phase="worker_scan",
+                progress=progress,
+                device=resolved_device,
+                plan=plan,
+                warmup_rounds=warmup_runs,
+                rounds=screening_rounds,
+                max_ram_bytes=max_ram_bytes,
+                seed=seed,
+                deadline=deadline,
+                stage_number=1,
+                stage_total=stage_total,
+                epochs=search_epochs,
+                timing_profile=timing_profile,
+                comparability_policy=comparability_policy,
+                fingerprint_fn=sample_fingerprint_fn,
+                budget=budget,
+                budget_category="search",
+            )
+            measurements.extend(stage_one_result.measurements)
+            orders.extend(stage_one_result.orders)
+            if direct_revalidation:
+                stage_one_name = "cache_revalidation"
+            elif search_strategy == "adaptive":
+                stage_one_name = "screening"
+            else:
+                stage_one_name = "worker_scan"
+            search_stages.append((stage_one_name, stage_one_result))
+            budget_exhausted = budget_exhausted or stage_one_result.budget_exhausted
+            stage_one_successes = [item for item in stage_one_result.measurements if item.succeeded]
+            if not stage_one_successes:
+                detail = "\n".join(_failure_lines(measurements))
+                raise BenchmarkError(
+                    "No DataLoader configuration completed successfully.\n" + detail
+                )
+            baseline = next(
+                (item for item in stage_one_successes if item.config == initial_config),
+                None,
+            )
+            if baseline is None:
+                failed_baseline = next(
+                    (item for item in measurements if item.config == initial_config),
+                    None,
+                )
+                detail = ""
+                if failed_baseline is not None:
+                    detail = f"\n  {failed_baseline.error_type}: {failed_baseline.error_message}"
+                raise BenchmarkError(
+                    "The initial DataLoader configuration failed, so APDO cannot establish a "
+                    "safe fallback baseline." + detail
+                )
+
+        tentative_selection = _select_configuration(stage_one_successes, selection_metric)
+        validation_budget_s = budget.estimate_pair_validation_cost(
+            initial_config,
+            tentative_selection.selected.config,
+            validation_rounds=validation_rounds_used,
+            warmup_runs=warmup_runs,
+        )
+        if validation and budget.budget_s is not None:
+            validation_reserved = budget.reserve_validation(validation_budget_s)
+            if not validation_reserved:
+                warnings.append(
+                    "The time budget is too small to reserve a complete independent validation; "
+                    "validation will be skipped and the initial configuration retained."
+                )
+
+        finalist_workers = _finalist_workers(
+            stage_one_successes,
+            selection_metric,
+            limit=1 if search_strategy in {"adaptive", "efficient"} else FINALIST_WORKERS,
+        )
+        seen = {item.config for item in measurements}
+        for workers in finalist_workers:
+            for pin_memory in pin_options:
+                for prefetch_factor in PREFETCH_CANDIDATES:
+                    for persistent_workers in PERSISTENT_CANDIDATES:
+                        config = LoaderConfig(
+                            num_workers=workers,
+                            pin_memory=pin_memory,
+                            prefetch_factor=prefetch_factor,
+                            persistent_workers=persistent_workers,
+                        )
+                        if config not in seen:
+                            seen.add(config)
+                            stage_two.append(config)
+
+        prune_stage_two = False
+        prune_stage_two_detail = ""
+        if search_strategy == "efficient" and stage_two:
+            prune_stage_two, prune_stage_two_detail = should_prune_multiworker_family(
+                stage_one_successes,
+                selection_metric=selection_metric,
+                expected_batches=plan.expected_batches,
+                planned_epochs=planned_epochs,
+                planned_sessions=planned_sessions,
+            )
+
+        if direct_revalidation:
+            _emit(progress, "Stage 2: skipped for direct cache revalidation")
+            warnings.append(
+                "A matching cache entry was revalidated directly against the initial "
+                "configuration; no fallback search was run, and the candidate still requires "
+                "fresh independent validation."
+            )
+        elif prune_stage_two:
+            _emit(progress, f"Stage 2: pruned ({prune_stage_two_detail})")
+            for cfg in stage_two:
+                pruned_candidates.append(
+                    make_pruned_candidate(
+                        cfg,
+                        phase="flag_sweep",
+                        pruning_reason="dominated_with_margin",
+                        detail=prune_stage_two_detail,
+                        selection_metric=selection_metric,
+                        estimated_cost_s=budget.estimate_trial_cost(cfg),
+                    )
+                )
+        elif _budget_expired(budget, deadline):
+            budget_exhausted = True
+            _emit(progress, "Stage 2: skipped because the time budget was exhausted")
+            warnings.append(
+                "The time budget was exhausted before the flag sweep; only stage-one "
+                "configurations were considered."
+            )
+            if search_strategy == "efficient":
+                for cfg in stage_two:
+                    pruned_candidates.append(
+                        make_pruned_candidate(
+                            cfg,
+                            phase="flag_sweep",
+                            pruning_reason="insufficient_budget",
+                            detail="time budget exhausted before flag sweep",
+                            selection_metric=selection_metric,
+                            estimated_cost_s=budget.estimate_trial_cost(cfg),
+                        )
+                    )
+        elif (
+            search_strategy == "efficient"
+            and stage_two
+            and budget.budget_s is not None
+            and not budget.can_start("search", budget.estimate_trial_cost(stage_two[0]) or 0.0)
+        ):
+            _emit(progress, "Stage 2: skipped to preserve reserved validation budget")
+            for cfg in stage_two:
+                pruned_candidates.append(
+                    make_pruned_candidate(
+                        cfg,
+                        phase="flag_sweep",
+                        pruning_reason="insufficient_budget",
+                        detail="remaining budget reserved for independent validation",
+                        selection_metric=selection_metric,
+                        estimated_cost_s=budget.estimate_trial_cost(cfg),
+                    )
+                )
+        elif stage_two:
+            stage_two_epochs = search_epochs
+            if (
+                search_strategy == "efficient"
+                and mode == "loader"
+                and search_epochs == 1
+                and (planned_epochs is None or planned_epochs >= 2)
+                and any(cfg.persistent_workers for cfg in stage_two)
+            ):
+                stage_two_epochs = 2
+            stage_two_result = _run_stage(
+                source=source,
+                configs=stage_two,
+                phase="flag_sweep",
+                progress=progress,
+                device=resolved_device,
+                plan=plan,
+                warmup_rounds=warmup_runs,
+                rounds=effective_rounds,
+                max_ram_bytes=max_ram_bytes,
+                seed=seed,
+                deadline=deadline,
+                stage_number=2,
+                stage_total=stage_total,
+                epochs=stage_two_epochs,
+                timing_profile=timing_profile,
+                comparability_policy=comparability_policy,
+                fingerprint_fn=sample_fingerprint_fn,
+                budget=budget,
+                budget_category="search",
+            )
+            measurements.extend(stage_two_result.measurements)
+            orders.extend(stage_two_result.orders)
+            search_stages.append(("flag_sweep", stage_two_result))
+            budget_exhausted = budget_exhausted or stage_two_result.budget_exhausted
+            if stage_two_result.budget_exhausted:
+                warnings.append(
+                    "The time budget stopped the flag sweep before all rounds completed."
+                )
+        else:
+            _emit(progress, "Stage 2: no additional multi-worker configurations to test")
+
+        _emit(progress, "Selecting a loader search recommendation")
+        loader_measurements = [item for item in measurements if not item.training]
+        loader_selection = _select_configuration(loader_measurements, selection_metric)
+        selection = loader_selection
         warnings.extend(
             _excluded_metric_warnings(
-                selection.excluded,
+                loader_selection.excluded,
                 selection_metric,
-                "training finalist selection",
+                "loader search",
             )
         )
-        if training_result.budget_exhausted:
+        if mode == "training":
+            baseline = _measurement_for_config(loader_measurements, initial_config)
+            training_candidates = _training_candidates(
+                baseline=baseline,
+                selection=loader_selection,
+                measurements=loader_measurements,
+                limit=max_training_candidates,
+                selection_metric=selection_metric,
+            )
+            training_result = _run_stage(
+                source=source,
+                configs=training_candidates,
+                phase="training_finalists",
+                progress=progress,
+                device=resolved_device,
+                plan=plan,
+                warmup_rounds=warmup_runs,
+                rounds=training_rounds_value,
+                max_ram_bytes=max_ram_bytes,
+                seed=seed,
+                deadline=deadline,
+                stage_number=3,
+                stage_total=stage_total,
+                epochs=resolved_epochs,
+                training_step_factory=training_step_factory,
+                timing_profile=timing_profile,
+                comparability_policy=comparability_policy,
+                fingerprint_fn=sample_fingerprint_fn,
+                budget=budget,
+                budget_category="training_finalist",
+            )
+            measurements.extend(training_result.measurements)
+            orders.extend(training_result.orders)
+            search_stages.append(("training_finalists", training_result))
+            budget_exhausted = budget_exhausted or training_result.budget_exhausted
+            training_successes = [item for item in training_result.measurements if item.succeeded]
+            baseline = next(
+                (item for item in training_successes if item.config == initial_config),
+                None,
+            )
+            if baseline is None:
+                detail = "\n".join(_failure_lines(training_result.measurements))
+                raise BenchmarkError(
+                    "The initial configuration did not complete a successful training "
+                    "measurement, so APDO cannot establish a safe fallback.\n" + detail
+                )
+            selection = _select_configuration(training_successes, selection_metric)
+            warnings.extend(
+                _excluded_metric_warnings(
+                    selection.excluded,
+                    selection_metric,
+                    "training finalist selection",
+                )
+            )
+            if training_result.budget_exhausted:
+                warnings.append(
+                    "The time budget stopped training finalists before all planned rounds "
+                    "completed."
+                )
             warnings.append(
-                "The time budget stopped training finalists before all planned rounds completed."
+                "Training throughput includes the user-supplied forward, backward, and "
+                "optimizer step on the resolved device."
             )
-        warnings.append(
-            "Training throughput includes the user-supplied forward, backward, and "
-            "optimizer step on the resolved device."
-        )
 
     baseline_summary = _summary(baseline)
     selected_summary = _summary(selection.selected)
@@ -665,14 +1089,6 @@ def optimize(
                 "time; completed measurements were retained and the report records the block."
             )
 
-    final_config = final_configuration(initial_config, validation_result)
-    final_improvement = (
-        validation_result.improvement_percent if validation_result.confirmed else 0.0
-    )
-    if final_config == initial_config:
-        final_improvement = 0.0
-    selection_reason = _final_reason(initial_config, selection, validation_result)
-
     if validation_result.status != "confirmed" and selection.selected.config != initial_config:
         warnings.append(
             "Independent validation did not confirm the search candidate; the initial "
@@ -696,13 +1112,140 @@ def optimize(
         )
 
     duration_s = time.perf_counter() - start_time
+    diag_t0 = time.perf_counter()
+    workload_diag = diagnose_workload(
+        baseline,
+        mode=mode,
+        all_measurements=measurements,
+        max_ram_bytes=max_ram_bytes,
+        diagnostic_overhead_s=diag_elapsed_s,
+    )
+    diag_elapsed_s += time.perf_counter() - diag_t0
+    workload_diag = replace(workload_diag, diagnostic_overhead_s=diag_elapsed_s)
+
+    training = mode == "training"
+    candidate_measurement = next(
+        (
+            item
+            for item in measurements
+            if item.succeeded
+            and item.config == selection.selected.config
+            and item.training == training
+            and item.summary is not None
+        ),
+        baseline,
+    )
+    candidate_summary = _summary(candidate_measurement)
+    paired_observations = tuple(
+        (observation.baseline, observation.candidate)
+        for observation in validation_result.observations
+        if observation.validity(validation_result.selection_metric)[0]
+    )
+
+    candidate_profitability: ProfitabilityEstimate | None = None
+    if validation_result.confirmed and selection.selected.config != initial_config:
+        candidate_profitability = estimate_profitability(
+            baseline_summary=baseline_summary if baseline is not None else None,
+            optimized_summary=candidate_summary,
+            optimization_cost_s=duration_s,
+            epochs=resolved_epochs,
+            validation_status=validation_result.status,
+            confirmed=True,
+            candidate_is_baseline=False,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            scope="end_to_end_training" if training else "loader",
+            paired_observations=paired_observations,
+            expected_batches=plan.expected_batches,
+            allow_projected_epoch=False,
+        )
+
+    economically_preferred: LoaderConfig | None = None
+    if candidate_profitability is not None:
+        if candidate_profitability.status == "profitable":
+            economically_preferred = selection.selected.config
+        elif candidate_profitability.status in {"not_profitable", "uncertain"}:
+            economically_preferred = initial_config
+
+    if early_stop_decision is not None and early_stop_decision.should_stop:
+        final_config = initial_config
+        adoption_decision = "retained_early_stopped"
+    elif recommendation_policy == "profitable":
+        if not validation_result.confirmed:
+            final_config = initial_config
+            adoption_decision = (
+                "retained_baseline_selected"
+                if selection.selected.config == initial_config
+                else "retained_not_confirmed"
+            )
+        elif candidate_profitability is not None and candidate_profitability.status == "profitable":
+            final_config = selection.selected.config
+            adoption_decision = "adopted"
+        else:
+            final_config = initial_config
+            if candidate_profitability is None or candidate_profitability.status in {
+                "not_evaluated",
+                "insufficient_data",
+            }:
+                adoption_decision = "retained_insufficient_economic_data"
+                warnings.append(
+                    "Validation confirmed a performance gain, but "
+                    "recommendation_policy='profitable' retained the initial configuration "
+                    "because economic profitability could not be established "
+                    "(provide planned_epochs and full-epoch measurements)."
+                )
+            elif candidate_profitability.status == "uncertain":
+                adoption_decision = "retained_economic_uncertain"
+                warnings.append(
+                    "Validation confirmed a performance gain, but "
+                    "recommendation_policy='profitable' retained the initial configuration "
+                    "because the conservative net-savings bound was not positive."
+                )
+            else:
+                adoption_decision = "retained_unprofitable"
+                warnings.append(
+                    "Validation confirmed a performance gain, but "
+                    "recommendation_policy='profitable' retained the initial configuration "
+                    "because projected net savings over the declared horizon were not positive."
+                )
+    else:
+        final_config = final_configuration(initial_config, validation_result)
+        if final_config != initial_config:
+            adoption_decision = "adopted"
+        elif selection.selected.config == initial_config:
+            adoption_decision = "retained_baseline_selected"
+        else:
+            adoption_decision = "retained_not_confirmed"
+
+    final_improvement = (
+        validation_result.improvement_percent
+        if validation_result.confirmed and final_config != initial_config
+        else 0.0
+    )
+    if adoption_decision in {
+        "retained_unprofitable",
+        "retained_economic_uncertain",
+        "retained_insufficient_economic_data",
+    }:
+        selection_reason = (
+            f"{validation_result.reason} However, recommendation_policy='profitable' retained "
+            f"the initial configuration ({adoption_decision.replace('_', ' ')})."
+        )
+    elif adoption_decision == "retained_early_stopped" and early_stop_decision is not None:
+        selection_reason = (
+            f"Optimization stopped early ({early_stop_decision.reason}): "
+            f"{early_stop_decision.explanation}"
+        )
+    else:
+        selection_reason = _final_reason(initial_config, selection, validation_result)
+
     _emit(
         progress,
-        f"Validation status: {validation_result.status}; recommended {final_config.describe()}",
+        f"Validation status: {validation_result.status}; adoption: {adoption_decision}; "
+        f"recommended {final_config.describe()}",
     )
     _emit(progress, f"Optimization completed in {duration_s:.2f} s")
 
-    training = mode == "training"
     final_measurement = next(
         (
             item
@@ -717,28 +1260,54 @@ def optimize(
     if final_measurement is None:
         final_measurement = baseline
     final_summary = _summary(final_measurement)
-    paired_observations = tuple(
-        (observation.baseline, observation.candidate)
-        for observation in validation_result.observations
-        if observation.validity(validation_result.selection_metric)[0]
-    )
-    profitability = estimate_profitability(
-        baseline_summary=baseline_summary if baseline is not None else None,
-        optimized_summary=final_summary,
-        optimization_cost_s=duration_s,
-        epochs=resolved_epochs,
-        validation_status=validation_result.status,
-        confirmed=validation_result.confirmed,
-        candidate_is_baseline=final_config == initial_config,
+    if final_config == selection.selected.config and candidate_profitability is not None:
+        profitability = candidate_profitability
+    else:
+        profitability = estimate_profitability(
+            baseline_summary=baseline_summary if baseline is not None else None,
+            optimized_summary=final_summary,
+            optimization_cost_s=duration_s,
+            epochs=resolved_epochs,
+            validation_status=validation_result.status,
+            confirmed=validation_result.confirmed,
+            candidate_is_baseline=final_config == initial_config,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+            scope="end_to_end_training" if training else "loader",
+            paired_observations=paired_observations,
+            expected_batches=plan.expected_batches,
+            allow_projected_epoch=False,
+        )
+
+    baseline_lifecycle = project_measurement_lifecycle(
+        baseline,
+        expected_batches=plan.expected_batches,
         planned_epochs=planned_epochs,
         planned_sessions=planned_sessions,
-        scope="end_to_end_training" if training else "loader",
-        paired_observations=paired_observations,
     )
+    candidate_lifecycle = project_measurement_lifecycle(
+        candidate_measurement,
+        expected_batches=plan.expected_batches,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    lifecycle_projection_payload = (
+        compare_lifecycle_projections(
+            baseline_lifecycle,
+            candidate_lifecycle,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+        )
+        if baseline_lifecycle is not None and candidate_lifecycle is not None
+        else None
+    )
+
     stage_planned_rounds = []
     for name, _ in search_stages:
-        if name == "screening":
+        if name in {"screening", "screening_extended"}:
             stage_planned_rounds.append(screening_rounds)
+        elif name == "baseline_diagnostic":
+            stage_planned_rounds.append(min(2, training_rounds_value))
         elif name == "training_finalists":
             stage_planned_rounds.append(training_rounds_value)
         else:
@@ -753,6 +1322,9 @@ def optimize(
         cache_config=cached_config,
         selection_metric=selection_metric,
         stage_planned_rounds=tuple(stage_planned_rounds),
+        pruned_candidates=tuple(pruned_candidates),
+        early_stop=early_stop_decision.to_dict() if early_stop_decision is not None else None,
+        expected_batches=plan.expected_batches,
     )
     cache_lookup_key = cache_key or cache_identity_value
     cache_payload = {
@@ -790,6 +1362,13 @@ def optimize(
         search_trace=search_trace,
         profitability=profitability,
         cache=cache_payload,
+        recommendation_policy=recommendation_policy,
+        adoption_decision=adoption_decision,
+        economically_preferred_config=economically_preferred,
+        candidate_profitability=candidate_profitability,
+        workload_diagnostic=workload_diag.to_dict(),
+        lifecycle_projection=lifecycle_projection_payload,
+        early_stop=early_stop_decision.to_dict() if early_stop_decision is not None else None,
     )
     if cache is not None and validation_result.confirmed:
         entry = build_cache_entry(

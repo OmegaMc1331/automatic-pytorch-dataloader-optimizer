@@ -105,7 +105,7 @@ Published `num_workers` rules of thumb frequently degrade performance across mac
 - **Two benchmark modes**: Loader-only mode (`mode="loader"`) and explicit end-to-end training mode (`mode="training"` with a user-supplied `training_step_factory`).
 - **Lifecycle-aware metrics**: Separates loader construction, iterator init, first-batch startup, steady-state (`selection_metric="sustained"`), full-trial wall (`selection_metric="amortized"`), worker shutdown, and cleanup.
 - **Independent statistical validation**: Never treats search scores as proof; runs fresh balanced paired rounds (minimum `8` valid pairs, paired bootstrap 95% CI, exact one-sided paired sign test at `alpha = 0.05`) and falls back to the initial configuration on `inconclusive`, `regression`, or `not_possible`.
-- **Search, budgets, cache, and economics**: Grid (default) and adaptive search, cooperative time budgets with validation reservation, opt-in local JSON cache (`off`, `hint`, `revalidate`), and lifecycle-aware profitability projections (`result.profitability`, `result.estimate_profitability(...)`).
+- **Search, budgets, cache, and economics**: Grid (default), adaptive, and `v1.1.0` `efficient` search (baseline diagnostics, conservative multi-worker pruning, dynamic worker-tier validation budget reservation, and training-aware compute-bound early stopping), opt-in local JSON cache (`off`, `hint`, `revalidate`), full-epoch lifecycle projections, and profitability-aware recommendations (`recommendation_policy="performance"` default or `"profitable"`).
 - **Stability analysis**: `evaluate_stability` and `apdo stability` measure recommendation agreement across independent seeds while separating confirmed gains from fallbacks.
 - **Self-contained reports**: Schema-v5 JSON and offline HTML reports with zero remote assets.
 
@@ -157,6 +157,7 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - Real-World Performance & Economics Report: [`docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md`](docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md)
 - Post-v1.0 Roadmap: [`docs/adoption/POST_V1_ROADMAP.md`](docs/adoption/POST_V1_ROADMAP.md)
 - API Stability & Migration: [`docs/API_STABILITY.md`](docs/API_STABILITY.md), [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- v1.1.0 Architecture & Real-World Qualification: [`docs/V1.1.0_DELIVERY.md`](docs/V1.1.0_DELIVERY.md), [`docs/V1.1.0_SEARCH_ARCHITECTURE.md`](docs/V1.1.0_SEARCH_ARCHITECTURE.md), [`docs/V1.1.0_BUDGET_CONTROL.md`](docs/V1.1.0_BUDGET_CONTROL.md), [`docs/V1.1.0_LIFECYCLE_MODEL.md`](docs/V1.1.0_LIFECYCLE_MODEL.md), [`docs/V1.1.0_PROFITABILITY_MODEL.md`](docs/V1.1.0_PROFITABILITY_MODEL.md), [`docs/V1.1.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.0_REAL_WORLD_QUALIFICATION.md)
 - v1.0.1 Patch Notes & Delivery: [`docs/V1.0.1_DELIVERY.md`](docs/V1.0.1_DELIVERY.md), [`docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md`](docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md), [`docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md`](docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md), [`docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md)
 - Publication & Maintenance: [`docs/PYPI_PUBLICATION_REPORT.md`](docs/PYPI_PUBLICATION_REPORT.md), [`docs/RELEASE_MAINTENANCE.md`](docs/RELEASE_MAINTENANCE.md), [`CHANGELOG.md`](CHANGELOG.md)
 

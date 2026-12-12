@@ -1,0 +1,56 @@
+{
+  "persistent_workers_false": {
+    "assumptions": [],
+    "config": {
+      "num_workers": 1,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 1.0,
+    "evidence": "measured_multi_epoch",
+    "expected_batches": 8,
+    "fixed_setup_s": 0.002694699971470982,
+    "is_projected": false,
+    "measured_batches": 8,
+    "measured_epochs": 2,
+    "memory_retained_bytes": 339648512,
+    "planned_epochs": 10,
+    "planned_sessions": 1,
+    "projected_first_epoch_s": 2.7825473000120837,
+    "projected_full_epoch_throughput": 92.08209479971529,
+    "projected_horizon_duration_s": 28.49523915007012,
+    "projected_subsequent_epoch_s": 2.8566663500096183,
+    "shutdown_s": 0.3582600499794353,
+    "steady_batch_s": 0.002839885714430628,
+    "worker_pids_persisted": false,
+    "worker_startup_s": 2.404391449992545
+  },
+  "persistent_workers_true": {
+    "assumptions": [],
+    "config": {
+      "num_workers": 1,
+      "persistent_workers": true,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 1.0,
+    "evidence": "measured_multi_epoch",
+    "expected_batches": 8,
+    "fixed_setup_s": 0.3478345499315765,
+    "is_projected": false,
+    "measured_batches": 8,
+    "measured_epochs": 2,
+    "memory_retained_bytes": 339648512,
+    "planned_epochs": 10,
+    "planned_sessions": 1,
+    "projected_first_epoch_s": 2.4238456500170287,
+    "projected_full_epoch_throughput": 105.74071116086549,
+    "projected_horizon_duration_s": 2.967785250162706,
+    "projected_subsequent_epoch_s": 0.02178945002378896,
+    "shutdown_s": 0.0,
+    "steady_batch_s": 0.002812778573050829,
+    "worker_pids_persisted": true,
+    "worker_startup_s": 2.404145350010367
+  }
+}

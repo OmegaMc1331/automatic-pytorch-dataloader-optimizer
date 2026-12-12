@@ -1,0 +1,77 @@
+{
+  "cpu_heavy_efficient": {
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 4
+    },
+    "false_pruned_multiworker": false,
+    "pruned_candidates": 0,
+    "search_candidate": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 4
+    },
+    "validation_status": "confirmed",
+    "wall_s": 81.1437
+  },
+  "nw0_dominant_adaptive": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "improvement_percent": 50028.17277124151,
+    "measured_candidates": 6,
+    "net_savings_s": 91.00131016249361,
+    "profitability_status": "profitable",
+    "pruned_candidates": 0,
+    "reported_duration_s": 73.256,
+    "strategy": "adaptive",
+    "total_trials": 12,
+    "valid_pairs": 8,
+    "validation_status": "confirmed",
+    "wall_s": 73.2606
+  },
+  "nw0_dominant_efficient": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "improvement_percent": 60878.321762523185,
+    "measured_candidates": 2,
+    "net_savings_s": 107.96874053803185,
+    "profitability_status": "profitable",
+    "pruned_candidates": 4,
+    "reported_duration_s": 34.5084,
+    "strategy": "efficient",
+    "total_trials": 4,
+    "valid_pairs": 8,
+    "validation_status": "confirmed",
+    "wall_s": 34.5132
+  },
+  "nw0_dominant_grid": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "improvement_percent": 45890.85994297652,
+    "measured_candidates": 9,
+    "net_savings_s": 42.91474968758121,
+    "profitability_status": "profitable",
+    "pruned_candidates": 0,
+    "reported_duration_s": 114.1895,
+    "strategy": "grid",
+    "total_trials": 18,
+    "valid_pairs": 8,
+    "validation_status": "confirmed",
+    "wall_s": 114.1942
+  }
+}

@@ -192,7 +192,24 @@ class OptimizationResult:
     cache: dict[str, Any] = field(default_factory=dict)
     integration: dict[str, Any] | None = None
     distributed: dict[str, Any] | None = None
+    recommendation_policy: str = "performance"
+    adoption_decision: str = "adopted"
+    economically_preferred_config: LoaderConfig | None = None
+    candidate_profitability: ProfitabilityEstimate | None = None
+    workload_diagnostic: dict[str, Any] | None = None
+    lifecycle_projection: dict[str, Any] | None = None
+    early_stop: dict[str, Any] | None = None
     version: str = __version__
+
+    @property
+    def initial_config(self) -> LoaderConfig:
+        return self.settings.initial_config
+
+    @property
+    def validated_config(self) -> LoaderConfig | None:
+        if self.validation.confirmed:
+            return self.validation.candidate_config
+        return None
 
     @property
     def comparability(self) -> Any:
@@ -328,6 +345,38 @@ class OptimizationResult:
             )
         if self.profitability is not None:
             lines.extend(["", "Profitability", f"  {self.profitability.summary()}"])
+            if (
+                self.candidate_profitability is not None
+                and self.candidate_profitability is not self.profitability
+            ):
+                lines.append(
+                    f"  validated candidate economics: {self.candidate_profitability.summary()}"
+                )
+        if self.workload_diagnostic is not None:
+            diag = self.workload_diagnostic
+            diag_line = (
+                f"  classification: {diag.get('classification', 'unknown')} "
+                f"(confidence: {diag.get('confidence', 'unavailable')}, "
+                f"scope: {diag.get('scope', 'loader')})"
+            )
+            lines.extend(["", "Workload diagnostic", diag_line])
+        if self.early_stop is not None and self.early_stop.get("should_stop"):
+            lines.extend(
+                [
+                    "",
+                    "Early stop",
+                    f"  reason: {self.early_stop.get('reason')}",
+                    f"  detail: {self.early_stop.get('explanation', '')}",
+                ]
+            )
+        if self.recommendation_policy != "performance":
+            lines.extend(
+                [
+                    "",
+                    "Recommendation policy",
+                    f"  policy: {self.recommendation_policy}; decision: {self.adoption_decision}",
+                ]
+            )
         if self.cache:
             cache_text = (
                 "hit" if self.cache.get("hit") else str(self.cache.get("reason", "disabled"))
@@ -554,6 +603,8 @@ class OptimizationResult:
                 "time_budget_s": self.settings.time_budget_s,
                 "budget_exhausted": self.budget_exhausted,
                 "search_strategy": self.settings.search_strategy,
+                "recommendation_policy": self.recommendation_policy,
+                "early_stopping": self.settings.early_stopping,
                 "planned_epochs": self.settings.planned_epochs,
                 "planned_sessions": self.settings.planned_sessions,
                 "cache_policy": self.settings.cache_policy,
@@ -568,6 +619,14 @@ class OptimizationResult:
             "profitability": (
                 self.profitability.to_dict() if self.profitability is not None else None
             ),
+            "candidate_profitability": (
+                self.candidate_profitability.to_dict()
+                if self.candidate_profitability is not None
+                else None
+            ),
+            "workload_diagnostic": self.workload_diagnostic,
+            "lifecycle_projection": self.lifecycle_projection,
+            "early_stop": self.early_stop,
             "cache": self.cache,
             "integration": self.integration,
             "distributed": self.distributed,
@@ -629,6 +688,16 @@ class OptimizationResult:
                 ),
                 "improvement_percent": self.improvement_percent,
                 "validation_status": self.validation.status,
+                "recommendation_policy": self.recommendation_policy,
+                "adoption_decision": self.adoption_decision,
+                "validated_config": (
+                    self.validated_config.to_dict() if self.validated_config is not None else None
+                ),
+                "economically_preferred_config": (
+                    self.economically_preferred_config.to_dict()
+                    if self.economically_preferred_config is not None
+                    else None
+                ),
                 "selection_reason": self.selection_reason,
             },
             "fastest": {
@@ -915,6 +984,9 @@ class OptimizationResult:
             ("Timing profile", self.settings.timing_profile),
             ("Selection metric", self.settings.selection_metric),
             ("Search strategy", self.settings.search_strategy),
+            ("Recommendation policy", self.recommendation_policy),
+            ("Adoption decision", self.adoption_decision),
+            ("Early stopping", "enabled" if self.settings.early_stopping else "disabled"),
             ("Comparability policy", self.settings.comparability_policy),
             ("Sample fingerprint", "enabled" if self.settings.sample_fingerprint else "disabled"),
             ("Cache policy", self.settings.cache_policy),
@@ -1182,6 +1254,14 @@ verified per rank; strict confirmation requires fingerprints on every rank.</p>
                     f"<td>{candidate.measured_rounds}</td>"
                     f"<td>{escape(candidate.reason or '')}</td></tr>"
                 )
+        for candidate in self.search_trace.pruned_candidates:
+            rows.append(
+                f"<tr><td>{escape(candidate.phase)}</td>"
+                f"<td><code>{escape(candidate.config.describe())}</code></td>"
+                f"<td>{escape(candidate.status)} ({escape(candidate.pruning_reason or '')})</td>"
+                f"<td>0</td>"
+                f"<td>{escape(candidate.reason or '')}</td></tr>"
+            )
         rows_html = "".join(rows)
         table_html = ""
         if rows_html:

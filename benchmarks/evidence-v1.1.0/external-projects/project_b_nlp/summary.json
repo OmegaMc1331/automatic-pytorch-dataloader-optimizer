@@ -1,0 +1,182 @@
+{
+  "apdo_version": "1.1.0",
+  "commit": "bcc1fe6c8a53945effd3987caf6ee2069148ae84",
+  "dataset_source": "fallback tokenized variable-length pairs (1,024 examples)",
+  "efficient_training_earlystop": {
+    "adoption_decision": "retained_early_stopped",
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "budget": {
+      "budget_s": null,
+      "exhausted": false,
+      "overrun_s": null,
+      "reserved_validation_s": 0.0
+    },
+    "candidate_profitability": null,
+    "early_stop": {
+      "estimated_remaining_cost_s": 1942.7026526704012,
+      "explanation": "Training-aware baseline diagnostics indicate a compute-bound workload (data wait 0.1%, max plausible loader speedup 0.7% < 5.0% min_improvement); stopping further multi-worker search and retaining the baseline configuration.",
+      "incurred_cost_s": 106.66678480000701,
+      "is_heuristic": true,
+      "max_plausible_gross_savings_s": 0.30776344843043396,
+      "reason": "compute_bound_diagnostic",
+      "should_stop": true
+    },
+    "economically_preferred_config": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "lifecycle_projection": {
+      "baseline": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 32 measured batches to 64 epoch batches (50.0% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.5,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 64,
+        "fixed_setup_s": 0.9479398500116076,
+        "is_projected": true,
+        "measured_batches": 32,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 1878925312,
+        "planned_epochs": 2,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 40.53203462094121,
+        "projected_full_epoch_throughput": 25.266283739945862,
+        "projected_horizon_duration_s": 82.01200909189403,
+        "projected_subsequent_epoch_s": 40.53203462094121,
+        "shutdown_s": 4.050030838698149e-06,
+        "steady_batch_s": 0.6433508209668235,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.0009288500004913658
+      },
+      "candidate": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 32 measured batches to 64 epoch batches (50.0% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.5,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 64,
+        "fixed_setup_s": 0.9479398500116076,
+        "is_projected": true,
+        "measured_batches": 32,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 1878925312,
+        "planned_epochs": 2,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 40.53203462094121,
+        "projected_full_epoch_throughput": 25.266283739945862,
+        "projected_horizon_duration_s": 82.01200909189403,
+        "projected_subsequent_epoch_s": 40.53203462094121,
+        "shutdown_s": 4.050030838698149e-06,
+        "steady_batch_s": 0.6433508209668235,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.0009288500004913658
+      },
+      "coverage_ratio": 0.5,
+      "horizon_epochs": 2,
+      "horizon_sessions": 1,
+      "horizon_user_declared": true,
+      "is_projected": true,
+      "projected_first_epoch_savings_s": 0.0,
+      "projected_horizon_savings_s": 0.0,
+      "projected_relative_speedup": 0.0
+    },
+    "measured_candidates": 1,
+    "planned_pairs": 0,
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 20.89277505001519,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -106.66703180002514,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -106.66703180002514,
+      "optimistic_net_savings_s": -106.66703180002514,
+      "optimization_cost_s": 106.66703180002514,
+      "optimized_epoch_s": 20.89277505001519,
+      "optimized_future_duration_s": null,
+      "planned_epochs": 2,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "end_to_end_training",
+      "status": "not_profitable",
+      "validation_status": "not_needed"
+    },
+    "pruned_candidates": 5,
+    "recommendation_policy": "profitable",
+    "reported_duration_s": 106.667,
+    "search_candidate": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "sign_test_p": null,
+    "total_trials": 2,
+    "valid_pairs": 0,
+    "validated_config": null,
+    "validation_status": "not_needed",
+    "wall_s": 106.6678,
+    "warnings": [
+      "Training mode executes the explicit training_step_factory. The factory owns model, optimizer, loss, and environment reset behavior for every trial.",
+      "Selection uses total-trial amortized throughput, including loader construction, worker startup, epoch transitions, and cleanup.",
+      "Efficient search uses baseline diagnostics, conservative multi-worker pruning, and dynamic validation budget reservation; any non-baseline recommendation still requires fresh independent validation.",
+      "Early stop (compute_bound_diagnostic): Training-aware baseline diagnostics indicate a compute-bound workload (data wait 0.1%, max plausible loader speedup 0.7% < 5.0% min_improvement); stopping further multi-worker search and retaining the baseline configuration.",
+      "Only one configuration completed successfully; no comparative search recommendation could be made."
+    ],
+    "workload_diagnostic": {
+      "classification": "compute_bound",
+      "confidence": "high",
+      "data_wait_fraction": 0.001124147450029952,
+      "diagnostic_overhead_s": 0.00013110000872984529,
+      "limitations": [
+        "Workload classification is a heuristic diagnostic based on observed step timings without per-batch CUDA synchronization; it is not a formal bound or independent statistical conclusion."
+      ],
+      "max_plausible_speedup_fraction": 0.007419958326502516,
+      "scope": "end_to_end_training",
+      "signals": [
+        "lifecycle startup+shutdown accounts for 0.0% of trial wall",
+        "p95/median batch latency ratio is 1.08x",
+        "data-wait fraction of training step wall is 0.1%",
+        "host-to-device transfer fraction is 0.6%",
+        "coherent low data wait, low transfer share, low startup share, and no severe tail stalls"
+      ],
+      "startup_fraction": 4.816972215554214e-05,
+      "tail_stall_ratio": 1.0813661203327807,
+      "transfer_fraction": 0.0062411605976965805
+    }
+  },
+  "license": "Apache-2.0",
+  "project": "Project B - huggingface/accelerate (bert-base-cased, MRPC dynamic padding)",
+  "vs_v100_opt_cost_reduction_percent": 87.05
+}

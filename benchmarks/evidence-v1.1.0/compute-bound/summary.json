@@ -1,0 +1,35 @@
+{
+  "adaptive_baseline": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "classification": "compute_bound",
+    "validation_status": "regression",
+    "wall_s": 94.094
+  },
+  "cost_reduction_percent": 97.14,
+  "efficient_early_stop": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "classification": "compute_bound",
+    "data_wait_fraction": 0.01064280177665591,
+    "early_stop": {
+      "estimated_remaining_cost_s": 39.592058324758625,
+      "explanation": "Training-aware baseline diagnostics indicate a compute-bound workload (data wait 1.1%, max plausible loader speedup 1.1% < 5.0% min_improvement); stopping further multi-worker search and retaining the baseline configuration.",
+      "incurred_cost_s": 2.6880367000121623,
+      "is_heuristic": true,
+      "max_plausible_gross_savings_s": 0.011436853235782186,
+      "reason": "compute_bound_diagnostic",
+      "should_stop": true
+    },
+    "pruned_count": 2,
+    "wall_s": 2.6884
+  }
+}

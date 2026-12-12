@@ -3,7 +3,7 @@
 ## A. Purpose
 
 This document defines the public stability commitments for the APDO `v1.x` release
-line (frozen in `v1.0.0` and preserved in `v1.0.1`). It does not promise that
+line (frozen in `v1.0.0`, preserved in `v1.0.1`, and extended additively in `v1.1.0`). It does not promise that
 every internal module, HTML style, or implementation detail is frozen.
 
 ## B. Stability tiers
@@ -42,8 +42,11 @@ Configuration objects are data classes. New optional fields may be added with
 defaults. Existing positional argument order is not part of the stable contract;
 callers should use keyword arguments for optional settings.
 
-For `OptimizationResult`, the initial baseline configuration is exposed at
-`result.settings.initial_config` throughout `v1.0.x`.
+For `OptimizationResult`, the initial baseline configuration is exposed at both
+`result.settings.initial_config` (all `v1.x`) and the read-only `result.initial_config`
+property added in `v1.1.0`. `v1.1.0` also adds read-only `result.validated_config`,
+`search_strategy="efficient"`, `recommendation_policy="profitable"` (default
+`"performance"`), and `early_stopping` while preserving all `v1.0.x` defaults.
 
 ## D. Result and report compatibility
 

@@ -1,0 +1,38 @@
+{
+  "absolute_error_s": 0.00129,
+  "capped_batches": 8,
+  "full_epoch_batches": 32,
+  "measured_full_epoch_s": 0.02983,
+  "projected_first_epoch_s": 0.02853,
+  "projection": {
+    "assumptions": [
+      "Projected full-epoch duration scales steady per-batch time from 8 measured batches to 32 epoch batches (25.0% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+      "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+    ],
+    "config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "coverage_ratio": 0.25,
+    "evidence": "projected_from_capped_window",
+    "expected_batches": 32,
+    "fixed_setup_s": 0.002236399974208325,
+    "is_projected": true,
+    "measured_batches": 8,
+    "measured_epochs": 1,
+    "memory_retained_bytes": 339075072,
+    "planned_epochs": 5,
+    "planned_sessions": 1,
+    "projected_first_epoch_s": 0.028533764324882735,
+    "projected_full_epoch_throughput": 35904.67557951336,
+    "projected_horizon_duration_s": 0.14490522159862199,
+    "projected_subsequent_epoch_s": 0.028533764324882735,
+    "shutdown_s": 1.1500087566673756e-06,
+    "steady_batch_s": 0.0008867714287979262,
+    "worker_pids_persisted": null,
+    "worker_startup_s": 0.0010427000233903527
+  },
+  "relative_error_percent": 4.34
+}

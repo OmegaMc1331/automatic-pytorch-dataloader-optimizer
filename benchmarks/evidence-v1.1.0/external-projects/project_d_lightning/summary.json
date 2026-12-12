@@ -1,0 +1,169 @@
+{
+  "apdo_version": "1.1.0",
+  "commit": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+  "efficient_profitable": {
+    "adoption_decision": "retained_baseline_selected",
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "budget": {
+      "budget_s": null,
+      "exhausted": false,
+      "overrun_s": null,
+      "reserved_validation_s": 0.0
+    },
+    "candidate_profitability": null,
+    "early_stop": null,
+    "economically_preferred_config": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "lifecycle_projection": {
+      "baseline": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 64 measured batches to 1719 epoch batches (3.7% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.03723094822571262,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 1719,
+        "fixed_setup_s": 0.007248249981785193,
+        "is_projected": true,
+        "measured_batches": 64,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 966463488,
+        "planned_epochs": 2,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 13.19627905337672,
+        "projected_full_epoch_throughput": 4213.447055191675,
+        "projected_horizon_duration_s": 26.399806356735226,
+        "projected_subsequent_epoch_s": 13.19627905337672,
+        "shutdown_s": 2.0999868866056204e-06,
+        "steady_batch_s": 0.007676253174265314,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.008474000002024695
+      },
+      "candidate": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 64 measured batches to 1719 epoch batches (3.7% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.03723094822571262,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 1719,
+        "fixed_setup_s": 0.007248249981785193,
+        "is_projected": true,
+        "measured_batches": 64,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 966463488,
+        "planned_epochs": 2,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 13.19627905337672,
+        "projected_full_epoch_throughput": 4213.447055191675,
+        "projected_horizon_duration_s": 26.399806356735226,
+        "projected_subsequent_epoch_s": 13.19627905337672,
+        "shutdown_s": 2.0999868866056204e-06,
+        "steady_batch_s": 0.007676253174265314,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.008474000002024695
+      },
+      "coverage_ratio": 0.03723094822571262,
+      "horizon_epochs": 2,
+      "horizon_sessions": 1,
+      "horizon_user_declared": true,
+      "is_projected": true,
+      "projected_first_epoch_savings_s": 0.0,
+      "projected_horizon_savings_s": 0.0,
+      "projected_relative_speedup": 0.0
+    },
+    "measured_candidates": 6,
+    "planned_pairs": 0,
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 0.49934994999784976,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -213.2709077000036,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -213.2709077000036,
+      "optimistic_net_savings_s": -213.2709077000036,
+      "optimization_cost_s": 213.2709077000036,
+      "optimized_epoch_s": 0.49934994999784976,
+      "optimized_future_duration_s": null,
+      "planned_epochs": 2,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "loader",
+      "status": "not_profitable",
+      "validation_status": "not_needed"
+    },
+    "pruned_candidates": 6,
+    "recommendation_policy": "profitable",
+    "reported_duration_s": 213.2709,
+    "search_candidate": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "sign_test_p": null,
+    "total_trials": 12,
+    "valid_pairs": 0,
+    "validated_config": null,
+    "validation_status": "not_needed",
+    "wall_s": 213.2785,
+    "warnings": [
+      "Selection uses total-trial amortized throughput, including loader construction, worker startup, epoch transitions, and cleanup.",
+      "selection_metric='amortized' is running on a capped window of 64/1719 batches (3.7% of a full epoch); worker startup cost is over-weighted relative to a full epoch. Use max_batches=None or mode='training' when evaluating full-epoch GPU-overlapped workloads.",
+      "Efficient search uses baseline diagnostics, conservative multi-worker pruning, and dynamic validation budget reservation; any non-baseline recommendation still requires fresh independent validation."
+    ],
+    "workload_diagnostic": {
+      "classification": "unknown",
+      "confidence": "low",
+      "data_wait_fraction": null,
+      "diagnostic_overhead_s": 8.020002860575914e-05,
+      "limitations": [
+        "Loader-only mode does not execute model forward/backward compute or observe GPU compute utilization; compute-bound classification is unavailable."
+      ],
+      "max_plausible_speedup_fraction": null,
+      "scope": "loader",
+      "signals": [
+        "lifecycle startup+shutdown accounts for 1.7% of trial wall",
+        "p95/median batch latency ratio is 1.99x"
+      ],
+      "startup_fraction": 0.016759033377179898,
+      "tail_stall_ratio": 1.98584269286476,
+      "transfer_fraction": null
+    }
+  },
+  "framework_version": "2.6.6",
+  "license": "Apache-2.0",
+  "project": "Project D - Lightning-AI/pytorch-lightning (MNIST backbone_image_classifier)",
+  "vs_v100_opt_cost_reduction_percent": 72.02
+}

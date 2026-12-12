@@ -93,6 +93,26 @@ def main() -> int:
     if not html_path.read_text(encoding="utf-8").startswith("<!DOCTYPE html>"):
         raise RuntimeError("HTML report does not start with a document declaration")
 
+    efficient_result = apdo.optimize(
+        dataset,
+        batch_size=32,
+        device="cpu",
+        max_batches=8,
+        rounds=2,
+        validation_rounds=8,
+        warmup_runs=1,
+        max_workers=min(2, cpu_count),
+        seed=42,
+        search_strategy="efficient",
+        recommendation_policy="profitable",
+        planned_epochs=10,
+        cache_policy="off",
+    )
+    if efficient_result.initial_config != efficient_result.settings.initial_config:
+        raise RuntimeError("OptimizationResult.initial_config mismatch")
+    if efficient_result.workload_diagnostic is None:
+        raise RuntimeError("efficient optimization missing workload_diagnostic")
+
     summary: dict[str, Any] = {
         "status": "passed",
         "apdo_version": apdo.__version__,
@@ -108,6 +128,16 @@ def main() -> int:
             "report_schema": payload["schema_version"],
             "json_bytes": json_path.stat().st_size,
             "html_bytes": html_path.stat().st_size,
+        },
+        "efficient_profitable": {
+            "validation_status": efficient_result.validation.status,
+            "adoption_decision": efficient_result.adoption_decision,
+            "workload_class": efficient_result.workload_diagnostic.get("classification"),
+            "pruned_count": (
+                efficient_result.search_trace.pruned_count
+                if efficient_result.search_trace is not None
+                else 0
+            ),
         },
     }
     (output_dir / "qualification.json").write_text(

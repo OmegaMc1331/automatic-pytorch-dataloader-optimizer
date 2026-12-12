@@ -2,6 +2,91 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- `search_strategy="efficient"` (`SEARCH_STRATEGIES = ("grid", "adaptive", "efficient")`)
+  with baseline-first screening, conservative multi-worker family pruning
+  (`should_prune_multiworker_family`, `PRUNING_REASONS`), and traceable
+  `SearchTrace.pruned_candidates` (zero fabricated metrics for pruned configs).
+- Dynamic worker-tier and configuration-specific trial cost estimation and
+  pair-specific validation budget reservation in `BudgetController`
+  (`estimate_trial_cost`, `estimate_pair_validation_cost`).
+- Full-epoch lifecycle and multi-epoch `persistent_workers` modeling
+  (`src/apdo/lifecycle.py`: `FullEpochProjection`,
+  `project_pass_lifecycle`, `project_measurement_lifecycle`,
+  `compare_lifecycle_projections`), strictly separating measured vs. projected
+  results and warning when `selection_metric="amortized"` runs on capped
+  windows (`< 50%` of epoch batches).
+- Conservative workload and compute-bound diagnostics (`src/apdo/workload.py`:
+  `WORKLOAD_CLASSES`, `WorkloadDiagnostic`, `EARLY_STOP_REASONS`,
+  `EarlyStopDecision`) with training-aware multi-signal compute-bound and
+  marginal-cost economic early stopping (`early_stopping` parameter). Loader-only
+  mode never classifies a workload as `compute_bound`.
+- Profitability-aware recommendation policy (`recommendation_policy="profitable"`,
+  default `"performance"` preserving `v1.0.1` behavior) and separated result
+  surfaces on `OptimizationResult`: `initial_config`, `validated_config`,
+  `economically_preferred_config`, `adoption_decision`,
+  `candidate_profitability`, `workload_diagnostic`, `lifecycle_projection`, and
+  `early_stop`.
+- Explicit paired statistics separation in `ProfitabilityEstimate.paired_statistics`
+  (`mean_paired_diff_s`, `median_paired_diff_s`, `diff_of_medians_s`,
+  `median_relative_improvement_percent`, `aggregate_duration_ratio`).
+- CLI flags `--search-strategy efficient`, `--recommendation-policy`, and
+  `--early-stopping` / `--no-early-stopping` on `apdo benchmark` and
+  `apdo stability`.
+- Bounded PyPI Simple API visibility verifier (`benchmarks/wait_pypi_simple.py`)
+  integrated into `.github/workflows/publish.yml`, plus patched pre-install of
+  `filelock>=4.3.0` and `setuptools>=84.1.0` ahead of PyTorch CPU wheels in
+  publication qualification environments.
+- Executable example `examples/efficient_profitable.py`, `v1.1.0` regression
+  and fault-injection tests (`tests/test_v110_efficiency.py`), independent
+  evidence recalculation checks (`benchmarks/verify_evidence.py --release v1.1.0`),
+  controlled & external qualification evidence (`benchmarks/evidence-v1.1.0/`),
+  and technical reports (`docs/V1.1.0_*.md`).
+
+### Changed
+
+- All `v1.0.1` defaults (`search_strategy="grid"`, `selection_metric="sustained"`,
+  `validation_policy="minimum"`, `recommendation_policy="performance"`),
+  statistical validation invariants (minimum 8 valid pairs, alpha 0.05 exact
+  one-sided sign test, 95% paired bootstrap CI), JSON schema (`5`), benchmark
+  protocol (`6.0`), distributed protocol (`1.5`), and integration protocol (`2`)
+  remain backward-compatible.
+- `apdo.distributed.optimize_distributed` explicitly rejects single-node
+  `search_strategy="efficient"` with `ConfigurationError`.
+- `apdo.integrations.optimize_training_arguments` proposes `TrainingArguments`
+  updates only when `result.validation.confirmed` and
+  `result.best_config != original_config`.
+
+### Verified highlights
+
+- External Project C (`thuml/Time-Series-Library`, `ETTm1`, `DLinear`,
+  predeclared 15-epoch horizon): optimization cost reduced `-78.78%`
+  (`717.77 s -> 152.28 s`), confirmed `num_workers=0` (`10/10` valid pairs),
+  yielding **`+61.60 s` observed `NET_POSITIVE` savings** across 3 independent
+  alternating 15-epoch training pairs (`366.99 s -> 153.11 s`; observed
+  break-even reduced from `36.15` to `10.68` epochs).
+- External Project B (`bert-base-cased`, RTX 4060, `mode="training"`):
+  compute-bound early stopping reduced optimization cost `-87.05%`
+  (`823.69 s -> 106.67 s`).
+- External Project D (`Lightning` MNIST `optimize_datamodule`): optimization
+  cost reduced `-72.02%` (`762.22 s -> 213.28 s`).
+- Controlled 20-run stress suite: `20/20` passed with `all_cleanup_verified=True`.
+
+### Known limitations
+
+- On Windows `spawn`, completing 10-pair independent validation on Project C
+  (`DLinear`) inside a `120 s` budget remains infeasible (`FAIL` on the `120 s`
+  completion gate) because 11 `num_workers=2` spawns alone require `~125–150 s`;
+  `v1.1.0` stops early at `32.42 s` (`0 s` overrun) rather than exhausting the
+  full budget.
+- Multi-GPU NCCL qualification, multi-node distributed support, and FSDP /
+  DeepSpeed remain out of scope (`v1.2.0`+).
+- TestPyPI and PyPI publication for `1.1.0` require separate explicit owner
+  authorizations via `.github/workflows/publish.yml`.
+
 ## [1.0.1] - 2026-12-12
 
 ### Added

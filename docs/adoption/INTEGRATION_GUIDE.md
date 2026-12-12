@@ -74,7 +74,10 @@ if __name__ == "__main__":
 | Attribute / Method | Meaning |
 | --- | --- |
 | `result.best_config` | Final safe recommendation (`LoaderConfig`); equals initial config unless validation is `confirmed`. |
-| `result.settings.initial_config` | The baseline `LoaderConfig` inspected from your original loader. |
+| `result.settings.initial_config` (or `result.initial_config` in v1.1.0+) | The baseline `LoaderConfig` inspected from your original loader. |
+| `result.validated_config` (v1.1.0+) | Statistically confirmed candidate (`LoaderConfig`) or `None` when not confirmed. |
+| `result.economically_preferred_config` (v1.1.0+) | Candidate preferred under `recommendation_policy="profitable"` (`LoaderConfig`) or `None`. |
+| `result.adoption_decision` (v1.1.0+) | Explicit outcome (`adopted`, `retained_baseline`, `retained_unprofitable`, `retained_insufficient_economic_evidence`, `early_stopped`). |
 | `result.search_candidate_config` | Best candidate proposed by search before independent validation. |
 | `result.validation.status` | One of `confirmed`, `inconclusive`, `regression`, `not_needed`, `not_possible`. |
 | `result.validation.valid_pairs` | Valid paired validation rounds completed (at least `8` required for `confirmed`). |
@@ -192,6 +195,30 @@ All nine repository examples were executed against the published PyPI `apdo==1.0
 | [`examples/distributed_quickstart.py`](../../examples/distributed_quickstart.py) | Distributed (Gloo CPU) | Two-rank single-node Gloo loader optimization | **Pass** (`106.71 s`) |
 | [`examples/ddp_training_quickstart.py`](../../examples/ddp_training_quickstart.py) | Distributed (Experimental) | Two-rank Gloo CPU DDP training (`allow_experimental_training=True`) using top-level callable step class | **Pass** (`64.16 s` v1.0.0; `16.32 s` v1.0.1) |
 | [`examples/ddp_training_nested_factory.py`](../../examples/ddp_training_nested_factory.py) | Distributed (Experimental) | Two-rank Gloo CPU DDP training (`allow_experimental_training=True`) using top-level factory with nested `def step(batch):` | **Pass** (`17.32 s` v1.0.1) |
+| [`examples/efficient_profitable.py`](../../examples/efficient_profitable.py) | CPU (v1.1.0+) | `search_strategy="efficient"`, `recommendation_policy="profitable"`, dynamic validation budget reservation, and search pruning trace | **Pass** (`26.81 s` v1.1.0, `0 s` budget overrun) |
+
+## 9. v1.1.0 Efficient Search and Profitability-Aware Adoption
+
+Starting in APDO `1.1.0`, two additive opt-in parameters reduce search overhead and separate statistical confirmation from economic adoption while preserving all `v1.0.x` defaults and statistical guarantees:
+
+```python
+from apdo import optimize
+
+result = optimize(
+    dataloader=train_loader,
+    device="auto",
+    search_strategy="efficient",  # baseline-first screening, conservative pruning, dynamic validation budget reservation
+    selection_metric="amortized",
+    recommendation_policy="profitable",  # adopts only when confirmed AND projected net savings > 0 over planned_epochs
+    planned_epochs=15,
+    time_budget_s=60.0,  # optional cooperative wall-clock budget
+)
+print(result.adoption_decision, result.validation.status, result.best_config)
+```
+
+- `search_strategy="efficient"` is single-node only (rejected with `ConfigurationError` in `apdo.distributed.optimize_distributed`).
+- In `mode="training"`, `early_stopping=True` (enabled by default for `search_strategy="efficient"`) stops early with `early_stop["reason"] == "compute_bound_diagnostic"` when coherent training-step measurements show minimal data wait, minimal transfer overhead, and low tail stalls. Loader-only mode never classifies workloads as `compute_bound`.
+- `recommendation_policy="profitable"` preserves `result.validation.status == "confirmed"` when a statistically confirmed candidate is retained as `retained_unprofitable` or `retained_insufficient_economic_evidence` (for example when `planned_epochs` is omitted).
 
 ### Non-Executed Paths
 

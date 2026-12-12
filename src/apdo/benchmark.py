@@ -338,7 +338,7 @@ def benchmark_source(
             if config not in active:
                 continue
             if budget is not None and not budget.can_start(
-                budget_category, budget.estimated_next_trial_s or 0.0
+                budget_category, budget.estimate_trial_cost(config) or 0.0
             ):
                 budget_exhausted = True
                 budget.mark_skipped()
@@ -366,7 +366,17 @@ def benchmark_source(
                 collect_comparability=False,
             )
             if budget is not None:
-                budget.note_trial(execution.duration_s, budget_category)
+                cleanup_s = (
+                    execution.pass_metrics.loader_cleanup_s
+                    if execution.pass_metrics is not None
+                    else None
+                )
+                budget.note_trial(
+                    execution.duration_s,
+                    budget_category,
+                    config=config,
+                    cleanup_s=cleanup_s,
+                )
             _record_warmup(accumulators[config], execution)
             if execution.error is not None:
                 accumulators[config].failure = execution.error
@@ -407,7 +417,7 @@ def benchmark_source(
             if config not in active:
                 continue
             if budget is not None and not budget.can_start(
-                budget_category, budget.estimated_next_trial_s or 0.0
+                budget_category, budget.estimate_trial_cost(config) or 0.0
             ):
                 priority_baseline = (
                     measured_order.round_index == 0
@@ -415,7 +425,7 @@ def benchmark_source(
                     and not accumulators[config].rounds
                     and budget.allow_priority_trial(
                         budget_category,
-                        budget.estimated_next_trial_s or 0.0,
+                        budget.estimate_trial_cost(config) or 0.0,
                         "minimal baseline trial so a safe fallback can be established",
                     )
                 )
@@ -451,7 +461,17 @@ def benchmark_source(
                 collect_comparability=collect_comparability,
             )
             if budget is not None:
-                budget.note_trial(execution.duration_s, budget_category)
+                cleanup_s = (
+                    execution.pass_metrics.loader_cleanup_s
+                    if execution.pass_metrics is not None
+                    else None
+                )
+                budget.note_trial(
+                    execution.duration_s,
+                    budget_category,
+                    config=config,
+                    cleanup_s=cleanup_s,
+                )
             _record_measured(
                 accumulators[config],
                 execution,

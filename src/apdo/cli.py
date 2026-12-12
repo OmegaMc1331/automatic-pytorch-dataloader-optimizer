@@ -185,9 +185,30 @@ def build_parser() -> argparse.ArgumentParser:
     )
     benchmark.add_argument(
         "--search-strategy",
-        choices=("grid", "adaptive"),
+        choices=("grid", "adaptive", "efficient"),
         default="grid",
-        help="grid search or deterministic adaptive screening/refinement (default: grid)",
+        help=(
+            "grid search, adaptive screening, or efficient diagnostic/pruned search (default: grid)"
+        ),
+    )
+    benchmark.add_argument(
+        "--recommendation-policy",
+        choices=("performance", "profitable"),
+        default="performance",
+        help=(
+            "performance: adopt any confirmed gain; profitable: also require positive "
+            "modeled net savings (default: performance)"
+        ),
+    )
+    benchmark.add_argument(
+        "--early-stopping",
+        dest="early_stopping",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "enable or disable diagnostic/economic early stopping "
+            "(default: enabled for efficient search)"
+        ),
     )
     benchmark.add_argument(
         "--planned-epochs",
@@ -360,7 +381,22 @@ def build_parser() -> argparse.ArgumentParser:
         "--comparability-policy", choices=("off", "warn", "strict"), default="warn"
     )
     stability.add_argument("--time-budget-s", type=_positive_float, default=None)
-    stability.add_argument("--search-strategy", choices=("grid", "adaptive"), default="grid")
+    stability.add_argument(
+        "--search-strategy",
+        choices=("grid", "adaptive", "efficient"),
+        default="grid",
+    )
+    stability.add_argument(
+        "--recommendation-policy",
+        choices=("performance", "profitable"),
+        default="performance",
+    )
+    stability.add_argument(
+        "--early-stopping",
+        dest="early_stopping",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+    )
     stability.add_argument("--planned-epochs", type=_positive_int, default=None)
     stability.add_argument("--planned-sessions", type=_positive_int, default=1)
     stability.add_argument("--cache-policy", choices=("off", "hint", "revalidate"), default="off")
@@ -479,6 +515,8 @@ def _run_benchmark(args: argparse.Namespace) -> int:
             comparability_policy=args.comparability_policy,
             sample_fingerprint_fn=sample_fingerprint,
             progress=progress,
+            recommendation_policy=args.recommendation_policy,
+            early_stopping=args.early_stopping,
         )
     except (ApdoError, OSError) as exc:
         print(f"apdo: {exc}", file=sys.stderr)
@@ -565,6 +603,8 @@ def _run_stability(args: argparse.Namespace) -> int:
             comparability_policy=args.comparability_policy,
             sample_fingerprint_fn=sample_fingerprint,
             progress=progress,
+            recommendation_policy=args.recommendation_policy,
+            early_stopping=args.early_stopping,
         )
 
     report = evaluate_stability(

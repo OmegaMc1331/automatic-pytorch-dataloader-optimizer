@@ -1,0 +1,33 @@
+{
+  "apdo_version": "1.1.0",
+  "schema_version": 5,
+  "benchmark_protocol": "6.0",
+  "distributed_protocol": "1.5",
+  "integration_protocol": "2",
+  "generated_date": "2026-12-12",
+  "host_summary": {
+    "os": "Windows 11",
+    "cpu": "Intel Core i5-12500H",
+    "ram_gb": 16,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (8188 MiB)",
+    "python": "3.14.5",
+    "torch": "2.14.0+cu130"
+  },
+  "evidence_groups": {
+    "baseline": "baseline/controlled_summary.json",
+    "diagnostics": "diagnostics/overhead.json",
+    "candidate_pruning": "candidate-pruning/summary.json",
+    "budget": "budget/summary.json",
+    "lifecycle": "lifecycle/summary.json",
+    "compute_bound": "compute-bound/summary.json",
+    "persistent_workers": "persistent-workers/summary.json",
+    "stress": "stress/stress20.json",
+    "external_projects": {
+      "project_a_cv": "external-projects/project_a_cv/summary.json",
+      "project_b_nlp": "external-projects/project_b_nlp/summary.json",
+      "project_c_timeseries": "external-projects/project_c_timeseries/summary.json",
+      "project_d_lightning": "external-projects/project_d_lightning/summary.json"
+    },
+    "compatibility": "compatibility/pip-audit-project.json"
+  }
+}

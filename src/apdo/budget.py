@@ -5,7 +5,10 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from apdo.config import LoaderConfig
 
 BUDGET_CATEGORIES = ("search", "training_finalist", "validation", "cleanup", "overhead")
 BUDGET_STATUSES = ("unlimited", "available", "reserved", "exhausted")
@@ -25,6 +28,9 @@ class BudgetController:
     measured_trials: int = 0
     trial_costs_s: list[float] = field(default_factory=list)
     trial_costs_by_category: dict[str, float] = field(default_factory=dict)
+    trial_costs_by_config: dict[str, list[float]] = field(default_factory=dict)
+    trial_costs_by_workers: dict[int, list[float]] = field(default_factory=dict)
+    cleanup_costs_s: list[float] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
     _priority_used: bool = field(default=False, init=False, repr=False)
     _started_at: float = field(init=False, repr=False)
@@ -145,7 +151,14 @@ class BudgetController:
         required = max(estimated_s, self.reserve_requested_s)
         return remaining >= required
 
-    def note_trial(self, duration_s: float, category: str = "search") -> None:
+    def note_trial(
+        self,
+        duration_s: float,
+        category: str = "search",
+        *,
+        config: LoaderConfig | None = None,
+        cleanup_s: float | None = None,
+    ) -> None:
         if category not in BUDGET_CATEGORIES:
             raise ValueError(f"category must be one of {BUDGET_CATEGORIES}")
         if not math.isfinite(duration_s) or duration_s < 0.0:
@@ -157,6 +170,86 @@ class BudgetController:
         )
         if len(self.trial_costs_s) > 64:
             del self.trial_costs_s[0]
+        if config is not None:
+            key = config.describe()
+            samples = self.trial_costs_by_config.setdefault(key, [])
+            samples.append(duration_s)
+            if len(samples) > 32:
+                del samples[0]
+            tier = self.trial_costs_by_workers.setdefault(config.num_workers, [])
+            tier.append(duration_s)
+            if len(tier) > 32:
+                del tier[0]
+        if cleanup_s is not None and math.isfinite(cleanup_s) and cleanup_s >= 0.0:
+            self.cleanup_costs_s.append(cleanup_s)
+            if len(self.cleanup_costs_s) > 32:
+                del self.cleanup_costs_s[0]
+
+    def estimate_trial_cost(
+        self,
+        config: LoaderConfig | None = None,
+        *,
+        variability_weight: float = 0.5,
+    ) -> float | None:
+        samples: list[float] | None = None
+        if config is not None:
+            key = config.describe()
+            if key in self.trial_costs_by_config and self.trial_costs_by_config[key]:
+                samples = self.trial_costs_by_config[key]
+            elif (
+                config.num_workers in self.trial_costs_by_workers
+                and self.trial_costs_by_workers[config.num_workers]
+            ):
+                samples = self.trial_costs_by_workers[config.num_workers]
+            elif config.num_workers > 0:
+                multi = [
+                    val
+                    for workers, vals in self.trial_costs_by_workers.items()
+                    if workers > 0
+                    for val in vals
+                ]
+                if multi:
+                    samples = multi
+        if not samples:
+            return self.estimated_next_trial_s
+        avg = sum(samples) / len(samples)
+        if len(samples) < 2 or variability_weight <= 0.0:
+            return avg
+        var = sum((x - avg) ** 2 for x in samples) / (len(samples) - 1)
+        return avg + variability_weight * math.sqrt(var)
+
+    def estimate_pair_validation_cost(
+        self,
+        baseline_config: LoaderConfig,
+        candidate_config: LoaderConfig,
+        *,
+        validation_rounds: int,
+        warmup_runs: int,
+        overhead_factor: float = 1.15,
+    ) -> float:
+        base_cost = self.estimate_trial_cost(baseline_config)
+        cand_cost = self.estimate_trial_cost(candidate_config)
+        cleanup = (
+            sum(self.cleanup_costs_s) / len(self.cleanup_costs_s) if self.cleanup_costs_s else 0.0
+        )
+        if base_cost is not None and cand_cost is not None:
+            return estimate_validation_budget(
+                None,
+                validation_rounds=validation_rounds,
+                warmup_runs=warmup_runs,
+                overhead_factor=overhead_factor,
+                baseline_trial_s=base_cost,
+                candidate_trial_s=cand_cost,
+                cleanup_s=cleanup,
+            )
+        fallback = base_cost or cand_cost or self.estimated_next_trial_s
+        return estimate_validation_budget(
+            fallback,
+            validation_rounds=validation_rounds,
+            warmup_runs=warmup_runs,
+            overhead_factor=overhead_factor,
+            cleanup_s=cleanup,
+        )
 
     def allow_priority_trial(self, category: str, estimated_s: float, reason: str) -> bool:
         if category not in BUDGET_CATEGORIES:
@@ -204,6 +297,20 @@ class BudgetController:
             "measured_trials": self.measured_trials,
             "skipped_trials": self.skipped_trials,
             "trial_category_elapsed_s": dict(self.trial_costs_by_category),
+            "cost_estimates_by_workers": {
+                str(workers): sum(vals) / len(vals)
+                for workers, vals in sorted(self.trial_costs_by_workers.items())
+                if vals
+            },
+            "validation_reservation_adequate": (
+                True
+                if self.budget_s is None
+                else (
+                    self.reserved_s >= self.reserve_requested_s and self.reserve_requested_s > 0.0
+                )
+                if self.reserve_requested_s > 0.0
+                else None
+            ),
             "budget_overrun_s": self.overrun_s,
             "exhausted": self.exhausted,
             "blocked": self.blocked,
@@ -260,12 +367,24 @@ def estimate_validation_budget(
     validation_rounds: int,
     warmup_runs: int,
     overhead_factor: float = 1.15,
+    baseline_trial_s: float | None = None,
+    candidate_trial_s: float | None = None,
+    variability_margin_s: float = 0.0,
+    cleanup_s: float = 0.0,
 ) -> float:
-    if per_trial_s is None or per_trial_s <= 0.0:
-        return 0.0
     if validation_rounds < 1:
         raise ValueError("validation_rounds must be at least 1")
     if warmup_runs < 0:
         raise ValueError("warmup_runs must be non-negative")
+    if baseline_trial_s is not None and candidate_trial_s is not None:
+        if baseline_trial_s <= 0.0 and candidate_trial_s <= 0.0:
+            return 0.0
+        pair_cost = max(0.0, float(baseline_trial_s)) + max(0.0, float(candidate_trial_s))
+        pair_count = validation_rounds + warmup_runs
+        extra = max(0.0, float(variability_margin_s)) + max(0.0, float(cleanup_s)) * 2.0
+        return (pair_cost * pair_count + extra) * overhead_factor
+    if per_trial_s is None or per_trial_s <= 0.0:
+        return 0.0
     trial_count = 2 * validation_rounds + 2 * warmup_runs
-    return float(per_trial_s) * trial_count * overhead_factor
+    extra = max(0.0, float(variability_margin_s)) + max(0.0, float(cleanup_s)) * 2.0
+    return (float(per_trial_s) * trial_count + extra) * overhead_factor
