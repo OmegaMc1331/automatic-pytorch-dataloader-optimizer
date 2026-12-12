@@ -2,6 +2,11 @@
 
 ## A. Current status
 
+- `v1.1.0` is tagged (`fdb7f213e90227137889b29402eb8c4308dd72b7` -> commit
+  `0931c2a5994e718e537d7b859604cd0cd02578ce`), published as a stable GitHub
+  Release, and verified via `publish.yml` (`target=verify`, run `49037930571`,
+  `6/6` executed jobs, `0` `pip-audit` vulnerabilities). TestPyPI and Production
+  PyPI publication are awaiting separate explicit owner authorizations.
 - `v1.0.0` is published and verified on GitHub Releases, TestPyPI (`48644279926`),
   and PyPI (`48837595966`). The `apdo` name is claimed on both indexes.
 - `v1.0.1` is tagged (`0a1d23da7b9e8a0d58f7fad706bbb6868f30a519` -> commit
@@ -14,6 +19,21 @@
 - Both `apdo-1.0.1-py3-none-any.whl` and `apdo-1.0.1.tar.gz` match the immutable
   GitHub Release SHA-256 digests and carry verified, subject-matched Sigstore
   provenance attestations on TestPyPI and PyPI.
+
+### `v1.1.0` Source of Truth (Immutable)
+
+- Release: `v1.1.0`
+- Release commit: `0931c2a5994e718e537d7b859604cd0cd02578ce`
+- Tag object: `fdb7f213e90227137889b29402eb8c4308dd72b7`
+- Exact-commit CI: `49036707458` (`success`, `10/10` jobs)
+- Verify workflow: `49037930571` (`success`, `6/6` executed jobs, `0` `pip-audit` findings)
+- Wheel:
+  `apdo-1.1.0-py3-none-any.whl` (`167,089` bytes),
+  SHA256 `dccde6f961dc8d02b1a023559c47525bdab5c9ea7ea9da69131807340e6019be`
+- Sdist:
+  `apdo-1.1.0.tar.gz` (`428,815` bytes),
+  SHA256 `e614129fcdad4b562ae6003ffed64c2286ba10bedc5e431ec7cb51a45be021de`
+- Manifest: `packaging/pypi-v1.1.0.json`
 
 ### `v1.0.1` Source of Truth (Immutable)
 
