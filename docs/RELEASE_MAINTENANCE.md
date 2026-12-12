@@ -78,16 +78,18 @@ configurations before the next publication.
 
 ## G. Current controls
 
-- Source release: `v1.0.0`
+- Latest source release: `v1.0.1` (previous stable: `v1.0.0`)
 - Workflow: `.github/workflows/publish.yml`
 - TestPyPI environment: `testpypi`
 - PyPI environment: `pypi`
 - Publisher action:
   `pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086`
-- Required approvals: separate TestPyPI and PyPI authorizations
-- `1.0.0` status: published and verified on GitHub, TestPyPI, and PyPI
-- TestPyPI run: `48644279926`
-- Production PyPI run: `48837595966`
+- Required approvals: separate TestPyPI and PyPI authorizations per version
+- `1.0.1` status: published and verified on GitHub, TestPyPI, and PyPI
+  - Verify run: `48961989554`
+  - TestPyPI run: `48988736350`
+  - Production PyPI run: `48993444775` (attempt 2; `15/15` executed jobs, `6/6` install variants)
+- `1.0.0` status: published and verified on GitHub, TestPyPI (`48644279926`), and PyPI (`48837595966`)
 
 See `docs/PYPI_PUBLICATION_SETUP.md` for the one-time setup and
 `docs/PYPI_PUBLICATION_REPORT.md` for the current publication status.

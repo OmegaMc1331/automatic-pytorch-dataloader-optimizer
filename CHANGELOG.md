@@ -27,6 +27,11 @@ All notable changes to this project are documented in this file.
 - Release audit, contract-fix, developer-experience, compatibility/security,
   and delivery documentation under `docs/V1.0.1_*.md`, plus before-and-after
   evidence under `benchmarks/evidence-v1.0.1/`.
+- Verified TestPyPI (`48988736350`) and production PyPI (`48993444775`, attempt
+  2, `15/15` executed jobs and `6/6` install variants) publication of the
+  immutable `apdo==1.0.1` wheel and sdist over GitHub OIDC trusted publishing,
+  with matching SHA-256 digests and cryptographically verified, subject-matched
+  Sigstore provenance attestations.
 
 ### Changed
 
@@ -67,8 +72,16 @@ All notable changes to this project are documented in this file.
 - Upstream PyTorch emits `UserWarning: Failed to initialize NumPy` during
   `import torch` when NumPy is absent; APDO does not depend on NumPy and does
   not globally suppress warnings.
-- TestPyPI and PyPI publication for `1.0.1` require separate explicit owner
-  authorizations via `.github/workflows/publish.yml`.
+- Isolated Linux qualification environments using the PyTorch CPU wheel index
+  (`torch==2.15.0+cpu`) inherit upstream transitive `filelock==4.2.4` (`30`
+  advisories) and `setuptools==78.1.0` (`5` advisories); standard PyPI
+  resolution reports `0` advisories (`filelock==4.5.1`), and `apdo` and its
+  optional extras introduce `0` advisories.
+- During production PyPI run `48993444775` attempt 1, `Qualify PyPI core` and
+  `Qualify PyPI integrations` encountered transient PyPI Simple API index
+  propagation lag (~40–45 s after upload); re-running failed jobs in attempt 2
+  succeeded (`15/15` executed jobs, `6/6` variants) without rebuilding or
+  re-uploading any distribution.
 
 ## [1.0.0] - 2026-12-08
 

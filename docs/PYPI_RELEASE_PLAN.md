@@ -6,12 +6,14 @@
   and PyPI (`48837595966`). The `apdo` name is claimed on both indexes.
 - `v1.0.1` is tagged (`0a1d23da7b9e8a0d58f7fad706bbb6868f30a519` -> commit
   `3ad6a9b9a9a65bac3692aa3d85a7620dba14d8bc`), published as a stable GitHub
-  Release, and passed non-publishing `publish.yml` verification (`target=verify`,
-  run `48961989554`, `6/6` jobs: GitHub release identity, artifact hashes,
-  `twine check`, and isolated Linux qualification of `wheel`, `sdist`,
-  `lightning`, `transformers`, and `integrations`).
-- **`v1.0.1` TestPyPI and PyPI publication await separate explicit owner
-  authorizations.** No upload for `1.0.1` has been executed.
+  Release, verified via `publish.yml` (`target=verify`, run `48961989554`, `6/6`
+  jobs), published and verified on TestPyPI (`target=testpypi`, run
+  `48988736350`, `8/8` executed jobs), and published and qualified on production
+  PyPI (`target=pypi`, run `48993444775`, attempt 2, `15/15` executed jobs and
+  `6/6` installation variants).
+- Both `apdo-1.0.1-py3-none-any.whl` and `apdo-1.0.1.tar.gz` match the immutable
+  GitHub Release SHA-256 digests and carry verified, subject-matched Sigstore
+  provenance attestations on TestPyPI and PyPI.
 
 ### `v1.0.1` Source of Truth (Immutable)
 
@@ -130,8 +132,10 @@ republish `1.0.0`; use a new version for any correction.
 
 ## H. Decision
 
-TestPyPI and PyPI publication are complete and verified for the immutable
-`v1.0.0` artifacts. Follow `docs/PYPI_PUBLICATION_SETUP.md` for one-time
-controls, `docs/PYPI_PUBLICATION_AUDIT.md` for artifact and provenance evidence,
-and `docs/PYPI_PUBLICATION_REPORT.md` for current status. Future corrections use
-a new version and repeat the full gate sequence.
+TestPyPI and PyPI publication are complete and verified for both `v1.0.0` and
+`v1.0.1` (current latest stable). Follow `docs/PYPI_PUBLICATION_SETUP.md` for
+one-time controls, `docs/PYPI_PUBLICATION_AUDIT.md` for `v1.0.0` audit history,
+`docs/PYPI_PUBLICATION_REPORT.md` for current `v1.0.1` publication status and
+cryptographic provenance, and `docs/V1.0.1_DELIVERY.md` for the `v1.0.1`
+closure record. Future releases use a new version and repeat the full gate
+sequence.

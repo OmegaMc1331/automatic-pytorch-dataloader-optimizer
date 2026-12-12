@@ -11,26 +11,33 @@ It does not replace `torch.utils.data.DataLoader`, does not rely on hardware heu
 
 ## Installation
 
-Install the stable release from [PyPI](https://pypi.org/project/apdo/):
+Install the latest stable release (`1.0.1`) from [PyPI](https://pypi.org/project/apdo/):
 
 ```bash
-python -m pip install apdo==1.0.0
+python -m pip install apdo
 ```
 
-> **CUDA users (especially on Windows):** Running `pip install apdo==1.0.0` in a fresh virtual environment installs PyPI's default CPU-only `torch` build on Windows. Install your CUDA-enabled PyTorch build first (from the PyTorch CUDA wheel index), then install `apdo==1.0.0`.
+To pin `1.0.1` or upgrade an existing installation:
+
+```bash
+python -m pip install apdo==1.0.1
+python -m pip install --upgrade apdo
+```
+
+> **CUDA users (especially on Windows):** Running `pip install apdo` in a fresh virtual environment installs PyPI's default CPU-only `torch` build on Windows. Install your CUDA-enabled PyTorch build first (from the PyTorch CUDA wheel index), then install `apdo`.
 
 Optional framework adapters:
 
 ```bash
-python -m pip install "apdo[lightning]==1.0.0"
-python -m pip install "apdo[transformers]==1.0.0"
-python -m pip install "apdo[integrations]==1.0.0"
+python -m pip install "apdo[lightning]"
+python -m pip install "apdo[transformers]"
+python -m pip install "apdo[integrations]"
 ```
 
 Reproducible source install from the immutable GitHub tag:
 
 ```bash
-python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.0"
+python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.1"
 ```
 
 Requirements: Python `3.10–3.14`, PyTorch `>= 2.10`, and map-style datasets (`__len__` and `__getitem__`).
@@ -150,8 +157,8 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - Real-World Performance & Economics Report: [`docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md`](docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md)
 - Post-v1.0 Roadmap: [`docs/adoption/POST_V1_ROADMAP.md`](docs/adoption/POST_V1_ROADMAP.md)
 - API Stability & Migration: [`docs/API_STABILITY.md`](docs/API_STABILITY.md), [`docs/MIGRATION.md`](docs/MIGRATION.md)
-- v1.0.1 Patch Notes & Audits: [`docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md`](docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md), [`docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md`](docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md), [`docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md)
-- Release Maintenance & Changelog: [`docs/RELEASE_MAINTENANCE.md`](docs/RELEASE_MAINTENANCE.md), [`CHANGELOG.md`](CHANGELOG.md)
+- v1.0.1 Patch Notes & Delivery: [`docs/V1.0.1_DELIVERY.md`](docs/V1.0.1_DELIVERY.md), [`docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md`](docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md), [`docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md`](docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md), [`docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md)
+- Publication & Maintenance: [`docs/PYPI_PUBLICATION_REPORT.md`](docs/PYPI_PUBLICATION_REPORT.md), [`docs/RELEASE_MAINTENANCE.md`](docs/RELEASE_MAINTENANCE.md), [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Contributing
 

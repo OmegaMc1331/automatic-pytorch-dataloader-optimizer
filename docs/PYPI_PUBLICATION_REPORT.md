@@ -1,31 +1,104 @@
 # APDO PyPI Publication Report
 
-## A. Summary
+## A. Summary (Current Latest Release: `1.0.1`)
 
-Status: **TestPyPI and production PyPI publication are complete and verified.**
+Status: **`apdo==1.0.1` TestPyPI and production PyPI publication are complete and verified.**
 
 | Item | Value |
 | --- | --- |
 | Package | `apdo` |
-| Version | `1.0.0` |
-| Source release | `v1.0.0` |
-| Source commit | `fed72d11df8af84e7beeda597d181a4a85cb38a5` |
-| TestPyPI status | `PUBLISHED_VERIFIED` |
-| PyPI status | `PUBLISHED_VERIFIED` |
+| Version | `1.0.1` *(previous stable: `1.0.0`)* |
+| Source release | `v1.0.1` (tag `0a1d23da7b9e8a0d58f7fad706bbb6868f30a519`) |
+| Source commit | `3ad6a9b9a9a65bac3692aa3d85a7620dba14d8bc` |
+| Exact-commit CI | `48960949515` (`success`, `10/10` jobs) |
+| TestPyPI status | `PUBLISHED_VERIFIED` (`48988736350`) |
+| PyPI status | `PUBLISHED_VERIFIED` (`48993444775`, attempt 2) |
 | Authorization status | `OWNER_AUTHORIZED_AND_APPROVED` |
 | Package-name ownership | `TESTPYPI_CLAIMED; PYPI_CLAIMED` |
 | GitHub environment protection | `CONFIGURED` |
 | Trusted publishers | `TESTPYPI_VERIFIED; PYPI_VERIFIED` |
-| Verification workflow | `PASS` (`48639502684`, `48644279926`, `48837595966`) |
-| Dependency audit | `FINDINGS` |
-| Owner risk decision | `ACCEPTED` |
-| Sdist path decision | `ACCEPTED` |
+| Verification workflows | `PASS` (`48961989554`, `48988736350`, `48993444775`) |
+| Dependency audit | `UPSTREAM_PYTORCH_CPU_INDEX_FINDINGS` (`0` in standard PyPI; `0` in `apdo` / extras) |
+| Owner risk decision | `ACCEPTED` *(same upstream PyTorch CPU-index caveat as `v1.0.0`)* |
 
 PyPI project: `https://pypi.org/project/apdo/`
-PyPI release: `https://pypi.org/project/apdo/1.0.0/`
-PyPI JSON: `https://pypi.org/pypi/apdo/1.0.0/json`
+PyPI release: `https://pypi.org/project/apdo/1.0.1/`
+PyPI JSON: `https://pypi.org/pypi/apdo/1.0.1/json`
+TestPyPI release: `https://test.pypi.org/project/apdo/1.0.1/`
 
-## B. Completed gates
+## B. `v1.0.1` Publication Gates & Incident Resolution
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| GitHub release identity | Pass | Tag `v1.0.1`, commit `3ad6a9b9...`, CI `48960949515`, and release URL match `packaging/pypi-v1.0.1.json` |
+| Immutable asset hashes | Pass | Wheel and sdist match GitHub Release `SHA256SUMS` (`twine check` passed) |
+| Non-publishing verification (`target=verify`) | Pass | Workflow run [`48961989554`](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48961989554) (`6/6` jobs: verify + isolated `wheel`, `sdist`, `lightning`, `transformers`, `integrations`) |
+| TestPyPI publication & qualification (`target=testpypi`) | Pass | Workflow run [`48988736350`](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48988736350) (`8/8` executed jobs, owner-approved `testpypi` environment); wheel & sdist uploaded `2026-12-12T15:35:22Z–15:35:23Z` |
+| TestPyPI index & attestation verification | Pass | `verify_pypi_index.py --require-attestations` returned `status: verified`; `present_subject_matched` bound to run `48988736350/attempts/1` |
+| PyPI publication (`target=pypi`, attempt 1) | Partial (`13/15`) | Workflow run [`48993444775`](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48993444775) attempt 1 (`15:46:27Z–15:49:42Z`): `Publish PyPI` (`15:48:28Z`), `Verify published PyPI release` (`15:48:37Z`), and `4/6` install jobs (`unpinned`, `sdist`, `lightning`, `transformers`) passed; `Qualify PyPI core` and `Qualify PyPI integrations` failed on transient Simple API index propagation lag |
+| PyPI publication (`target=pypi`, attempt 2) | Pass (`15/15`) | Re-running failed jobs (`15:51:34Z–15:52:54Z`) passed both `Qualify PyPI core` and `Qualify PyPI integrations` (`6/6` variants qualified) without rebuilding or re-uploading any distribution |
+| PyPI index & cryptographic provenance | Pass | `verify_pypi_index.py --require-attestations` (`status: verified`), matching SHA-256 hashes, `1` transparency entry each, and ECDSA-SHA256 DSSEv1 signatures verified against Fulcio certificates (`run_invocation_uri` = `48993444775/attempts/1`) |
+
+### `v1.0.1` Attempt 1 Transient PyPI Index Availability Failures & Resolution
+
+During production workflow run [`48993444775`](https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48993444775) attempt 1:
+
+1. `Publish PyPI` uploaded the immutable wheel (`15:48:23.554535Z`) and sdist (`15:48:24.851582Z`) and completed at `15:48:28Z`.
+2. `Verify published PyPI release` validated the PyPI JSON API and provenance endpoints and completed at `15:48:37Z`.
+3. Six parallel `Qualify PyPI *` jobs started at `15:48:38Z–15:48:39Z`. Four (`unpinned`, `sdist`, `lightning`, `transformers`) resolved `apdo==1.0.1` cleanly, while two hit stale PyPI Simple API / CDN edge caches ~40–45 seconds after upload:
+   - `Qualify PyPI core` (job `150693719631`, `15:49:04Z`): `ERROR: Could not find a version that satisfies the requirement apdo==1.0.1 (from versions: 1.0.0)`
+   - `Qualify PyPI integrations` (job `150693719634`, `15:49:09Z`): `ERROR: Could not find a version that satisfies the requirement apdo==1.0.1 (from versions: 1.0.0)`
+4. **Resolution**: Re-running failed jobs in **Attempt 2** (`15:51:34Z–15:52:54Z`, ~3 minutes after upload) allowed both `Qualify PyPI core` (job `150694654862`) and `Qualify PyPI integrations` (job `150694654886`) to install `apdo==1.0.1` from PyPI and pass all `pip check`, CLI, import, optimization, and report-generation checks. `Publish PyPI` was **not** re-run (proven by the Fulcio certificate `run_invocation_uri` remaining `.../runs/48993444775/attempts/1`), and no distribution was rebuilt or modified.
+
+### `v1.0.1` Artifact Identity & Cryptographic Provenance
+
+| File | Size | SHA-256 | TestPyPI Upload (UTC) | PyPI Upload (UTC) |
+| --- | ---: | --- | --- | --- |
+| `apdo-1.0.1-py3-none-any.whl` | `151,376` | `b2ae30fd607e1bf3eb154d41991f5f33d24bc969dd2e0e1bc3e5a7edc233045a` | `2026-12-12T15:35:22.369581Z` | `2026-12-12T15:48:23.554535Z` |
+| `apdo-1.0.1.tar.gz` | `383,131` | `92244bf89c6adf5602030fece5de2fae094d1b0875b27dea5e6b5d447a55e289` | `2026-12-12T15:35:23.872952Z` | `2026-12-12T15:48:24.851582Z` |
+
+Evidence ZIP `apdo-v1.0.1-evidence.zip` (`4f9e26f7b2e374d9c6bb8f98969ccd413526da06feae99c8d054b4dff86831a2`) remains on GitHub Releases only and was not uploaded to PyPI.
+
+| Provenance Field | Verified Value (Both `1.0.1` PyPI Distributions) |
+| --- | --- |
+| Predicate type | `https://docs.pypi.org/attestations/publish/v1` |
+| Certificate issuer | `CN=sigstore-intermediate,O=sigstore.dev` |
+| Certificate SAN | `https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/.github/workflows/publish.yml@refs/heads/main` |
+| Repository / Workflow / Ref | `OmegaMc1331/automatic-pytorch-dataloader-optimizer` / `publish.yml` / `refs/heads/main` |
+| Environment / Trigger / Runner | `pypi` / `workflow_dispatch` / `github-hosted` (`public`) |
+| Run invocation URI | `https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/actions/runs/48993444775/attempts/1` |
+| Transparency log & DSSE signature | `1` transparency entry each; ECDSA-SHA256 DSSEv1 PAE signature verified (`True`) |
+
+Provenance URLs:
+- `https://pypi.org/integrity/apdo/1.0.1/apdo-1.0.1-py3-none-any.whl/provenance`
+- `https://pypi.org/integrity/apdo/1.0.1/apdo-1.0.1.tar.gz/provenance`
+
+### `v1.0.1` PyPI Installed Qualification (`6/6` Variants, Run `48993444775`)
+
+| Job | Attempt | Result | Installed Packages & Audit Outcome |
+| --- | :---: | --- | --- |
+| `Qualify PyPI core` | 2 | Pass | `apdo==1.0.1`, `torch==2.15.0+cpu`; `pip-audit`: 35 upstream advisories in 2 PyTorch CPU-index deps |
+| `Qualify PyPI unpinned` | 1 | Pass | `apdo` resolved `1.0.1`, `torch==2.15.0+cpu`; `pip-audit`: same 35 upstream advisories |
+| `Qualify PyPI sdist` | 1 | Pass | Published `apdo-1.0.1.tar.gz` built and installed; `pip-audit`: same 35 upstream advisories |
+| `Qualify PyPI lightning` | 1 | Pass | `apdo[lightning]==1.0.1`, `lightning==2.6.6`; `pip-audit`: same 35 upstream advisories |
+| `Qualify PyPI transformers` | 1 | Pass | `apdo[transformers]==1.0.1`, `transformers==5.14.x`, `accelerate==1.16.0`; `pip-audit`: same 35 upstream advisories |
+| `Qualify PyPI integrations` | 2 | Pass | `apdo[integrations]==1.0.1` (both adapters imported); `pip-audit`: same 35 upstream advisories |
+
+### `v1.0.1` Residual Upstream Security Findings
+
+- **Standard PyPI resolution (`python -m pip_audit .`)**: **`0` known vulnerabilities** (`torch==2.15.0`, `filelock==4.5.1`, `setuptools==84.2.1`).
+- **PyTorch CPU wheel index (`--index-url https://download.pytorch.org/whl/cpu`) used by `publish.yml`**: All 6 qualification variants reported `35` advisories in `2` transitive packages pulled by `torch==2.15.0+cpu`:
+  - `filelock==4.2.4` (`30` advisories; fixed in `4.3.0`)
+  - `setuptools==78.1.0` (`5` advisories; fixed in `78.1.1`, `83.0.0`, or `84.1.0`)
+- **`apdo` and all optional extras (`lightning`, `transformers`, `accelerate`, and their dependencies)**: **`0` known vulnerabilities**. Neither `filelock` nor `setuptools` is declared by `apdo`.
+
+---
+
+## C. Historical Record — `v1.0.0` Publication (Preserved)
+
+`v1.0.0` (`fed72d11df8af84e7beeda597d181a4a85cb38a5`, tag `b60222971b15ca3e95cfeca0464452c798c3f0af`) remains immutable on GitHub Releases, TestPyPI (`48644279926`, `2026-12-10`), and PyPI (`48837595966`, `2026-12-11`). Details below are preserved verbatim as historical evidence.
+
+### Completed `v1.0.0` gates
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
@@ -246,7 +319,4 @@ share the same hashes.
 
 ## I. Current decision
 
-`apdo==1.0.0` is published and verified on PyPI and TestPyPI. Keep the narrowed
-supported scope, the accepted sdist path, and the accepted upstream dependency
-findings unchanged. Do not rebuild, replace, or move the `v1.0.0` tag or assets.
-Any correction requires a new version and a full repeat of the publication gates.
+Both `apdo==1.0.0` and `apdo==1.0.1` are published and verified on PyPI and TestPyPI (`1.0.1` is the current latest stable release). Keep the immutable tags and assets for `v1.0.0` and `v1.0.1` untouched; do not rebuild or replace published distributions. Future releases (`v1.1.0`+) must use a new version and repeat the full verification and publication gates.
