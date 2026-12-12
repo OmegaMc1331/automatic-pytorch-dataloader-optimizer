@@ -1,0 +1,152 @@
+{
+  "project": {
+    "id": "project_a_cv",
+    "name": "kuangliu/pytorch-cifar",
+    "repo_url": "https://github.com/kuangliu/pytorch-cifar",
+    "commit_sha": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+    "license": "MIT",
+    "dataset": "CIFAR-10 (50,000 train RGB images, PIL transforms)",
+    "model": "ResNet18 (models/resnet.py)",
+    "original_dataloader_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+    "batch_size": 128,
+    "epochs_per_independent_run": 3
+  },
+  "primary_campaign": "adaptive_amortized",
+  "economics": {
+    "retained_initial_config": false,
+    "validation_status": "confirmed",
+    "epochs_per_run": 3,
+    "optimization_cost_s": 793.1535,
+    "baseline_mean_duration_s": 188.0518,
+    "baseline_median_duration_s": 182.1215,
+    "recommended_mean_duration_s": 356.141,
+    "recommended_median_duration_s": 190.0411,
+    "gross_observed_savings_mean_s": -168.0892,
+    "gross_observed_savings_median_s": -7.9196,
+    "net_observed_savings_mean_s": -961.2427,
+    "net_observed_savings_median_s": -801.0731,
+    "gross_savings_per_epoch_s": -56.0297,
+    "projected_break_even_epochs": null,
+    "relative_training_change_pct": -89.38,
+    "economic_classification": "REGRESSION"
+  },
+  "apdo_campaigns": {
+    "adaptive_amortized": {
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "time_budget_s": null,
+      "wall_optimization_cost_s": 793.1535,
+      "apdo_reported_duration_s": 793.1535,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=0, pin_memory=False",
+      "best_config_obj": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "retained_initial": false,
+      "validation_status": "confirmed",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": 468.5391002797161,
+      "validation_sign_test_p": 0.0009765625,
+      "profitability_status": "insufficient_data",
+      "profitability_summary": null,
+      "failures": []
+    },
+    "adaptive_sustained": {
+      "search_strategy": "adaptive",
+      "selection_metric": "sustained",
+      "time_budget_s": null,
+      "wall_optimization_cost_s": 894.0453,
+      "apdo_reported_duration_s": 894.0453,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=2, pin_memory=False, prefetch_factor=4, persistent_workers=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "regression",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": -2.370565406913061,
+      "validation_sign_test_p": 0.9892578125,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": []
+    },
+    "grid_amortized": {
+      "search_strategy": "grid",
+      "selection_metric": "amortized",
+      "time_budget_s": 120.0,
+      "wall_optimization_cost_s": 123.4043,
+      "apdo_reported_duration_s": 123.4043,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=1, pin_memory=True, prefetch_factor=2, persistent_workers=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "project": {
+    "id": "project_d_lightning",
+    "name": "Lightning-AI/pytorch-lightning (backbone_image_classifier.py)",
+    "repo_url": "https://github.com/Lightning-AI/pytorch-lightning",
+    "commit_sha": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+    "license": "Apache-2.0",
+    "dataset": "MNIST (55,000 train images, ToTensor)",
+    "model": "LitClassifier(Backbone())",
+    "original_dataloader_config": "num_workers=0, pin_memory=False",
+    "batch_size": 32,
+    "epochs_per_independent_run": 2
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.14.0+cu130",
+    "lightning": "2.6.6",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "apdo_version": "1.0.0",
+    "apdo_file": "D:\\apdo-adoption-work\\ext_cuda_venv\\Lib\\site-packages\\apdo\\__init__.py"
+  },
+  "primary_campaign": "adaptive_amortized",
+  "apdo_campaigns": {
+    "adaptive_sustained": {
+      "search_strategy": "adaptive",
+      "selection_metric": "sustained",
+      "wall_optimization_cost_s": 1408.9353,
+      "apdo_reported_duration_s": 1408.9291,
+      "initial_config": "num_workers=0, pin_memory=False",
+      "search_candidate": "num_workers=2, pin_memory=True, prefetch_factor=4, persistent_workers=False",
+      "best_config": "num_workers=2, pin_memory=True, prefetch_factor=4, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": true,
+        "prefetch_factor": 4,
+        "persistent_workers": false
+      },
+      "retained_initial": false,
+      "validation_status": "confirmed",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": 133.23268425123928,
+      "validation_sign_test_p": 0.0009765625,
+      "profitability_status": "insufficient_data",
+      "profitability_summary": "Profitability: insufficient data (a lifecycle model with a measured fixed setup and full epoch timing is required for a multi-epoch economic projection).",
+      "failures": []
+    },
+    "adaptive_amortized": {
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "wall_optimization_cost_s": 762.2152,
+      "apdo_reported_duration_s": 762.1923,
+      "initial_config": "num_workers=0, pin_memory=False",
+      "search_candidate": "num_workers=0, pin_memory=True",
+      "best_config": "num_workers=0, pin_memory=False",
+      "best_config_obj": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "inconclusive",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": 13.62322800113902,
+      "validation_sign_test_p": 0.0546875,
+      "profitability_status": "not_profitable",
+      "profitability_summary": "Profitability: not_profitable; optimization cost 762.19 s; gross 0.00 s; saved 0.0000 s/epoch; net -762.19 s over the planned horizon.",
+      "failures": []
+    }
+  },
+  "paired_independent_training": [
+    {
+      "pair_index": 0,
+      "seed": 700,
+      "execution_order": [
+        "baseline",
+        "recommended"
+      ],
+      "baseline": {
+        "full_training_duration_s": 32.5065,
+        "mean_epoch_duration_s": 16.2533,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 3383.93,
+        "resources": {
+          "peak_cpu_rss_mb": 827.5,
+          "mean_cpu_rss_mb": 796.21,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 22.81,
+          "gpu_utilization_pct_median": 24.0,
+          "gpu_utilization_samples": 31
+        }
+      },
+      "recommended": {
+        "full_training_duration_s": 33.1189,
+        "mean_epoch_duration_s": 16.5594,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 3321.37,
+        "resources": {
+          "peak_cpu_rss_mb": 828.25,
+          "mean_cpu_rss_mb": 826.7,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 24.47,
+          "gpu_utilization_pct_median": 18.5,
+          "gpu_utilization_samples": 32
+        }
+      },
+      "work_equivalent": true
+    },
+    {
+      "pair_index": 1,
+      "seed": 701,
+      "execution_order": [
+        "recommended",
+        "baseline"
+      ],
+      "recommended": {
+        "full_training_duration_s": 32.1384,
+        "mean_epoch_duration_s": 16.0692,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 3422.69,
+        "resources": {
+          "peak_cpu_rss_mb": 828.61,
+          "mean_cpu_rss_mb": 827.04,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 26.65,
+          "gpu_utilization_pct_median": 18.0,
+          "gpu_utilization_samples": 31
+        }
+      },
+      "baseline": {
+        "full_training_duration_s": 36.3212,
+        "mean_epoch_duration_s": 18.1606,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 3028.53,
+        "resources": {
+          "peak_cpu_rss_mb": 828.69,
+          "mean_cpu_rss_mb": 827.16,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 19.56,
+          "gpu_utilization_pct_median": 17.0,
+          "gpu_utilization_samples": 34
+        }
+      },
+      "work_equivalent": true
+    },
+    {
+      "pair_index": 2,
+      "seed": 702,
+      "execution_order": [
+        "baseline",
+        "recommended"
+      ],
+      "baseline": {
+        "full_training_duration_s": 37.9412,
+        "mean_epoch_duration_s": 18.9706,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 2899.22,
+        "resources": {
+          "peak_cpu_rss_mb": 829.05,
+          "mean_cpu_rss_mb": 827.35,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 28.36,
+          "gpu_utilization_pct_median": 20.0,
+          "gpu_utilization_samples": 36
+        }
+      },
+      "recommended": {
+        "full_training_duration_s": 32.2511,
+        "mean_epoch_duration_s": 16.1255,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 3410.74,
+        "resources": {
+          "peak_cpu_rss_mb": 829.52,
+          "mean_cpu_rss_mb": 827.92,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 21.9,
+          "gpu_utilization_pct_median": 23.0,
+          "gpu_utilization_samples": 31
+        }
+      },
+      "work_equivalent": true
+    }
+  ],
+  "economics": {
+    "retained_initial_config": true,
+    "validation_status": "inconclusive",
+    "epochs_per_run": 2,
+    "optimization_cost_s": 762.2152,
+    "baseline_mean_duration_s": 35.5896,
+    "baseline_median_duration_s": 36.3212,
+    "recommended_mean_duration_s": 32.5028,
+    "recommended_median_duration_s": 32.2511,
+    "gross_observed_savings_mean_s": 0.0,
+    "gross_observed_savings_median_s": 0.0,
+    "net_observed_savings_mean_s": -762.2152,
+    "net_observed_savings_median_s": -762.2152,
+    "gross_savings_per_epoch_s": 0.0,
+    "projected_break_even_epochs": null,
+    "relative_training_change_pct": 0.0,
+    "economic_classification": "INCONCLUSIVE"
+  },
+  "baseline_mean_throughput_samples_s": 3103.89,
+  "recommended_mean_throughput_samples_s": 3384.93,
+  "strategy_comparisons": {
+    "apdo_adaptive_sustained": {
+      "config": "num_workers=2, pin_memory=True, prefetch_factor=4, persistent_workers=False",
+      "run": {
+        "full_training_duration_s": 53.9304,
+        "mean_epoch_duration_s": 26.9652,
+        "total_samples": 110000,
+        "total_optimizer_steps": 3438,
+        "overall_training_throughput_samples_s": 2039.67,
+        "resources": {
+          "peak_cpu_rss_mb": 3885.7,
+          "mean_cpu_rss_mb": 2630.44,
+          "peak_gpu_allocated_mb": 18.29,
+          "peak_gpu_reserved_mb": 24.0,
+          "gpu_utilization_pct_mean": 23.28,
+          "gpu_utilization_pct_median": 17.5,
+          "gpu_utilization_samples": 50
+        }
+      }
+    }
+  }
+}

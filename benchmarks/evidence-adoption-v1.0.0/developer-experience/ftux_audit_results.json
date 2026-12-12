@@ -1,0 +1,132 @@
+{
+  "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "torch_version": "2.15.0+cpu",
+  "cuda_available": false,
+  "apdo_version": "1.0.0",
+  "apdo_file": "D:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\apdo\\__init__.py",
+  "quickstart_dataset": {
+    "duration_s": 70.3054,
+    "apdo_reported_duration_s": 70.3045,
+    "summary": "Recommended DataLoader configuration\n  num_workers=0, pin_memory=False\n  benchmark mode: loader; epochs: 1\n  selection metric: sustained throughput (199,950.0 samples/s)\n\nRecommendation validation\n  status: not_needed\n  initial configuration: num_workers=0, pin_memory=False\n  search candidate: num_workers=0, pin_memory=False\n  observed median change: n/a (n/a)\n  evidence: 0 valid of 0 completed pairs (0 invalid); minimum 8; planned 0\n  statistical test: exact one-sided paired sign test; n/a\n  decision: The search selected the initial configuration, so independent validation was not required.\n\nSearch\n  Search strategy: grid; selection metric: sustained; 9 candidates; 9 measured; 27 trials.\n\nBudget\n  unlimited (unlimited)\n\nProfitability\n  Profitability: not_profitable; optimization cost 70.30 s; gross 0.00 s; saved 0.0000 s/epoch; net -70.30 s over the planned horizon.\n\nCache\n  policy: off; status: cache disabled\n\nMeasured performance\n  median throughput: 199,950.0 samples/s\n  throughput range: 121,178.5 - 221,228.7 samples/s\n  median batch latency: 0.153 ms (p95 0.288 ms)\n  startup to first batch: 0.323 ms (cold start 0.499 ms)\n  amortized trial throughput: 121,396.1 samples/s\n  median total trial wall: 4.218 ms\n  lifecycle: iterator 0.068 ms, first batch 0.256 ms, worker shutdown 0.002 ms, loader cleanup 0.001 ms\n  observed memory: peak process RSS 193.0 MiB; peak system memory increase 3.1 MiB\n  no confirmed gain; initial configuration retained\n\nBenchmark\n  3 measured search rounds, 10 validation rounds, 16 batches per epoch, 512 dataset samples, batch_size=32\n  seed: 42; input: dataset; reproducibility: verified\n  device: cpu\n  9 search configurations measured (0 failed)\n\nSelection\n  The search selected the initial configuration; no change is recommended.\n  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median sustained throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.",
+    "best_config": "num_workers=0, pin_memory=False",
+    "initial_config": "num_workers=0, pin_memory=False",
+    "validation_status": "not_needed",
+    "validation_valid_pairs": 0,
+    "profitability_status": "not_profitable",
+    "profitability_summary": "Profitability: not_profitable; optimization cost 70.30 s; gross 0.00 s; saved 0.0000 s/epoch; net -70.30 s over the planned horizon.",
+    "optimized_batch_shapes": [
+      [
+        32,
+        32
+      ],
+      [
+        32
+      ]
+    ],
+    "json_bytes": 268400,
+    "json_schema_version": 5,
+    "json_protocol_version": "6.0",
+    "html_bytes": 29913,
+    "html_has_remote_http": false
+  },
+  "quickstart_existing_loader": {
+    "duration_s": 74.8613,
+    "best_config": "num_workers=2, pin_memory=False, prefetch_factor=4, persistent_workers=False",
+    "validation_status": "confirmed",
+    "preserved_batch_size": true,
+    "preserved_drop_last": true
+  },
+  "cli": {
+    "version": {
+      "returncode": 0,
+      "duration_s": 6.1634,
+      "stdout": "apdo 1.0.0\n",
+      "stderr": "D:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n"
+    },
+    "cache_list": {
+      "returncode": 0,
+      "duration_s": 2.0183,
+      "stdout": "No cached recommendations in <USER_HOME>\\.apdo\\cache\n",
+      "stderr": "D:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n"
+    },
+    "benchmark": {
+      "returncode": 0,
+      "duration_s": 55.8163,
+      "stdout": "Recommended DataLoader configuration\n  num_workers=0, pin_memory=False\n  benchmark mode: loader; epochs: 1\n  selection metric: sustained throughput (255,590.5 samples/s)\n\nRecommendation validation\n  status: not_needed\n  initial configuration: num_workers=0, pin_memory=False\n  search candidate: num_workers=0, pin_memory=False\n  observed median change: n/a (n/a)\n  evidence: 0 valid of 0 completed pairs (0 invalid); minimum 8; planned 0\n  statistical test: exact one-sided paired sign test; n/a\n  decision: The search selected the initial configuration, so independent validation was not required.\n\nSearch\n  Search strategy: grid; selection metric: sustained; 9 candidates; 9 measured; 18 trials.\n\nBudget\n  unlimited (unlimited)\n\nProfitability\n  Profitability: not_profitable; optimization cost 50.04 s; gross 0.00 s; saved 0.0000 s/epoch; net -50.04 s over the planned horizon.\n\nCache\n  policy: off; status: cache disabled\n\nMeasured performance\n  median throughput: 255,590.5 samples/s\n  throughput range: 243,309.0 - 267,872.1 samples/s\n  median batch latency: 0.118 ms (p95 0.150 ms)\n  startup to first batch: 0.329 ms (cold start 0.509 ms)\n  amortized trial throughput: 132,778.2 samples/s\n  median total trial wall: 3.866 ms\n  lifecycle: iterator 0.078 ms, first batch 0.251 ms, worker shutdown 0.001 ms, loader cleanup 0.001 ms\n  observed memory: peak process RSS 193.2 MiB; peak system memory increase 1.4 MiB\n  no confirmed gain; initial configuration retained\n\nBenchmark\n  2 measured search",
+      "stderr": "D:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nCollecting environment information\nStage 1/2: worker_scan with 3 configurations, 2 measured rounds, 1 epoch(s)\n  warmup 1/1: num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False\nD:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\nD:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\_work\\pytorch\\pytorch\\torch\\csrc\\utils\\tensor_numpy.cpp:82.)\n  cpu = _conversion_method_template(device=torch.device(\"cpu\"))\n  warmup 1/1: num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False\nD:\\apdo-adoption-work\\ftux_audit\\venv\\Lib\\site-packages\\torch\\_subclasses\\functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at C:\\actions-runner\\"
+    }
+  },
+  "error_probes": [
+    {
+      "probe": "iterable_dataset",
+      "raised": true,
+      "type": "DatasetError",
+      "message": "IterableDataset is not supported in v0.4.0; use a map-style dataset with __len__ and __getitem__"
+    },
+    {
+      "probe": "both_dataset_and_dataloader",
+      "raised": true,
+      "type": "ConfigurationError",
+      "message": "pass either dataset or dataloader, not both; dataloader_factory is also mutually exclusive with dataset and dataloader"
+    },
+    {
+      "probe": "batch_size_override_with_loader",
+      "raised": true,
+      "type": "ConfigurationError",
+      "message": "batch_size cannot override an existing DataLoader; pass the dataset API or create a DataLoader with the intended batch size"
+    },
+    {
+      "probe": "dataloader_subclass",
+      "raised": true,
+      "type": "ConfigurationError",
+      "message": "DataLoader subclasses are not supported because APDO cannot verify that their behavior is preserved; construct a standard DataLoader"
+    },
+    {
+      "probe": "training_without_factory",
+      "raised": true,
+      "type": "ConfigurationError",
+      "message": "training mode requires training_step_factory; APDO never starts model training implicitly"
+    },
+    {
+      "probe": "missing_lightning_extra",
+      "raised": true,
+      "type": "IntegrationUnavailableError",
+      "message": "Lightning integration requires the optional dependency 'lightning'; install it with pip install \"apdo[lightning]\""
+    },
+    {
+      "probe": "missing_transformers_extra",
+      "raised": true,
+      "type": "IntegrationUnavailableError",
+      "message": "Transformers integration requires the optional dependency 'transformers'; install it with pip install \"apdo[transformers]\""
+    }
+  ],
+  "local_closure_collate_probe": {
+    "duration_s": 0.0763,
+    "best_config": "num_workers=0, pin_memory=False",
+    "validation_status": "not_needed",
+    "failures": [
+      {
+        "config": {
+          "num_workers": 1,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": false
+        },
+        "phase": "worker_scan",
+        "error_type": "AttributeError",
+        "error_message": "Can't get local object 'main.<locals>._local_collate_opt.<locals>.local_collate'"
+      },
+      {
+        "config": {
+          "num_workers": 2,
+          "pin_memory": false,
+          "prefetch_factor": 2,
+          "persistent_workers": false
+        },
+        "phase": "worker_scan",
+        "error_type": "AttributeError",
+        "error_message": "Can't get local object 'main.<locals>._local_collate_opt.<locals>.local_collate'"
+      }
+    ]
+  }
+}

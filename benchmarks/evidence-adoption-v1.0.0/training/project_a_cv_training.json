@@ -1,0 +1,793 @@
+{
+  "project": {
+    "id": "project_a_cv",
+    "name": "kuangliu/pytorch-cifar",
+    "repo_url": "https://github.com/kuangliu/pytorch-cifar",
+    "commit_sha": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+    "license": "MIT",
+    "dataset": "CIFAR-10 (50,000 train RGB images, PIL transforms)",
+    "model": "ResNet18 (models/resnet.py)",
+    "original_dataloader_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+    "batch_size": 128,
+    "epochs_per_independent_run": 3
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.2+cpu",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "apdo_version": "1.0.0",
+    "apdo_file": "D:\\apdo-adoption-work\\ext_cuda_venv\\Lib\\site-packages\\apdo\\__init__.py"
+  },
+  "primary_campaign": "adaptive_amortized",
+  "apdo_campaigns": {
+    "adaptive_amortized": {
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "time_budget_s": null,
+      "wall_optimization_cost_s": 793.1535,
+      "apdo_reported_duration_s": 793.1535,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=0, pin_memory=False",
+      "best_config_obj": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "retained_initial": false,
+      "validation_status": "confirmed",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": 468.5391002797161,
+      "validation_sign_test_p": 0.0009765625,
+      "profitability_status": "insufficient_data",
+      "profitability_summary": null,
+      "failures": []
+    },
+    "adaptive_sustained": {
+      "search_strategy": "adaptive",
+      "selection_metric": "sustained",
+      "time_budget_s": null,
+      "wall_optimization_cost_s": 894.0453,
+      "apdo_reported_duration_s": 894.0453,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=2, pin_memory=False, prefetch_factor=4, persistent_workers=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "regression",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": -2.370565406913061,
+      "validation_sign_test_p": 0.9892578125,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": []
+    },
+    "grid_amortized": {
+      "search_strategy": "grid",
+      "selection_metric": "amortized",
+      "time_budget_s": 120.0,
+      "wall_optimization_cost_s": 123.4043,
+      "apdo_reported_duration_s": 123.4043,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=1, pin_memory=True, prefetch_factor=2, persistent_workers=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    }
+  },
+  "paired_independent_training": [
+    {
+      "pair_index": 0,
+      "seed": 100,
+      "execution_order": [
+        "baseline",
+        "recommended"
+      ],
+      "baseline": {
+        "full_training_duration_s": 182.1215,
+        "loader_final_cleanup_s": 0.09,
+        "mean_epoch_duration_s": 60.6765,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 823.63,
+        "overall_dataloader_throughput_samples_s": 2392.32,
+        "mean_worker_startup_s": 20.4546,
+        "mean_worker_shutdown_s": 0.1054,
+        "mean_batch_fetch_ms": 1.143,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.147068,
+        "resources": {
+          "peak_cpu_rss_mb": 2934.22,
+          "mean_cpu_rss_mb": 2536.47,
+          "peak_gpu_allocated_mb": 720.62,
+          "peak_gpu_reserved_mb": 1096.0,
+          "gpu_utilization_pct_mean": 76.43,
+          "gpu_utilization_pct_median": 95.0,
+          "gpu_utilization_samples": 161
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 71.4828,
+            "worker_startup_s": 23.4213,
+            "worker_shutdown_s": 0.0936,
+            "data_wait_total_s": 23.9138,
+            "batch_fetch_mean_ms": 1.263,
+            "batch_fetch_median_ms": 1.235,
+            "batch_fetch_p95_ms": 1.748,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2090.84,
+            "training_throughput_samples_s": 699.47,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 58.1908,
+            "worker_startup_s": 22.0821,
+            "worker_shutdown_s": 0.13,
+            "data_wait_total_s": 22.4997,
+            "batch_fetch_mean_ms": 1.071,
+            "batch_fetch_median_ms": 0.969,
+            "batch_fetch_p95_ms": 1.566,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2222.25,
+            "training_throughput_samples_s": 859.24,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 52.3558,
+            "worker_startup_s": 15.8603,
+            "worker_shutdown_s": 0.0925,
+            "data_wait_total_s": 16.2871,
+            "batch_fetch_mean_ms": 1.094,
+            "batch_fetch_median_ms": 0.988,
+            "batch_fetch_p95_ms": 1.56,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 3069.91,
+            "training_throughput_samples_s": 955.0,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "recommended": {
+        "full_training_duration_s": 190.0411,
+        "loader_final_cleanup_s": 0.0933,
+        "mean_epoch_duration_s": 63.3151,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 789.3,
+        "overall_dataloader_throughput_samples_s": 1704.15,
+        "mean_worker_startup_s": 0.074,
+        "mean_worker_shutdown_s": 0.1119,
+        "mean_batch_fetch_ms": 75.041,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.165296,
+        "resources": {
+          "peak_cpu_rss_mb": 1042.31,
+          "mean_cpu_rss_mb": 1033.86,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 56.04,
+          "gpu_utilization_pct_median": 57.0,
+          "gpu_utilization_samples": 167
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 60.0077,
+            "worker_startup_s": 0.0675,
+            "worker_shutdown_s": 0.1318,
+            "data_wait_total_s": 26.2419,
+            "batch_fetch_mean_ms": 67.114,
+            "batch_fetch_median_ms": 56.314,
+            "batch_fetch_p95_ms": 100.705,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1905.35,
+            "training_throughput_samples_s": 833.23,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 62.3008,
+            "worker_startup_s": 0.0979,
+            "worker_shutdown_s": 0.1023,
+            "data_wait_total_s": 28.6045,
+            "batch_fetch_mean_ms": 73.094,
+            "batch_fetch_median_ms": 65.266,
+            "batch_fetch_p95_ms": 107.299,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1747.98,
+            "training_throughput_samples_s": 802.56,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 67.6369,
+            "worker_startup_s": 0.0566,
+            "worker_shutdown_s": 0.1016,
+            "data_wait_total_s": 33.1738,
+            "batch_fetch_mean_ms": 84.916,
+            "batch_fetch_median_ms": 88.65,
+            "batch_fetch_p95_ms": 130.788,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1507.21,
+            "training_throughput_samples_s": 739.24,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "work_equivalent": true
+    },
+    {
+      "pair_index": 1,
+      "seed": 101,
+      "execution_order": [
+        "recommended",
+        "baseline"
+      ],
+      "recommended": {
+        "full_training_duration_s": 720.5881,
+        "loader_final_cleanup_s": 0.0901,
+        "mean_epoch_duration_s": 240.1653,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 208.16,
+        "overall_dataloader_throughput_samples_s": 1486.41,
+        "mean_worker_startup_s": 0.069,
+        "mean_worker_shutdown_s": 0.1311,
+        "mean_batch_fetch_ms": 86.075,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.113764,
+        "resources": {
+          "peak_cpu_rss_mb": 1072.28,
+          "mean_cpu_rss_mb": 576.24,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 86.65,
+          "gpu_utilization_pct_median": 98.0,
+          "gpu_utilization_samples": 612
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 64.1613,
+            "worker_startup_s": 0.0598,
+            "worker_shutdown_s": 0.1122,
+            "data_wait_total_s": 30.2172,
+            "batch_fetch_mean_ms": 77.327,
+            "batch_fetch_median_ms": 85.841,
+            "batch_fetch_p95_ms": 118.188,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1654.69,
+            "training_throughput_samples_s": 779.29,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 303.0173,
+            "worker_startup_s": 0.078,
+            "worker_shutdown_s": 0.1135,
+            "data_wait_total_s": 33.961,
+            "batch_fetch_mean_ms": 86.88,
+            "batch_fetch_median_ms": 91.293,
+            "batch_fetch_p95_ms": 127.969,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1472.28,
+            "training_throughput_samples_s": 165.01,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 353.3174,
+            "worker_startup_s": 0.0692,
+            "worker_shutdown_s": 0.1675,
+            "data_wait_total_s": 36.736,
+            "batch_fetch_mean_ms": 94.017,
+            "batch_fetch_median_ms": 96.448,
+            "batch_fetch_p95_ms": 131.402,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1361.06,
+            "training_throughput_samples_s": 141.52,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "baseline": {
+        "full_training_duration_s": 239.7506,
+        "loader_final_cleanup_s": 0.0959,
+        "mean_epoch_duration_s": 79.8843,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 625.65,
+        "overall_dataloader_throughput_samples_s": 2326.41,
+        "mean_worker_startup_s": 21.0406,
+        "mean_worker_shutdown_s": 0.1167,
+        "mean_batch_fetch_ms": 1.158,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.24663,
+        "resources": {
+          "peak_cpu_rss_mb": 2087.87,
+          "mean_cpu_rss_mb": 1836.98,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 78.18,
+          "gpu_utilization_pct_median": 96.0,
+          "gpu_utilization_samples": 211
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 132.3208,
+            "worker_startup_s": 26.679,
+            "worker_shutdown_s": 0.1518,
+            "data_wait_total_s": 27.2519,
+            "batch_fetch_mean_ms": 1.469,
+            "batch_fetch_median_ms": 1.418,
+            "batch_fetch_p95_ms": 1.845,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1834.73,
+            "training_throughput_samples_s": 377.87,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 57.0804,
+            "worker_startup_s": 21.1806,
+            "worker_shutdown_s": 0.092,
+            "data_wait_total_s": 21.6007,
+            "batch_fetch_mean_ms": 1.077,
+            "batch_fetch_median_ms": 0.977,
+            "batch_fetch_p95_ms": 1.537,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2314.74,
+            "training_throughput_samples_s": 875.96,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 50.2516,
+            "worker_startup_s": 15.2622,
+            "worker_shutdown_s": 0.1064,
+            "data_wait_total_s": 15.6243,
+            "batch_fetch_mean_ms": 0.928,
+            "batch_fetch_median_ms": 0.892,
+            "batch_fetch_p95_ms": 1.342,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 3200.15,
+            "training_throughput_samples_s": 994.99,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "work_equivalent": true
+    },
+    {
+      "pair_index": 2,
+      "seed": 102,
+      "execution_order": [
+        "baseline",
+        "recommended"
+      ],
+      "baseline": {
+        "full_training_duration_s": 142.2833,
+        "loader_final_cleanup_s": 0.0906,
+        "mean_epoch_duration_s": 47.3971,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 1054.23,
+        "overall_dataloader_throughput_samples_s": 4081.04,
+        "mean_worker_startup_s": 11.9142,
+        "mean_worker_shutdown_s": 0.1111,
+        "mean_batch_fetch_ms": 0.866,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.158823,
+        "resources": {
+          "peak_cpu_rss_mb": 2090.07,
+          "mean_cpu_rss_mb": 1880.28,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 75.28,
+          "gpu_utilization_pct_median": 96.0,
+          "gpu_utilization_samples": 131
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 46.9308,
+            "worker_startup_s": 11.1168,
+            "worker_shutdown_s": 0.1204,
+            "data_wait_total_s": 11.4471,
+            "batch_fetch_mean_ms": 0.847,
+            "batch_fetch_median_ms": 0.779,
+            "batch_fetch_p95_ms": 1.264,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 4367.91,
+            "training_throughput_samples_s": 1065.4,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 48.1375,
+            "worker_startup_s": 13.0401,
+            "worker_shutdown_s": 0.1062,
+            "data_wait_total_s": 13.3873,
+            "batch_fetch_mean_ms": 0.89,
+            "batch_fetch_median_ms": 0.82,
+            "batch_fetch_p95_ms": 1.472,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 3734.89,
+            "training_throughput_samples_s": 1038.69,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 47.1229,
+            "worker_startup_s": 11.5856,
+            "worker_shutdown_s": 0.1066,
+            "data_wait_total_s": 11.9209,
+            "batch_fetch_mean_ms": 0.86,
+            "batch_fetch_median_ms": 0.789,
+            "batch_fetch_p95_ms": 1.27,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 4194.32,
+            "training_throughput_samples_s": 1061.06,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "recommended": {
+        "full_training_duration_s": 157.7937,
+        "loader_final_cleanup_s": 0.1173,
+        "mean_epoch_duration_s": 52.5583,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 950.61,
+        "overall_dataloader_throughput_samples_s": 2550.38,
+        "mean_worker_startup_s": 0.0323,
+        "mean_worker_shutdown_s": 0.1154,
+        "mean_batch_fetch_ms": 50.186,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.101882,
+        "resources": {
+          "peak_cpu_rss_mb": 534.85,
+          "mean_cpu_rss_mb": 520.52,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 67.29,
+          "gpu_utilization_pct_median": 72.0,
+          "gpu_utilization_samples": 141
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 46.1144,
+            "worker_startup_s": 0.0332,
+            "worker_shutdown_s": 0.0976,
+            "data_wait_total_s": 12.996,
+            "batch_fetch_mean_ms": 33.238,
+            "batch_fetch_median_ms": 32.465,
+            "batch_fetch_p95_ms": 44.74,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 3847.35,
+            "training_throughput_samples_s": 1084.26,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 61.6955,
+            "worker_startup_s": 0.0295,
+            "worker_shutdown_s": 0.1177,
+            "data_wait_total_s": 27.9417,
+            "batch_fetch_mean_ms": 71.57,
+            "batch_fetch_median_ms": 41.655,
+            "batch_fetch_p95_ms": 203.923,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 1789.44,
+            "training_throughput_samples_s": 810.43,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 49.8651,
+            "worker_startup_s": 0.0342,
+            "worker_shutdown_s": 0.131,
+            "data_wait_total_s": 17.877,
+            "batch_fetch_mean_ms": 45.751,
+            "batch_fetch_median_ms": 42.502,
+            "batch_fetch_p95_ms": 79.656,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2796.89,
+            "training_throughput_samples_s": 1002.71,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "work_equivalent": true
+    }
+  ],
+  "strategy_comparisons": {
+    "pytorch_default": {
+      "config": "num_workers=0, pin_memory=False",
+      "run": {
+        "full_training_duration_s": 162.1528,
+        "loader_final_cleanup_s": 0.0852,
+        "mean_epoch_duration_s": 54.0221,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 925.05,
+        "overall_dataloader_throughput_samples_s": 2309.18,
+        "mean_worker_startup_s": 0.0502,
+        "mean_worker_shutdown_s": 0.1037,
+        "mean_batch_fetch_ms": 55.391,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.947591,
+        "resources": {
+          "peak_cpu_rss_mb": 557.91,
+          "mean_cpu_rss_mb": 519.91,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 61.05,
+          "gpu_utilization_pct_median": 65.0,
+          "gpu_utilization_samples": 145
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 52.3994,
+            "worker_startup_s": 0.0654,
+            "worker_shutdown_s": 0.1092,
+            "data_wait_total_s": 20.6494,
+            "batch_fetch_mean_ms": 52.78,
+            "batch_fetch_median_ms": 49.84,
+            "batch_fetch_p95_ms": 86.162,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2421.38,
+            "training_throughput_samples_s": 954.21,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 54.4702,
+            "worker_startup_s": 0.0533,
+            "worker_shutdown_s": 0.1019,
+            "data_wait_total_s": 21.7245,
+            "batch_fetch_mean_ms": 55.567,
+            "batch_fetch_median_ms": 53.061,
+            "batch_fetch_p95_ms": 95.299,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2301.55,
+            "training_throughput_samples_s": 917.93,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 55.1968,
+            "worker_startup_s": 0.0319,
+            "worker_shutdown_s": 0.1001,
+            "data_wait_total_s": 22.5841,
+            "batch_fetch_mean_ms": 57.826,
+            "batch_fetch_median_ms": 57.234,
+            "batch_fetch_p95_ms": 94.19,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2213.94,
+            "training_throughput_samples_s": 905.85,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      }
+    },
+    "manual_heuristic": {
+      "config": "num_workers=2, pin_memory=True, prefetch_factor=2, persistent_workers=False",
+      "run": {
+        "full_training_duration_s": 158.3213,
+        "loader_final_cleanup_s": 0.0927,
+        "mean_epoch_duration_s": 52.7422,
+        "total_samples": 150000,
+        "total_optimizer_steps": 1173,
+        "overall_training_throughput_samples_s": 947.44,
+        "overall_dataloader_throughput_samples_s": 2933.6,
+        "mean_worker_startup_s": 16.8959,
+        "mean_worker_shutdown_s": 0.121,
+        "mean_batch_fetch_ms": 0.379,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.123251,
+        "resources": {
+          "peak_cpu_rss_mb": 2075.98,
+          "mean_cpu_rss_mb": 1782.3,
+          "peak_gpu_allocated_mb": 721.12,
+          "peak_gpu_reserved_mb": 1056.0,
+          "gpu_utilization_pct_mean": 70.28,
+          "gpu_utilization_pct_median": 96.0,
+          "gpu_utilization_samples": 143
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 61.8205,
+            "worker_startup_s": 23.2472,
+            "worker_shutdown_s": 0.1395,
+            "data_wait_total_s": 23.4004,
+            "batch_fetch_mean_ms": 0.393,
+            "batch_fetch_median_ms": 0.351,
+            "batch_fetch_p95_ms": 0.523,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 2136.71,
+            "training_throughput_samples_s": 808.79,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 48.0169,
+            "worker_startup_s": 13.5857,
+            "worker_shutdown_s": 0.1232,
+            "data_wait_total_s": 13.7296,
+            "batch_fetch_mean_ms": 0.369,
+            "batch_fetch_median_ms": 0.358,
+            "batch_fetch_p95_ms": 0.529,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 3641.75,
+            "training_throughput_samples_s": 1041.3,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 48.3893,
+            "worker_startup_s": 13.8549,
+            "worker_shutdown_s": 0.1004,
+            "data_wait_total_s": 14.0017,
+            "batch_fetch_mean_ms": 0.376,
+            "batch_fetch_median_ms": 0.358,
+            "batch_fetch_p95_ms": 0.599,
+            "samples": 50000,
+            "optimizer_steps": 391,
+            "dataloader_throughput_samples_s": 3571.0,
+            "training_throughput_samples_s": 1033.29,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      }
+    }
+  },
+  "economics": {
+    "retained_initial_config": false,
+    "validation_status": "confirmed",
+    "epochs_per_run": 3,
+    "optimization_cost_s": 793.1535,
+    "baseline_mean_duration_s": 188.0518,
+    "baseline_median_duration_s": 182.1215,
+    "recommended_mean_duration_s": 356.141,
+    "recommended_median_duration_s": 190.0411,
+    "gross_observed_savings_mean_s": -168.0892,
+    "gross_observed_savings_median_s": -7.9196,
+    "net_observed_savings_mean_s": -961.2427,
+    "net_observed_savings_median_s": -801.0731,
+    "gross_savings_per_epoch_s": -56.0297,
+    "projected_break_even_epochs": null,
+    "relative_training_change_pct": -89.38,
+    "economic_classification": "REGRESSION"
+  },
+  "baseline_mean_throughput_samples_s": 834.5,
+  "recommended_mean_throughput_samples_s": 649.36
+}

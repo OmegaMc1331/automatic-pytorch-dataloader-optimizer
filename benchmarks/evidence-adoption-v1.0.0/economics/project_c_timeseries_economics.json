@@ -1,0 +1,557 @@
+{
+  "project": {
+    "id": "project_c_timeseries",
+    "name": "thuml/Time-Series-Library",
+    "repo_url": "https://github.com/thuml/Time-Series-Library",
+    "commit_sha": "4e938a1767106324dd753b2a44832bf870a0252e",
+    "license": "MIT",
+    "dataset": "ETTm1.csv (34369 sliding windows, seq_len=96, pred_len=96)",
+    "model": "DLinear (models/DLinear.py)",
+    "original_dataloader_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+    "batch_size": 32,
+    "epochs_per_independent_run": 3,
+    "sktime_import_stubbed": true
+  },
+  "primary_campaign": "adaptive_amortized_unbudgeted",
+  "economics": {
+    "retained_initial_config": false,
+    "validation_status": "confirmed",
+    "epochs_per_run": 3,
+    "optimization_cost_s": 717.7742,
+    "baseline_mean_duration_s": 76.2955,
+    "baseline_median_duration_s": 75.7978,
+    "recommended_mean_duration_s": 16.7294,
+    "recommended_median_duration_s": 16.8048,
+    "gross_observed_savings_mean_s": 59.5661,
+    "gross_observed_savings_median_s": 58.993,
+    "net_observed_savings_mean_s": -658.2081,
+    "net_observed_savings_median_s": -658.7812,
+    "gross_savings_per_epoch_s": 19.8554,
+    "projected_break_even_epochs": 36.15,
+    "relative_training_change_pct": 78.07,
+    "economic_classification": "GROSS_POSITIVE_NET_NEGATIVE"
+  },
+  "apdo_campaigns": {
+    "grid_sustained": {
+      "status": "completed",
+      "search_strategy": "grid",
+      "selection_metric": "sustained",
+      "wall_optimization_cost_s": 134.6781,
+      "apdo_reported_duration_s": 134.6781,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "grid_amortized": {
+      "status": "completed",
+      "search_strategy": "grid",
+      "selection_metric": "amortized",
+      "wall_optimization_cost_s": 121.8355,
+      "apdo_reported_duration_s": 121.8355,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "adaptive_sustained": {
+      "status": "completed",
+      "search_strategy": "adaptive",
+      "selection_metric": "sustained",
+      "wall_optimization_cost_s": 131.321,
+      "apdo_reported_duration_s": 131.321,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "adaptive_amortized": {
+      "status": "completed",
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "wall_optimization_cost_s": 120.9924,
+      "apdo_reported_duration_s": 120.9924,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "adaptive_amortized_unbudgeted": {
+      "status": "completed",
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "time_budget_s": null,
+      "wall_optimization_cost_s": 717.7742,
+      "apdo_reported_duration_s": 717.7719,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=0, pin_memory=False",
+      "best_config_obj": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "retained_initial": false,
+      "validation_status": "confirmed",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": 18172.201726111398,
+      "validation_sign_test_p": 0.0009765625,
+      "profitability_status": "insufficient_data",
+      "profitability_summary": "Profitability: insufficient data (a lifecycle model with a measured fixed setup and full epoch timing is required for a multi-epoch economic projection).",
+      "failures": []
+    }
+  }
+}

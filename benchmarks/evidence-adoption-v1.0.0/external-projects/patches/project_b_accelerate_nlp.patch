@@ -1,0 +1,76 @@
+diff --git a/examples/nlp_example.py b/examples/nlp_example.py
+--- a/examples/nlp_example.py
++++ b/examples/nlp_example.py
+@@ -42,6 +42,27 @@ MAX_GPU_BATCH_SIZE = 16
+ EVAL_BATCH_SIZE = 32
+ 
+ 
++class DynamicPadCollator:
++    def __init__(self, tokenizer_name: str, max_length=None, pad_to_multiple_of=None):
++        self.tokenizer_name = tokenizer_name
++        self.max_length = max_length
++        self.pad_to_multiple_of = pad_to_multiple_of
++        self._tokenizer = None
++
++    def __call__(self, examples):
++        if self._tokenizer is None:
++            self._tokenizer = AutoTokenizer.from_pretrained(self.tokenizer_name)
++        return dict(
++            self._tokenizer.pad(
++                examples,
++                padding="longest",
++                max_length=self.max_length,
++                pad_to_multiple_of=self.pad_to_multiple_of,
++                return_tensors="pt",
++            )
++        )
++
++
+ def get_dataloaders(accelerator: Accelerator, batch_size: int = 16):
+     """
+     Creates a set of `DataLoader`s for the `glue` dataset,
+@@ -73,27 +94,26 @@ def get_dataloaders(accelerator: Accelerator, batch_size: int = 16):
+     # transformers library
+     tokenized_datasets = tokenized_datasets.rename_column("label", "labels")
+ 
+-    def collate_fn(examples):
+-        # For Torchxla, it's best to pad everything to the same length or training will be very slow.
+-        max_length = 128 if accelerator.distributed_type == DistributedType.XLA else None
+-        # When using mixed precision we want round multiples of 8/16
+-        if accelerator.mixed_precision == "fp8":
+-            pad_to_multiple_of = 16
+-        elif accelerator.mixed_precision != "no":
+-            pad_to_multiple_of = 8
+-        else:
+-            pad_to_multiple_of = None
+-
+-        return tokenizer.pad(
+-            examples,
+-            padding="longest",
+-            max_length=max_length,
+-            pad_to_multiple_of=pad_to_multiple_of,
+-            return_tensors="pt",
+-        )
++    max_length = 128 if accelerator.distributed_type == DistributedType.XLA else None
++    if accelerator.mixed_precision == "fp8":
++        pad_to_multiple_of = 16
++    elif accelerator.mixed_precision != "no":
++        pad_to_multiple_of = 8
++    else:
++        pad_to_multiple_of = None
++    collate_fn = DynamicPadCollator(
++        "bert-base-cased",
++        max_length=max_length,
++        pad_to_multiple_of=pad_to_multiple_of,
++    )
+ 
+     # Instantiate dataloaders.
+     train_dataloader = DataLoader(
+         tokenized_datasets["train"], shuffle=True, collate_fn=collate_fn, batch_size=batch_size, drop_last=True
+     )
++    from apdo import optimize
++    apdo_result = optimize(
++        dataloader=train_dataloader, device=accelerator.device, search_strategy="adaptive", selection_metric="amortized"
++    )
++    train_dataloader = apdo_result.build_dataloader()
+     eval_dataloader = DataLoader(

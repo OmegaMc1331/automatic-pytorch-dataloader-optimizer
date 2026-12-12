@@ -1,0 +1,95 @@
+{
+  "apdo_version": "1.0.0",
+  "apdo_file": "D:\\apdo-adoption-work\\ext_cuda_venv\\Lib\\site-packages\\apdo\\__init__.py",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "prior_findings": [
+    {
+      "script": "examples/ddp_training_quickstart.py",
+      "original_behavior": "Failed with DistributedContractError (callbacks.training_step.code_sha256 mismatch across spawned ranks) because apdo==1.0.0 src/apdo/distributed/contract.py:_code_digest hashes repr(code.co_consts), embedding per-process memory addresses of nested def step() code objects.",
+      "resolution_in_example": "Replaced nested def step() closure with top-level callable class _DdpStep and valid warmup_runs=1, rounds=2; logged engine bug for v1.0.1."
+    },
+    {
+      "script": "examples/existing_dataloader.py",
+      "original_behavior": "Timed out at 425.16 s on Windows CUDA when using default grid search with max_workers=4 and rounds=3.",
+      "resolution_in_example": "Switched example to search_strategy='adaptive', selection_metric='amortized', rounds=2, max_workers=2 (completed in 82.04 s)."
+    }
+  ],
+  "not_executed_paths": [
+    "NCCL multi-GPU distributed (unavailable on single-GPU Windows host)",
+    "Multi-node distributed (out of scope in v1.0.0)"
+  ],
+  "examples": [
+    {
+      "script": "examples/quickstart.py",
+      "category": "cpu",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 111.45
+    },
+    {
+      "script": "examples/computer_vision.py",
+      "category": "cuda_or_cpu",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 240.62
+    },
+    {
+      "script": "examples/training_quickstart.py",
+      "category": "cpu",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 131.42
+    },
+    {
+      "script": "examples/profitability.py",
+      "category": "cpu",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 197.97
+    },
+    {
+      "script": "examples/lightning_example.py",
+      "category": "optional_lightning",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 96.83
+    },
+    {
+      "script": "examples/transformers_example.py",
+      "category": "optional_transformers",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 75.29
+    },
+    {
+      "script": "examples/existing_dataloader.py",
+      "category": "cpu_or_cuda",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 82.04,
+      "stdout_tail": ": dataloader; reproducibility: verified\n  device: cuda (includes host-to-device copies)\n  12 search configurations measured (0 failed)\n\nSelection\n  The search selected the initial configuration; no change is recommended.\n  search: The fastest measured configuration was num_workers=0, pin_memory=True. num_workers=0, pin_memory=False was within 5% of its median total-trial amortized throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval, so the simpler configuration was preferred.\n\nWarnings\n  - Selection uses total-trial amortized throughput, including loader construction, worker startup, epoch transitions, and cleanup.\n  - Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.\nInitial config:     num_workers=0, pin_memory=False\nRecommended config: num_workers=0, pin_memory=False\nValidation status:  not_needed\nOptimization cost:  77.16 s\nNo statistically confirmed gain; retaining original loader configuration. Search candidate was: num_workers=0, pin_memory=False\nRebuilt loader preserves batch_size=64, drop_last=True, batch shapes=(64, 64), (64,)\n",
+      "stderr_tail": ""
+    },
+    {
+      "script": "examples/distributed_quickstart.py",
+      "category": "distributed_gloo_cpu",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 106.71,
+      "stdout_tail": "ch_size=8\n  seed: 42; input: distributed_dataloader; reproducibility: partial\n  device: cpu\n  11 search configurations measured (0 failed)\n\nSelection\n  The search selected the initial configuration; no change is recommended.\n  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median total-trial amortized throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.\n\nWarnings\n  - Distributed throughput uses global processed samples divided by the coordinator's wall clock across synchronized collective trial boundaries. Local throughputs are never summed.\n  - Process-group creation, device placement, and DDP state are managed by the caller. APDO measures loader behavior on the user-owned process group.\n  - Distributed sustained throughput is unavailable because per-rank steady-state windows do not share one global interval; selection uses amortized throughput.\n  - Distributed comparability is checked per rank for matching round indexes. Strict confirmation requires batch structure and sample fingerprints on every rank; without a fingerprint function only structure and counts are verified.\n",
+      "stderr_tail": "[W1212 04:17:59.000000000 socket.cpp:764] [c10d] The client socket has failed to connect to [aaaaaaaa]:29580 (system error: 10049 - L\ufffdadresse demand\ufffde n\ufffdest pas valide dans son contexte.).\n[W1212 04:17:59.000000000 socket.cpp:764] [c10d] The client socket has failed to connect to [aaaaaaaa]:29580 (system error: 10049 - L\ufffdadresse demand\ufffde n\ufffdest pas valide dans son contexte.).\n"
+    },
+    {
+      "script": "examples/ddp_training_quickstart.py",
+      "category": "distributed_gloo_cpu_experimental",
+      "status": "pass",
+      "returncode": 0,
+      "duration_s": 64.16,
+      "stdout_tail": "Recommended DataLoader configuration: num_workers=0, pin_memory=False; mode=training; amortized throughput 10,229.9 training samples/s; distributed gloo world_size=2; validation not_needed.",
+      "stderr_tail": ""
+    }
+  ]
+}

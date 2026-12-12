@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "bundle": "evidence-adoption-v1.0.0",
+  "created_at_utc": "2026-12-12T03:25:00Z",
+  "apdo": {
+    "package": "apdo",
+    "version": "1.0.0",
+    "provenance": "PyPI (https://pypi.org/project/apdo/1.0.0/)",
+    "wheel_filename": "apdo-1.0.0-py3-none-any.whl",
+    "wheel_sha256": "dc51b765d7116b17b738bfd4fcd4cc77ae9b07b7d056f4e31815bde3c93e45d7",
+    "sdist_filename": "apdo-1.0.0.tar.gz",
+    "sdist_sha256": "88bf9058e8ac75d2856ea6cca43cd51bb86eee0203d05edf36beda4166b56ea5",
+    "release_tag": "v1.0.0",
+    "release_commit": "fed72d11df8af84e7beeda597d181a4a85cb38a5",
+    "prior_main_commit": "b1d7c74ae6171b99e7d9e51488f6eb6a89b9cf9d",
+    "publish_workflow_run": "48837595966",
+    "final_publication_ci_run": "48871946631"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "cpu": "12th Gen Intel Core i5-12500H (12 cores / 16 logical threads)",
+    "ram_gb": 16,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU (8188 MiB VRAM)",
+    "ftux_python": "3.12.10",
+    "ftux_torch": "2.15.0+cpu",
+    "external_eval_python": "3.14.5",
+    "external_eval_torch": "2.14.0+cu130"
+  },
+  "external_projects": [
+    {
+      "id": "project_a_cv",
+      "domain": "computer_vision",
+      "repository": "https://github.com/kuangliu/pytorch-cifar",
+      "commit_sha": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+      "license": "MIT",
+      "patch": "external-projects/patches/project_a_pytorch_cifar.patch",
+      "training_evidence": "training/project_a_cv_training.json",
+      "economics_evidence": "economics/project_a_cv_economics.json",
+      "economic_classification": "REGRESSION"
+    },
+    {
+      "id": "project_b_nlp",
+      "domain": "natural_language_processing",
+      "repository": "https://github.com/huggingface/accelerate",
+      "commit_sha": "bcc1fe6c8a53945effd3987caf6ee2069148ae84",
+      "license": "Apache-2.0",
+      "patch": "external-projects/patches/project_b_accelerate_nlp.patch",
+      "training_evidence": "training/project_b_nlp_training.json",
+      "economics_evidence": "economics/project_b_nlp_economics.json",
+      "economic_classification": "INCONCLUSIVE"
+    },
+    {
+      "id": "project_c_timeseries",
+      "domain": "time_series_deep_learning",
+      "repository": "https://github.com/thuml/Time-Series-Library",
+      "commit_sha": "4e938a1767106324dd753b2a44832bf870a0252e",
+      "license": "MIT",
+      "patch": "external-projects/patches/project_c_time_series_library.patch",
+      "training_evidence": "training/project_c_timeseries_training.json",
+      "economics_evidence": "economics/project_c_timeseries_economics.json",
+      "economic_classification": "GROSS_POSITIVE_NET_NEGATIVE",
+      "upstream_default_nw10_status": "ENVIRONMENT_LIMITED"
+    },
+    {
+      "id": "project_d_lightning",
+      "domain": "pytorch_lightning_integration",
+      "repository": "https://github.com/Lightning-AI/pytorch-lightning",
+      "commit_sha": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+      "license": "Apache-2.0",
+      "patch": "external-projects/patches/project_d_lightning_classifier.patch",
+      "training_evidence": "training/project_d_lightning_training.json",
+      "economics_evidence": "economics/project_d_lightning_economics.json",
+      "economic_classification": "INCONCLUSIVE"
+    }
+  ],
+  "artifacts": {
+    "commands": "commands.md",
+    "adoption_baseline": "adoption_baseline.json",
+    "developer_experience": [
+      "developer-experience/ftux_audit_results.json",
+      "developer-experience/quickstart_literal_default.json",
+      "developer-experience/quickstart_literal_default.html",
+      "developer-experience/cli_report.json",
+      "developer-experience/cli_report.html"
+    ],
+    "integration_examples": "integration-examples/examples_validation.json",
+    "scripts": [
+      "scripts/measure_utils.py",
+      "scripts/eval_project_a_cv.py",
+      "scripts/eval_project_b_nlp.py",
+      "scripts/eval_project_c_timeseries.py",
+      "scripts/eval_project_d_lightning.py",
+      "scripts/validate_examples.py"
+    ]
+  }
+}

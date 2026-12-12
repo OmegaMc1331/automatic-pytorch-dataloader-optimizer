@@ -1,0 +1,173 @@
+{
+  "github": {
+    "contributors_status": "available",
+    "contributors_total": 1,
+    "external_contributors": 0,
+    "forks": 0,
+    "open_issues": 0,
+    "recent_releases": [
+      {
+        "asset_downloads_total": 32,
+        "assets": [
+          {
+            "download_count": 10,
+            "name": "apdo-1.0.0-py3-none-any.whl"
+          },
+          {
+            "download_count": 9,
+            "name": "apdo-1.0.0.tar.gz"
+          },
+          {
+            "download_count": 3,
+            "name": "apdo-v1.0.0-evidence.zip"
+          },
+          {
+            "download_count": 10,
+            "name": "SHA256SUMS"
+          }
+        ],
+        "prerelease": false,
+        "published_at": "2026-12-08T19:55:48Z",
+        "tag_name": "v1.0.0"
+      },
+      {
+        "asset_downloads_total": 8,
+        "assets": [
+          {
+            "download_count": 2,
+            "name": "apdo-0.9.1-py3-none-any.whl"
+          },
+          {
+            "download_count": 2,
+            "name": "apdo-0.9.1.tar.gz"
+          },
+          {
+            "download_count": 2,
+            "name": "apdo-v0.9.1-evidence.zip"
+          },
+          {
+            "download_count": 2,
+            "name": "SHA256SUMS"
+          }
+        ],
+        "prerelease": true,
+        "published_at": "2026-12-08T01:10:54Z",
+        "tag_name": "v0.9.1"
+      },
+      {
+        "asset_downloads_total": 8,
+        "assets": [
+          {
+            "download_count": 2,
+            "name": "apdo-0.9.0-evidence.zip"
+          },
+          {
+            "download_count": 2,
+            "name": "apdo-0.9.0-py3-none-any.whl"
+          },
+          {
+            "download_count": 2,
+            "name": "apdo-0.9.0.tar.gz"
+          },
+          {
+            "download_count": 2,
+            "name": "SHA256SUMS.txt"
+          }
+        ],
+        "prerelease": true,
+        "published_at": "2026-12-07T01:04:00Z",
+        "tag_name": "v0.9.0"
+      },
+      {
+        "asset_downloads_total": 8,
+        "assets": [
+          {
+            "download_count": 2,
+            "name": "apdo-0.8.0-evidence.zip"
+          },
+          {
+            "download_count": 2,
+            "name": "apdo-0.8.0-py3-none-any.whl"
+          },
+          {
+            "download_count": 2,
+            "name": "apdo-0.8.0.tar.gz"
+          },
+          {
+            "download_count": 2,
+            "name": "SHA256SUMS.txt"
+          }
+        ],
+        "prerelease": false,
+        "published_at": "2026-12-05T03:39:36Z",
+        "tag_name": "v0.8.0"
+      },
+      {
+        "asset_downloads_total": 11,
+        "assets": [
+          {
+            "download_count": 3,
+            "name": "apdo-0.7.1-evidence.zip"
+          },
+          {
+            "download_count": 3,
+            "name": "apdo-0.7.1-py3-none-any.whl"
+          },
+          {
+            "download_count": 3,
+            "name": "apdo-0.7.1.tar.gz"
+          },
+          {
+            "download_count": 2,
+            "name": "SHA256SUMS.txt"
+          }
+        ],
+        "prerelease": false,
+        "published_at": "2026-12-05T00:15:28Z",
+        "tag_name": "v0.7.1"
+      }
+    ],
+    "releases_status": "available",
+    "source": "https://api.github.com/repos/OmegaMc1331/automatic-pytorch-dataloader-optimizer",
+    "stars": 2,
+    "status": "available",
+    "subscribers": 0,
+    "topics": [],
+    "traffic_clones_14d": {
+      "count": 615,
+      "source": "gh api repos/OmegaMc1331/automatic-pytorch-dataloader-optimizer/traffic/clones",
+      "status": "available",
+      "uniques": 129
+    },
+    "traffic_views_14d": {
+      "count": 37,
+      "source": "gh api repos/OmegaMc1331/automatic-pytorch-dataloader-optimizer/traffic/views",
+      "status": "available",
+      "uniques": 4
+    }
+  },
+  "package": "apdo",
+  "pypi": {
+    "caveat": "PyPI download estimates include CI runners, mirrors, caches, bots, and repeated installs; they are not unique user counts.",
+    "downloads_overall": {
+      "data": null,
+      "http_status": 404,
+      "reason": "Not Found",
+      "source": "https://pypistats.org/api/packages/apdo/overall",
+      "status": "unavailable"
+    },
+    "downloads_recent": {
+      "data": null,
+      "http_status": 404,
+      "reason": "Not Found",
+      "source": "https://pypistats.org/api/packages/apdo/recent",
+      "status": "unavailable"
+    },
+    "latest_version": "1.0.0",
+    "metadata_source": "https://pypi.org/pypi/apdo/json",
+    "metadata_status": "available"
+  },
+  "recorded_at_utc": "2026-12-11T22:44:43Z",
+  "repository": "OmegaMc1331/automatic-pytorch-dataloader-optimizer",
+  "schema_version": 1
+}

@@ -1,0 +1,29 @@
+diff --git a/examples/pytorch/basics/backbone_image_classifier.py b/examples/pytorch/basics/backbone_image_classifier.py
+--- a/examples/pytorch/basics/backbone_image_classifier.py
++++ b/examples/pytorch/basics/backbone_image_classifier.py
+@@ -102,9 +102,12 @@ class MyDataModule(LightningDataModule):
+             dataset, [55000, 5000], generator=torch.Generator().manual_seed(42)
+         )
+         self.batch_size = batch_size
++        self._optimized_train_loader = None
+ 
+     def train_dataloader(self):
++        if self._optimized_train_loader is not None:
++            return self._optimized_train_loader
+         return DataLoader(self.mnist_train, batch_size=self.batch_size)
+ 
+     def val_dataloader(self):
+@@ -121,6 +124,13 @@ def cli_main():
+     cli = LightningCLI(
+         LitClassifier, MyDataModule, seed_everything_default=1234, save_config_kwargs={"overwrite": True}, run=False
+     )
++    from apdo.integrations import optimize_datamodule
++    apdo_result = optimize_datamodule(
++        cli.datamodule,
++        device="auto",
++        search_strategy="adaptive",
++        selection_metric="amortized",
++    )
++    cli.datamodule._optimized_train_loader = apdo_result.build_dataloader()
+     cli.trainer.fit(cli.model, datamodule=cli.datamodule)
+     cli.trainer.test(ckpt_path="best", datamodule=cli.datamodule)

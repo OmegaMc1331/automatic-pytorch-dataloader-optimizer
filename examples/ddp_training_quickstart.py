@@ -33,24 +33,25 @@ class ToyModel(nn.Module):
         return self.linear(features).squeeze(-1)
 
 
-def training_step_factory(device: torch.device):
-    def factory():
-        model = DistributedDataParallel(ToyModel().to(device))
-        optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
-        loss_fn = nn.BCEWithLogitsLoss()
+class _DdpStep:
+    def __init__(self, device: torch.device) -> None:
+        self.device = device
+        self.model = DistributedDataParallel(ToyModel().to(device))
+        self.optimizer = torch.optim.SGD(self.model.parameters(), lr=0.01)
+        self.loss_fn = nn.BCEWithLogitsLoss()
 
-        def step(batch):
-            features, labels = batch
-            features = features.to(device, non_blocking=True)
-            labels = labels.to(device, non_blocking=True)
-            optimizer.zero_grad(set_to_none=True)
-            loss = loss_fn(model(features), labels)
-            loss.backward()
-            optimizer.step()
+    def __call__(self, batch) -> None:
+        features, labels = batch
+        features = features.to(self.device, non_blocking=True)
+        labels = labels.to(self.device, non_blocking=True)
+        self.optimizer.zero_grad(set_to_none=True)
+        loss = self.loss_fn(self.model(features), labels)
+        loss.backward()
+        self.optimizer.step()
 
-        return step
 
-    return factory
+def create_cpu_ddp_training_step() -> _DdpStep:
+    return _DdpStep(torch.device("cpu"))
 
 
 def run(rank: int, world_size: int, port: str) -> None:
@@ -71,12 +72,11 @@ def run(rank: int, world_size: int, port: str) -> None:
             mode="training",
             allow_experimental_training=True,
             epochs=1,
-            training_step_factory=training_step_factory(device),
+            training_step_factory=create_cpu_ddp_training_step,
             max_workers=1,
             max_batches=8,
-            warmup_runs=0,
-            repetitions=1,
-            rounds=1,
+            warmup_runs=1,
+            rounds=2,
             validation=False,
             seed=42,
         )

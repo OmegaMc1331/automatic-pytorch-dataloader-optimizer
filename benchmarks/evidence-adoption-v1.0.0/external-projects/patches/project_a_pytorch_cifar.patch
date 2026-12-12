@@ -1,0 +1,36 @@
+diff --git a/main.py b/main.py
+--- a/main.py
++++ b/main.py
+@@ -16,6 +16,9 @@ parser = argparse.ArgumentParser(description='PyTorch CIFAR10 Training')
+ parser.add_argument('--lr', default=0.1, type=float, help='learning rate')
+ parser.add_argument('--resume', '-r', action='store_true',
+                     help='resume from checkpoint')
++parser.add_argument('--apdo-optimize', action='store_true',
++                    help='benchmark and apply APDO recommended DataLoader settings')
++parser.add_argument('--epochs', default=200, type=int, help='number of training epochs')
+ args = parser.parse_args()
+ 
+ device = 'cuda' if torch.cuda.is_available() else 'cpu'
+@@ -122,7 +125,18 @@ def test(epoch):
+         best_acc = acc
+ 
+ 
+-for epoch in range(start_epoch, start_epoch+200):
+-    train(epoch)
+-    test(epoch)
+-    scheduler.step()
++if __name__ == '__main__':
++    if args.apdo_optimize:
++        from apdo import optimize
++        apdo_result = optimize(
++            dataloader=trainloader,
++            device=device,
++            search_strategy='adaptive',
++            selection_metric='amortized',
++            planned_epochs=args.epochs,
++        )
++        trainloader = apdo_result.build_dataloader()
++    for epoch in range(start_epoch, start_epoch + args.epochs):
++        train(epoch)
++        test(epoch)
++        scheduler.step()

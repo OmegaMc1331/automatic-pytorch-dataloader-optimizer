@@ -1,0 +1,1197 @@
+{
+  "project": {
+    "id": "project_c_timeseries",
+    "name": "thuml/Time-Series-Library",
+    "repo_url": "https://github.com/thuml/Time-Series-Library",
+    "commit_sha": "4e938a1767106324dd753b2a44832bf870a0252e",
+    "license": "MIT",
+    "dataset": "ETTm1.csv (34369 sliding windows, seq_len=96, pred_len=96)",
+    "model": "DLinear (models/DLinear.py)",
+    "original_dataloader_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+    "batch_size": 32,
+    "epochs_per_independent_run": 3,
+    "sktime_import_stubbed": true
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.14.0+cu130",
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "apdo_version": "1.0.0",
+    "apdo_file": "D:\\apdo-adoption-work\\ext_cuda_venv\\Lib\\site-packages\\apdo\\__init__.py"
+  },
+  "primary_campaign": "adaptive_amortized_unbudgeted",
+  "apdo_campaigns": {
+    "grid_sustained": {
+      "status": "completed",
+      "search_strategy": "grid",
+      "selection_metric": "sustained",
+      "wall_optimization_cost_s": 134.6781,
+      "apdo_reported_duration_s": 134.6781,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "grid_amortized": {
+      "status": "completed",
+      "search_strategy": "grid",
+      "selection_metric": "amortized",
+      "wall_optimization_cost_s": 121.8355,
+      "apdo_reported_duration_s": 121.8355,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "adaptive_sustained": {
+      "status": "completed",
+      "search_strategy": "adaptive",
+      "selection_metric": "sustained",
+      "wall_optimization_cost_s": 131.321,
+      "apdo_reported_duration_s": 131.321,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 2,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "adaptive_amortized": {
+      "status": "completed",
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "wall_optimization_cost_s": 120.9924,
+      "apdo_reported_duration_s": 120.9924,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "best_config_obj": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "retained_initial": true,
+      "validation_status": "not_possible",
+      "validation_valid_pairs": 0,
+      "validation_improvement_pct": null,
+      "validation_sign_test_p": null,
+      "profitability_status": "not_profitable",
+      "profitability_summary": null,
+      "failures": [
+        {
+          "config": {
+            "num_workers": 0,
+            "pin_memory": true,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": false
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        },
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": true,
+            "prefetch_factor": 4,
+            "persistent_workers": true
+          },
+          "phase": "flag_sweep",
+          "error_type": "BudgetExhausted",
+          "error_message": "the time budget prevented a measured round"
+        }
+      ]
+    },
+    "adaptive_amortized_unbudgeted": {
+      "status": "completed",
+      "search_strategy": "adaptive",
+      "selection_metric": "amortized",
+      "time_budget_s": null,
+      "wall_optimization_cost_s": 717.7742,
+      "apdo_reported_duration_s": 717.7719,
+      "initial_config": "num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False",
+      "search_candidate": "num_workers=0, pin_memory=False",
+      "best_config": "num_workers=0, pin_memory=False",
+      "best_config_obj": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "retained_initial": false,
+      "validation_status": "confirmed",
+      "validation_valid_pairs": 10,
+      "validation_improvement_pct": 18172.201726111398,
+      "validation_sign_test_p": 0.0009765625,
+      "profitability_status": "insufficient_data",
+      "profitability_summary": "Profitability: insufficient data (a lifecycle model with a measured fixed setup and full epoch timing is required for a multi-epoch economic projection).",
+      "failures": []
+    }
+  },
+  "paired_independent_training": [
+    {
+      "pair_index": 0,
+      "seed": 300,
+      "execution_order": [
+        "baseline",
+        "recommended"
+      ],
+      "baseline": {
+        "full_training_duration_s": 75.7978,
+        "loader_final_cleanup_s": 0.1576,
+        "mean_epoch_duration_s": 25.2121,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 1360.29,
+        "overall_dataloader_throughput_samples_s": 1826.67,
+        "mean_worker_startup_s": 17.9909,
+        "mean_worker_shutdown_s": 0.1584,
+        "mean_batch_fetch_ms": 0.767,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.3943,
+        "resources": {
+          "peak_cpu_rss_mb": 2247.42,
+          "mean_cpu_rss_mb": 1736.35,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 29.96,
+          "gpu_utilization_pct_median": 30.0,
+          "gpu_utilization_samples": 70
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 25.8438,
+            "worker_startup_s": 18.101,
+            "worker_shutdown_s": 0.1699,
+            "data_wait_total_s": 18.9508,
+            "batch_fetch_mean_ms": 0.791,
+            "batch_fetch_median_ms": 0.772,
+            "batch_fetch_p95_ms": 0.991,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1813.59,
+            "training_throughput_samples_s": 1329.87,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 24.6132,
+            "worker_startup_s": 18.0285,
+            "worker_shutdown_s": 0.1414,
+            "data_wait_total_s": 18.8026,
+            "batch_fetch_mean_ms": 0.721,
+            "batch_fetch_median_ms": 0.69,
+            "batch_fetch_p95_ms": 0.925,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1827.89,
+            "training_throughput_samples_s": 1396.37,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 25.1793,
+            "worker_startup_s": 17.8432,
+            "worker_shutdown_s": 0.1638,
+            "data_wait_total_s": 18.692,
+            "batch_fetch_mean_ms": 0.79,
+            "batch_fetch_median_ms": 0.754,
+            "batch_fetch_p95_ms": 1.092,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1838.7,
+            "training_throughput_samples_s": 1364.97,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "recommended": {
+        "full_training_duration_s": 16.8048,
+        "loader_final_cleanup_s": 0.132,
+        "mean_epoch_duration_s": 5.5566,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 6135.55,
+        "overall_dataloader_throughput_samples_s": 29162.52,
+        "mean_worker_startup_s": 0.0025,
+        "mean_worker_shutdown_s": 0.1257,
+        "mean_batch_fetch_ms": 1.095,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.3943,
+        "resources": {
+          "peak_cpu_rss_mb": 888.71,
+          "mean_cpu_rss_mb": 888.35,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 31.56,
+          "gpu_utilization_pct_median": 30.0,
+          "gpu_utilization_samples": 18
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 5.5312,
+            "worker_startup_s": 0.0035,
+            "worker_shutdown_s": 0.1278,
+            "data_wait_total_s": 1.1823,
+            "batch_fetch_mean_ms": 1.098,
+            "batch_fetch_median_ms": 1.032,
+            "batch_fetch_p95_ms": 1.38,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 29068.38,
+            "training_throughput_samples_s": 6213.63,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 5.3004,
+            "worker_startup_s": 0.002,
+            "worker_shutdown_s": 0.1261,
+            "data_wait_total_s": 1.1436,
+            "batch_fetch_mean_ms": 1.063,
+            "batch_fetch_median_ms": 1.001,
+            "batch_fetch_p95_ms": 1.267,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 30053.16,
+            "training_throughput_samples_s": 6484.18,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 5.8382,
+            "worker_startup_s": 0.002,
+            "worker_shutdown_s": 0.1232,
+            "data_wait_total_s": 1.2097,
+            "batch_fetch_mean_ms": 1.124,
+            "batch_fetch_median_ms": 1.073,
+            "batch_fetch_p95_ms": 1.435,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 28411.76,
+            "training_throughput_samples_s": 5886.87,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "work_equivalent": true
+    },
+    {
+      "pair_index": 1,
+      "seed": 301,
+      "execution_order": [
+        "recommended",
+        "baseline"
+      ],
+      "recommended": {
+        "full_training_duration_s": 16.4501,
+        "loader_final_cleanup_s": 0.1238,
+        "mean_epoch_duration_s": 5.4411,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 6267.87,
+        "overall_dataloader_throughput_samples_s": 29943.37,
+        "mean_worker_startup_s": 0.0022,
+        "mean_worker_shutdown_s": 0.1271,
+        "mean_batch_fetch_ms": 1.067,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.100692,
+        "resources": {
+          "peak_cpu_rss_mb": 888.96,
+          "mean_cpu_rss_mb": 888.84,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 30.12,
+          "gpu_utilization_pct_median": 30.0,
+          "gpu_utilization_samples": 17
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 5.4908,
+            "worker_startup_s": 0.0024,
+            "worker_shutdown_s": 0.1302,
+            "data_wait_total_s": 1.1638,
+            "batch_fetch_mean_ms": 1.081,
+            "batch_fetch_median_ms": 1.022,
+            "batch_fetch_p95_ms": 1.334,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 29531.41,
+            "training_throughput_samples_s": 6259.38,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 5.4842,
+            "worker_startup_s": 0.0021,
+            "worker_shutdown_s": 0.1273,
+            "data_wait_total_s": 1.164,
+            "batch_fetch_mean_ms": 1.082,
+            "batch_fetch_median_ms": 1.017,
+            "batch_fetch_p95_ms": 1.39,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 29526.0,
+            "training_throughput_samples_s": 6266.91,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 5.3482,
+            "worker_startup_s": 0.0022,
+            "worker_shutdown_s": 0.1239,
+            "data_wait_total_s": 1.1156,
+            "batch_fetch_mean_ms": 1.037,
+            "batch_fetch_median_ms": 1.007,
+            "batch_fetch_p95_ms": 1.229,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 30808.97,
+            "training_throughput_samples_s": 6426.27,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "baseline": {
+        "full_training_duration_s": 75.6442,
+        "loader_final_cleanup_s": 0.1343,
+        "mean_epoch_duration_s": 25.1689,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 1363.05,
+        "overall_dataloader_throughput_samples_s": 1788.73,
+        "mean_worker_startup_s": 18.3859,
+        "mean_worker_shutdown_s": 0.1357,
+        "mean_batch_fetch_ms": 0.771,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.100692,
+        "resources": {
+          "peak_cpu_rss_mb": 2246.21,
+          "mean_cpu_rss_mb": 1815.72,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 25.89,
+          "gpu_utilization_pct_median": 25.0,
+          "gpu_utilization_samples": 70
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 25.8135,
+            "worker_startup_s": 19.5751,
+            "worker_shutdown_s": 0.1313,
+            "data_wait_total_s": 20.323,
+            "batch_fetch_mean_ms": 0.696,
+            "batch_fetch_median_ms": 0.675,
+            "batch_fetch_p95_ms": 0.906,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1691.13,
+            "training_throughput_samples_s": 1331.43,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 24.3556,
+            "worker_startup_s": 17.9817,
+            "worker_shutdown_s": 0.1277,
+            "data_wait_total_s": 18.75,
+            "batch_fetch_mean_ms": 0.715,
+            "batch_fetch_median_ms": 0.689,
+            "batch_fetch_p95_ms": 0.961,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1833.01,
+            "training_throughput_samples_s": 1411.13,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 25.3376,
+            "worker_startup_s": 17.6008,
+            "worker_shutdown_s": 0.148,
+            "data_wait_total_s": 18.5697,
+            "batch_fetch_mean_ms": 0.902,
+            "batch_fetch_median_ms": 0.755,
+            "batch_fetch_p95_ms": 1.02,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1850.81,
+            "training_throughput_samples_s": 1356.44,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "work_equivalent": true
+    },
+    {
+      "pair_index": 2,
+      "seed": 302,
+      "execution_order": [
+        "baseline",
+        "recommended"
+      ],
+      "baseline": {
+        "full_training_duration_s": 77.4446,
+        "loader_final_cleanup_s": 0.1269,
+        "mean_epoch_duration_s": 25.7714,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 1331.36,
+        "overall_dataloader_throughput_samples_s": 1749.85,
+        "mean_worker_startup_s": 18.7831,
+        "mean_worker_shutdown_s": 0.1498,
+        "mean_batch_fetch_ms": 0.799,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.160743,
+        "resources": {
+          "peak_cpu_rss_mb": 2243.5,
+          "mean_cpu_rss_mb": 1823.06,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 30.61,
+          "gpu_utilization_pct_median": 30.0,
+          "gpu_utilization_samples": 71
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 26.0113,
+            "worker_startup_s": 18.6213,
+            "worker_shutdown_s": 0.1783,
+            "data_wait_total_s": 19.4994,
+            "batch_fetch_mean_ms": 0.818,
+            "batch_fetch_median_ms": 0.747,
+            "batch_fetch_p95_ms": 1.134,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1762.56,
+            "training_throughput_samples_s": 1321.31,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 25.5744,
+            "worker_startup_s": 19.2246,
+            "worker_shutdown_s": 0.1399,
+            "data_wait_total_s": 20.0013,
+            "batch_fetch_mean_ms": 0.723,
+            "batch_fetch_median_ms": 0.679,
+            "batch_fetch_p95_ms": 0.923,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1718.34,
+            "training_throughput_samples_s": 1343.88,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 25.7285,
+            "worker_startup_s": 18.5033,
+            "worker_shutdown_s": 0.1313,
+            "data_wait_total_s": 19.4228,
+            "batch_fetch_mean_ms": 0.856,
+            "batch_fetch_median_ms": 0.81,
+            "batch_fetch_p95_ms": 1.125,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1769.51,
+            "training_throughput_samples_s": 1335.83,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "recommended": {
+        "full_training_duration_s": 16.9333,
+        "loader_final_cleanup_s": 0.1229,
+        "mean_epoch_duration_s": 5.5994,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 6088.99,
+        "overall_dataloader_throughput_samples_s": 29046.68,
+        "mean_worker_startup_s": 0.0023,
+        "mean_worker_shutdown_s": 0.1279,
+        "mean_batch_fetch_ms": 1.1,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 0.160743,
+        "resources": {
+          "peak_cpu_rss_mb": 888.97,
+          "mean_cpu_rss_mb": 888.73,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 37.06,
+          "gpu_utilization_pct_median": 36.0,
+          "gpu_utilization_samples": 18
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 5.3415,
+            "worker_startup_s": 0.0026,
+            "worker_shutdown_s": 0.1248,
+            "data_wait_total_s": 1.1333,
+            "batch_fetch_mean_ms": 1.053,
+            "batch_fetch_median_ms": 1.009,
+            "batch_fetch_p95_ms": 1.266,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 30327.74,
+            "training_throughput_samples_s": 6434.34,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 5.7291,
+            "worker_startup_s": 0.0021,
+            "worker_shutdown_s": 0.1357,
+            "data_wait_total_s": 1.2128,
+            "batch_fetch_mean_ms": 1.127,
+            "batch_fetch_median_ms": 1.06,
+            "batch_fetch_p95_ms": 1.379,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 28337.63,
+            "training_throughput_samples_s": 5998.98,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 5.7277,
+            "worker_startup_s": 0.0022,
+            "worker_shutdown_s": 0.1233,
+            "data_wait_total_s": 1.2036,
+            "batch_fetch_mean_ms": 1.119,
+            "batch_fetch_median_ms": 1.067,
+            "batch_fetch_p95_ms": 1.359,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 28554.76,
+            "training_throughput_samples_s": 6000.47,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      },
+      "work_equivalent": true
+    }
+  ],
+  "strategy_comparisons": {
+    "pytorch_default": {
+      "config": "num_workers=0, pin_memory=False",
+      "run": {
+        "full_training_duration_s": 16.2007,
+        "loader_final_cleanup_s": 0.124,
+        "mean_epoch_duration_s": 5.358,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 6364.34,
+        "overall_dataloader_throughput_samples_s": 30177.36,
+        "mean_worker_startup_s": 0.0021,
+        "mean_worker_shutdown_s": 0.1277,
+        "mean_batch_fetch_ms": 1.058,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.704972,
+        "resources": {
+          "peak_cpu_rss_mb": 889.1,
+          "mean_cpu_rss_mb": 889.08,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 30.29,
+          "gpu_utilization_pct_median": 32.0,
+          "gpu_utilization_samples": 17
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 5.0589,
+            "worker_startup_s": 0.0021,
+            "worker_shutdown_s": 0.1245,
+            "data_wait_total_s": 1.1032,
+            "batch_fetch_mean_ms": 1.025,
+            "batch_fetch_median_ms": 0.993,
+            "batch_fetch_p95_ms": 1.227,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 31154.25,
+            "training_throughput_samples_s": 6793.82,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 5.6435,
+            "worker_startup_s": 0.0022,
+            "worker_shutdown_s": 0.1318,
+            "data_wait_total_s": 1.1732,
+            "batch_fetch_mean_ms": 1.09,
+            "batch_fetch_median_ms": 1.034,
+            "batch_fetch_p95_ms": 1.347,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 29296.29,
+            "training_throughput_samples_s": 6090.04,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 5.3715,
+            "worker_startup_s": 0.0021,
+            "worker_shutdown_s": 0.1267,
+            "data_wait_total_s": 1.1403,
+            "batch_fetch_mean_ms": 1.06,
+            "batch_fetch_median_ms": 1.017,
+            "batch_fetch_p95_ms": 1.309,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 30141.29,
+            "training_throughput_samples_s": 6398.42,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      }
+    },
+    "manual_heuristic": {
+      "config": "num_workers=2, pin_memory=True, prefetch_factor=2, persistent_workers=False",
+      "run": {
+        "full_training_duration_s": 77.7279,
+        "loader_final_cleanup_s": 0.1286,
+        "mean_epoch_duration_s": 25.8653,
+        "total_samples": 103107,
+        "total_optimizer_steps": 3225,
+        "overall_training_throughput_samples_s": 1326.51,
+        "overall_dataloader_throughput_samples_s": 1722.42,
+        "mean_worker_startup_s": 19.7572,
+        "mean_worker_shutdown_s": 0.1414,
+        "mean_batch_fetch_ms": 0.183,
+        "total_padded_tokens": null,
+        "total_unpadded_tokens": null,
+        "final_loss": 1.704972,
+        "resources": {
+          "peak_cpu_rss_mb": 2248.93,
+          "mean_cpu_rss_mb": 1791.52,
+          "peak_gpu_allocated_mb": 17.51,
+          "peak_gpu_reserved_mb": 22.0,
+          "gpu_utilization_pct_mean": 33.69,
+          "gpu_utilization_pct_median": 34.0,
+          "gpu_utilization_samples": 70
+        },
+        "epochs": [
+          {
+            "epoch": 0,
+            "epoch_duration_s": 23.8927,
+            "worker_startup_s": 17.9837,
+            "worker_shutdown_s": 0.1352,
+            "data_wait_total_s": 18.1722,
+            "batch_fetch_mean_ms": 0.175,
+            "batch_fetch_median_ms": 0.176,
+            "batch_fetch_p95_ms": 0.28,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1891.3,
+            "training_throughput_samples_s": 1438.47,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 1,
+            "epoch_duration_s": 24.0369,
+            "worker_startup_s": 18.0112,
+            "worker_shutdown_s": 0.1478,
+            "data_wait_total_s": 18.205,
+            "batch_fetch_mean_ms": 0.18,
+            "batch_fetch_median_ms": 0.174,
+            "batch_fetch_p95_ms": 0.29,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1887.88,
+            "training_throughput_samples_s": 1429.84,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          },
+          {
+            "epoch": 2,
+            "epoch_duration_s": 29.6664,
+            "worker_startup_s": 23.2768,
+            "worker_shutdown_s": 0.1413,
+            "data_wait_total_s": 23.4844,
+            "batch_fetch_mean_ms": 0.193,
+            "batch_fetch_median_ms": 0.198,
+            "batch_fetch_p95_ms": 0.303,
+            "samples": 34369,
+            "optimizer_steps": 1075,
+            "dataloader_throughput_samples_s": 1463.48,
+            "training_throughput_samples_s": 1158.52,
+            "padded_tokens": null,
+            "unpadded_tokens": null
+          }
+        ]
+      }
+    }
+  },
+  "economics": {
+    "retained_initial_config": false,
+    "validation_status": "confirmed",
+    "epochs_per_run": 3,
+    "optimization_cost_s": 717.7742,
+    "baseline_mean_duration_s": 76.2955,
+    "baseline_median_duration_s": 75.7978,
+    "recommended_mean_duration_s": 16.7294,
+    "recommended_median_duration_s": 16.8048,
+    "gross_observed_savings_mean_s": 59.5661,
+    "gross_observed_savings_median_s": 58.993,
+    "net_observed_savings_mean_s": -658.2081,
+    "net_observed_savings_median_s": -658.7812,
+    "gross_savings_per_epoch_s": 19.8554,
+    "projected_break_even_epochs": 36.15,
+    "relative_training_change_pct": 78.07,
+    "economic_classification": "GROSS_POSITIVE_NET_NEGATIVE"
+  },
+  "baseline_mean_throughput_samples_s": 1351.57,
+  "recommended_mean_throughput_samples_s": 6164.14
+}
