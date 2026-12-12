@@ -8,7 +8,7 @@ from typing import Any
 from apdo.config import LoaderConfig
 from apdo.order import derive_seed
 
-DISTRIBUTED_PROTOCOL_VERSION = "1.4"
+DISTRIBUTED_PROTOCOL_VERSION = "1.5"
 TRIAL_PHASES = (
     "search_workers",
     "search_flags",

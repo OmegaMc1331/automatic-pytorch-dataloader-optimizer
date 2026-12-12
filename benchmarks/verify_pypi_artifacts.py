@@ -187,7 +187,7 @@ def _sdist_summary(path: Path, expected: dict[str, Any]) -> dict[str, Any]:
             if name.endswith(".pyc")
             or "/__pycache__/" in name
             or "/.git/" in name
-            or name.endswith("apdo-v1.0.0-evidence.zip")
+            or name.endswith("-evidence.zip")
         ]
         _require(not forbidden, f"sdist contains forbidden files: {forbidden}")
         suspicious_paths = [

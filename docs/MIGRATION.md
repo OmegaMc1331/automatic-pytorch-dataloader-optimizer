@@ -1,6 +1,57 @@
 # APDO Migration Guide
 
-## A. v0.9.0 to v0.9.1
+## A. v1.0.0 to v1.0.1
+
+v1.0.1 is a strictly corrective, backward-compatible patch release. No stable
+public function, class, default value, CLI flag, or statistical guarantee is
+changed or removed. Existing `apdo.optimize`, `apdo.evaluate_stability`, CLI,
+cache, budget, report, Lightning, Transformers, and distributed call sites
+remain valid.
+
+### Distributed protocol
+
+The distributed protocol advances from `1.4` to `1.5` because `v1.0.1` replaces
+non-deterministic `repr(code.co_consts)` hashing with a canonical recursive
+type-tagged code representation in `src/apdo/distributed/contract.py`.
+
+- All ranks in a process group must run the same APDO version and compatible
+  Python minor version.
+- A mixed `1.4`/`1.5` process group is rejected explicitly during preflight
+  contract consensus and `TrialSpec` validation rather than silently proceeding.
+- Top-level `training_step_factory` functions that define a nested `def step(batch):`
+  now produce deterministic `code_sha256` digests across spawned ranks. Top-level
+  callable classes continue to work as before.
+- `generator_contract()` no longer requires NumPy to hash `torch.Generator` state.
+
+### Reports, diagnostics, and caches
+
+- JSON schema remains `5`, benchmark protocol remains `6.0`, and integration
+  protocol remains `2`.
+- Distributed metadata records `"protocol_version": "1.5"`.
+- JSON `failures` entries preserve `config`, `phase`, `error_type`, and
+  `error_message` unchanged and add optional `category` and `hint` fields.
+- Cache entries remain package-version-scoped (`entry.apdo_version == __version__`)
+  and distributed cache identities include `distributed_protocol`, so `v1.0.0`
+  entries are ignored automatically without manual deletion.
+- `IterableDataset` rejection still raises `DatasetError`, with the stale
+  `"in v0.4.0"` phrase replaced by `"by APDO"`.
+
+### Recommended upgrade check
+
+```bash
+python -m pip install --upgrade apdo
+apdo --version
+python -c "import apdo; from apdo.distributed import DISTRIBUTED_PROTOCOL_VERSION; print(apdo.__version__, DISTRIBUTED_PROTOCOL_VERSION)"
+```
+
+Expected:
+
+```text
+apdo 1.0.1
+1.0.1 1.5
+```
+
+## B. v0.9.0 to v0.9.1
 
 v0.9.1 is a corrective reliability patch. No public function, class, CLI
 command, or required call-site change is removed or renamed. Existing

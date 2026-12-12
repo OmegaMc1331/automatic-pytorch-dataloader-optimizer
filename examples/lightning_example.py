@@ -13,7 +13,7 @@ def main() -> None:
         import lightning as L
     except ImportError as exc:
         raise SystemExit(
-            'Install the Lightning extra first: pip install "apdo[lightning]==1.0.0"'
+            'Install the Lightning extra first: pip install "apdo[lightning]"'
         ) from exc
 
     class ToyDataModule(L.LightningDataModule):

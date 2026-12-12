@@ -1,0 +1,73 @@
+{
+  "environment": {
+    "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.0+cu130"
+  },
+  "v1_0_0": {
+    "apdo_version": "1.0.0",
+    "exitcodes": [
+      0,
+      0
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "apdo_version": "1.0.0",
+        "code_sha256": "ff5dabc1baeb1cb2091f0eb6d3325722d41f07deb2ef2fe8a747b63205ea83d2",
+        "mp_context": {
+          "type": "multiprocessing.context.SpawnContext",
+          "value": "<multiprocessing.context.SpawnContext object at 0x000001965C44D550>"
+        }
+      },
+      {
+        "rank": 1,
+        "apdo_version": "1.0.0",
+        "code_sha256": "ac6095b36fcbafa3f3add92c5def252c13d66f51576e0d57ada1cefbc713254c",
+        "mp_context": {
+          "type": "multiprocessing.context.SpawnContext",
+          "value": "<multiprocessing.context.SpawnContext object at 0x000002E9CC98D550>"
+        }
+      }
+    ],
+    "code_digests_equal": false,
+    "mp_context_equal": false,
+    "generator_contract_without_numpy": {
+      "state_error": "RuntimeError: Numpy is not available",
+      "type": "torch._C.Generator"
+    }
+  },
+  "v1_0_1": {
+    "apdo_version": "1.0.1",
+    "exitcodes": [
+      0,
+      0
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "apdo_version": "1.0.1",
+        "code_sha256": "51b800d8ec26e3d04c1b79ff5dd20650ed33d654fe7972bb4d69a6f0d5223720",
+        "mp_context": {
+          "start_method": "spawn",
+          "type": "multiprocessing.context.SpawnContext"
+        }
+      },
+      {
+        "rank": 1,
+        "apdo_version": "1.0.1",
+        "code_sha256": "51b800d8ec26e3d04c1b79ff5dd20650ed33d654fe7972bb4d69a6f0d5223720",
+        "mp_context": {
+          "start_method": "spawn",
+          "type": "multiprocessing.context.SpawnContext"
+        }
+      }
+    ],
+    "code_digests_equal": true,
+    "mp_context_equal": true,
+    "generator_contract_without_numpy": {
+      "state_sha256": "5feb54a46230d321d888e9b43cf5a57492665f199e4377408d79ee460e36679c",
+      "type": "torch._C.Generator"
+    }
+  }
+}

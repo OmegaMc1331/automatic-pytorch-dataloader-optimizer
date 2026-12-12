@@ -112,4 +112,4 @@ def test_four_rank_gloo_optimization() -> None:
     messages = list(result.messages[:world_size])
     assert all(message[1] == "ok" for message in messages), messages
     assert {message[2] for message in messages} == {world_size}
-    assert {message[3] for message in messages} == {"1.4"}
+    assert {message[3] for message in messages} == {"1.5"}

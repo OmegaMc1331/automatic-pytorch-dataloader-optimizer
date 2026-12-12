@@ -55,7 +55,7 @@ def test_json_export(result, tmp_path: Path) -> None:
 
     payload = json.loads(target.read_text(encoding="utf-8"))
     assert payload["schema_version"] == 5
-    assert payload["apdo_version"] == "1.0.0"
+    assert payload["apdo_version"] == "1.0.1"
     assert payload["protocol"]["seed"] == 42
     assert payload["protocol"]["search_rounds"] == 3
     assert payload["recommended"]["config"]["num_workers"] == 1

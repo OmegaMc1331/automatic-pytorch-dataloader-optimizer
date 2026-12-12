@@ -51,7 +51,7 @@ def main() -> None:
         from transformers import TrainingArguments
     except ImportError as exc:
         raise SystemExit(
-            'Install the Transformers extra first: pip install "apdo[transformers]==1.0.0"'
+            'Install the Transformers extra first: pip install "apdo[transformers]"'
         ) from exc
 
     dataset = VariableLengthSequenceDataset(size=256)

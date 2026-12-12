@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.0+cu130"
+  },
+  "v1_0_0": {
+    "apdo_version": "1.0.0",
+    "closure_collate": {
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "failures": [
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "PicklingError",
+          "error_message": "Can't pickle local object <function run_worker_mode.<locals>.closure_collate_fn at 0x00000188AC386E50>"
+        }
+      ],
+      "warnings": [
+        "Only 4 batches are processed per pass; increase max_batches for steadier results.",
+        "1 of 2 configurations failed; see the report for details.",
+        "Only one configuration completed successfully; no comparative search recommendation could be made."
+      ],
+      "summary": "Recommended DataLoader configuration\n  num_workers=0, pin_memory=False\n  benchmark mode: loader; epochs: 1\n  selection metric: sustained throughput (21,015.4 samples/s)\n\nRecommendation validation\n  status: not_needed\n  initial configuration: num_workers=0, pin_memory=False\n  search candidate: num_workers=0, pin_memory=False\n  observed median change: n/a (n/a)\n  evidence: 0 valid of 0 completed pairs (0 invalid); minimum 8; planned 0\n  statistical test: exact one-sided paired sign test; n/a\n  decision: The search selected the initial configuration, so independent validation was not required.\n\nSearch\n  Search strategy: grid; selection metric: sustained; 2 candidates; 1 measured; 2 trials.\n\nBudget\n  unlimited (unlimited)\n\nProfitability\n  Profitability: not_profitable; optimization cost 0.28 s; gross 0.00 s; saved 0.0000 s/epoch; net -0.28 s over the planned horizon.\n\nCache\n  policy: off; status: cache disabled\n\nMeasured performance\n  median throughput: 21,015.4 samples/s\n  throughput range: 18,176.3 - 23,854.5 samples/s\n  median batch latency: 0.320 ms (p95 0.437 ms)\n  startup to first batch: 0.507 ms (cold start 10.242 ms)\n  amortized trial throughput: 7,254.9 samples/s\n  median total trial wall: 4.518 ms\n  lifecycle: iterator 0.103 ms, first batch 0.404 ms, worker shutdown 0.002 ms, loader cleanup 0.001 ms\n  observed memory: peak process RSS 544.1 MiB; peak system memory increase 0.9 MiB\n  no confirmed gain; initial configuration retained\n\nBenchmark\n  2 measured search rounds, 10 validation rounds, 4 batches per epoch, 48 dataset samples, batch_size=8\n  seed: 42; input: dataloader; reproducibility: verified\n  device: cpu\n  2 search configurations measured (1 failed)\n\nSelection\n  The search selected the initial configuration; no change is recommended.\n  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median sustained throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.\n\nWarnings\n  - Only 4 batches are processed per pass; increase max_batches for steadier results.\n  - 1 of 2 configurations failed; see the report for details.\n  - Only one configuration completed successfully; no comparative search recommendation could be made."
+    },
+    "dynamic_pad_collator": null,
+    "iterable_dataset_error": {
+      "error_type": "DatasetError",
+      "error_message": "IterableDataset is not supported in v0.4.0; use a map-style dataset with __len__ and __getitem__"
+    }
+  },
+  "v1_0_1": {
+    "apdo_version": "1.0.1",
+    "closure_collate": {
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "failures": [
+        {
+          "config": {
+            "num_workers": 1,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "phase": "worker_scan",
+          "error_type": "PicklingError",
+          "error_message": "Can't pickle local object <function run_worker_mode.<locals>.closure_collate_fn at 0x000001F0EE6A6B90>",
+          "category": "pickling_failure",
+          "hint": "A multiprocessing worker could not be started because the collate_fn is not serializable. Define the dataset, collate function, and worker initialization function at module scope (avoid local closures or lambdas) and protect the program entry point with if __name__ == \"__main__\":. Using num_workers=0 avoids serialization as a temporary diagnostic or workaround, though it disables parallel worker loading."
+        }
+      ],
+      "warnings": [
+        "Only 4 batches are processed per pass; increase max_batches for steadier results.",
+        "1 of 2 configurations failed; see the report for details.",
+        "All multi-worker configurations failed with a serialization (pickling) error under multiprocessing. Define the dataset, collate function, and worker_init_fn at module scope and protect the program entry point with if __name__ == \"__main__\":.",
+        "Only one configuration completed successfully; no comparative search recommendation could be made."
+      ],
+      "summary": "Recommended DataLoader configuration\n  num_workers=0, pin_memory=False\n  benchmark mode: loader; epochs: 1\n  selection metric: sustained throughput (51,537.0 samples/s)\n\nRecommendation validation\n  status: not_needed\n  initial configuration: num_workers=0, pin_memory=False\n  search candidate: num_workers=0, pin_memory=False\n  observed median change: n/a (n/a)\n  evidence: 0 valid of 0 completed pairs (0 invalid); minimum 8; planned 0\n  statistical test: exact one-sided paired sign test; n/a\n  decision: The search selected the initial configuration, so independent validation was not required.\n\nSearch\n  Search strategy: grid; selection metric: sustained; 2 candidates; 1 measured; 2 trials.\n\nBudget\n  unlimited (unlimited)\n\nProfitability\n  Profitability: not_profitable; optimization cost 0.11 s; gross 0.00 s; saved 0.0000 s/epoch; net -0.11 s over the planned horizon.\n\nCache\n  policy: off; status: cache disabled\n\nMeasured performance\n  median throughput: 51,537.0 samples/s\n  throughput range: 44,551.7 - 58,522.3 samples/s\n  median batch latency: 0.105 ms (p95 0.189 ms)\n  startup to first batch: 0.310 ms (cold start 0.957 ms)\n  amortized trial throughput: 11,207.9 samples/s\n  median total trial wall: 2.857 ms\n  lifecycle: iterator 0.086 ms, first batch 0.223 ms, worker shutdown 0.001 ms, loader cleanup 0.001 ms\n  observed memory: peak process RSS 544.6 MiB; peak system memory increase 1.5 MiB\n  no confirmed gain; initial configuration retained\n\nBenchmark\n  2 measured search rounds, 10 validation rounds, 4 batches per epoch, 48 dataset samples, batch_size=8\n  seed: 42; input: dataloader; reproducibility: verified\n  device: cpu\n  2 search configurations measured (1 failed)\n\nSelection\n  The search selected the initial configuration; no change is recommended.\n  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median sustained throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.\n\nFailure diagnostics\n  - [pickling_failure] PicklingError: Can't pickle local object <function run_worker_mode.<locals>.closure_collate_fn at 0x000001F0EE6A6B90> (1 config(s): num_workers=1, pin_memory=False, prefetch_factor=2, persistent_workers=False)\n    hint: A multiprocessing worker could not be started because the collate_fn is not serializable. Define the dataset, collate function, and worker initialization function at module scope (avoid local closures or lambdas) and protect the program entry point with if __name__ == \"__main__\":. Using num_workers=0 avoids serialization as a temporary diagnostic or workaround, though it disables parallel worker loading.\n\nWarnings\n  - Only 4 batches are processed per pass; increase max_batches for steadier results.\n  - 1 of 2 configurations failed; see the report for details.\n  - All multi-worker configurations failed with a serialization (pickling) error under multiprocessing. Define the dataset, collate function, and worker_init_fn at module scope and protect the program entry point with if __name__ == \"__main__\":.\n  - Only one configuration completed successfully; no comparative search recommendation could be made."
+    },
+    "dynamic_pad_collator": {
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "failures": [],
+      "multiworker_succeeded": true
+    },
+    "iterable_dataset_error": {
+      "error_type": "DatasetError",
+      "error_message": "IterableDataset is not supported by APDO; use a map-style dataset with __len__ and __getitem__"
+    }
+  }
+}

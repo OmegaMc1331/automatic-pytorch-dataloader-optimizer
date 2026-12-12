@@ -1,0 +1,38 @@
+{
+  "examples": [
+    {
+      "script": "examples/quickstart.py",
+      "returncode": 0,
+      "duration_s": 61.13,
+      "stdout_tail": [
+        "  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median sustained throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.",
+        "",
+        "Warnings",
+        "  - Adaptive search screens worker counts with fewer rounds and refines one worker finalist; the selected candidate still requires fresh independent validation.",
+        "Validation status: not_needed",
+        "Search strategy: adaptive; selection metric: sustained; 7 candidates; 7 measured; 17 trials.",
+        "Profitability: not_profitable; optimization cost 58.39 s; gross 0.00 s; saved 0.0000 s/epoch; net -58.39 s over the planned horizon.",
+        "Optimized batch shape: (32, 32)",
+        "JSON report: reports\\benchmark.json",
+        "HTML report: reports\\benchmark.html"
+      ]
+    },
+    {
+      "script": "examples/transformers_example.py",
+      "returncode": 0,
+      "duration_s": 76.22,
+      "stdout_tail": [
+        "  device: cpu",
+        "  9 search configurations measured (0 failed)",
+        "",
+        "Selection",
+        "  The search selected the initial configuration; no change is recommended.",
+        "  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median sustained throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.",
+        "Recommended config: num_workers=0, pin_memory=False",
+        "Validation status:  not_needed",
+        "Optimization cost:  66.31 s",
+        "Updated TrainingArguments dataloader fields: num_workers=0, pin_memory=False, prefetch_factor=None, persistent_workers=False"
+      ]
+    }
+  ]
+}

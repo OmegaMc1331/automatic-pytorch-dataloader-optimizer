@@ -1,0 +1,960 @@
+{
+  "changed_sections": {
+    "protocols": {
+      "v1.0.0": {
+        "benchmark": "6.0",
+        "distributed": "1.4",
+        "integration": "2"
+      },
+      "v1.0.1": {
+        "benchmark": "6.0",
+        "distributed": "1.5",
+        "integration": "2"
+      }
+    }
+  },
+  "identical_sections": [
+    "cli",
+    "dataclasses",
+    "exceptions",
+    "exports",
+    "result_public_attrs",
+    "signatures"
+  ],
+  "v1_0_0_source": "PyPI apdo-1.0.0-py3-none-any.whl",
+  "v1_0_1_snapshot": {
+    "cli": {
+      "--version": "'==SUPPRESS=='",
+      "-h,--help": "'==SUPPRESS=='",
+      "subcommands": {
+        "benchmark": {
+          "--batch-size": "None",
+          "--cache-dir": "None",
+          "--cache-key": "None",
+          "--cache-policy": "'off'",
+          "--comparability-policy": "'warn'",
+          "--dataset": "None",
+          "--device": "'auto'",
+          "--epochs": "None",
+          "--factory": "None",
+          "--full-dataset": "False",
+          "--html": "None",
+          "--json": "None",
+          "--max-batches": "100",
+          "--max-ram-gb": "None",
+          "--max-training-candidates": "3",
+          "--max-workers": "None",
+          "--min-improvement": "0.05",
+          "--mode": "'loader'",
+          "--no-validation": "True",
+          "--planned-epochs": "None",
+          "--planned-sessions": "1",
+          "--repetitions": "3",
+          "--rounds": "None",
+          "--sample-count-fn": "None",
+          "--sample-fingerprint": "None",
+          "--search-strategy": "'grid'",
+          "--seed": "42",
+          "--selection-metric": "'sustained'",
+          "--time-budget-s": "None",
+          "--timing-profile": "'standard'",
+          "--training-rounds": "2",
+          "--training-step-factory": "None",
+          "--training-validation-rounds": "None",
+          "--validation-policy": "'minimum'",
+          "--validation-rounds": "10",
+          "--warmup-runs": "1",
+          "-h,--help": "'==SUPPRESS=='"
+        },
+        "cache": {
+          "-h,--help": "'==SUPPRESS=='",
+          "subcommands": {
+            "clear": {
+              "--directory": "None",
+              "--yes": "False",
+              "-h,--help": "'==SUPPRESS=='"
+            },
+            "list": {
+              "--directory": "None",
+              "-h,--help": "'==SUPPRESS=='"
+            }
+          }
+        },
+        "stability": {
+          "--base-seed": "42",
+          "--batch-size": "None",
+          "--cache-dir": "None",
+          "--cache-key": "None",
+          "--cache-policy": "'off'",
+          "--comparability-policy": "'warn'",
+          "--dataset": "None",
+          "--device": "'auto'",
+          "--epochs": "None",
+          "--factory": "None",
+          "--html": "None",
+          "--json": "None",
+          "--max-batches": "100",
+          "--max-ram-gb": "None",
+          "--max-training-candidates": "3",
+          "--max-workers": "None",
+          "--min-improvement": "0.05",
+          "--mode": "'loader'",
+          "--no-validation": "True",
+          "--planned-epochs": "None",
+          "--planned-sessions": "1",
+          "--rounds": "3",
+          "--runs": "5",
+          "--sample-count-fn": "None",
+          "--sample-fingerprint": "None",
+          "--search-strategy": "'grid'",
+          "--selection-metric": "'sustained'",
+          "--time-budget-s": "None",
+          "--timing-profile": "'standard'",
+          "--training-rounds": "2",
+          "--training-step-factory": "None",
+          "--training-validation-rounds": "None",
+          "--validation-policy": "'minimum'",
+          "--validation-rounds": "10",
+          "--warmup-runs": "1",
+          "-h,--help": "'==SUPPRESS=='"
+        }
+      }
+    },
+    "dataclasses": {
+      "BenchmarkSettings": [
+        "batch_size",
+        "requested_device",
+        "device",
+        "warmup_runs",
+        "repetitions",
+        "max_batches",
+        "max_workers",
+        "max_ram_gb",
+        "dataset_size",
+        "cpu_count",
+        "seed",
+        "rounds",
+        "validation_rounds",
+        "min_improvement",
+        "validation_enabled",
+        "time_budget_s",
+        "initial_config",
+        "input_kind",
+        "protocol_version",
+        "expected_batches",
+        "benchmark_mode",
+        "epochs",
+        "training_rounds",
+        "training_validation_rounds",
+        "max_training_candidates",
+        "validation_policy",
+        "reproducibility_status",
+        "timing_profile",
+        "selection_metric",
+        "comparability_policy",
+        "sample_fingerprint",
+        "search_strategy",
+        "planned_epochs",
+        "planned_sessions",
+        "cache_policy",
+        "cache_key",
+        "experimental_training"
+      ],
+      "LoaderConfig": [
+        "num_workers",
+        "pin_memory",
+        "prefetch_factor",
+        "persistent_workers"
+      ],
+      "OptimizationResult": [
+        "best_config",
+        "fastest_config",
+        "measurements",
+        "environment",
+        "settings",
+        "warnings",
+        "selection_reason",
+        "baseline_throughput",
+        "baseline_amortized_throughput",
+        "improvement_percent",
+        "started_at",
+        "duration_s",
+        "validation",
+        "round_orders",
+        "loader_template",
+        "loader_source",
+        "loader_builder",
+        "search_selected_config",
+        "search_improvement_percent",
+        "search_selection_reason",
+        "budget_exhausted",
+        "budget",
+        "search_trace",
+        "profitability",
+        "cache",
+        "integration",
+        "distributed",
+        "version"
+      ]
+    },
+    "exceptions": {
+      "ApdoError": [
+        "apdo.errors.ApdoError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "BenchmarkError": [
+        "apdo.errors.BenchmarkError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "BudgetExhausted": [
+        "apdo.errors.BudgetExhausted",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "ConfigurationError": [
+        "apdo.errors.ConfigurationError",
+        "apdo.errors.ApdoError",
+        "builtins.ValueError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DatasetError": [
+        "apdo.errors.DatasetError",
+        "apdo.errors.ApdoError",
+        "builtins.ValueError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedCollectiveError": [
+        "apdo.errors.DistributedCollectiveError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedConsensusError": [
+        "apdo.errors.DistributedConsensusError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedContractError": [
+        "apdo.errors.DistributedContractError",
+        "apdo.errors.DistributedConsensusError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedCoordinatorError": [
+        "apdo.errors.DistributedCoordinatorError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedError": [
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedFatalError": [
+        "apdo.errors.DistributedFatalError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedTopologyError": [
+        "apdo.errors.DistributedTopologyError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.ValueError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedTrainingError": [
+        "apdo.errors.DistributedTrainingError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "DistributedTrialSpecError": [
+        "apdo.errors.DistributedTrialSpecError",
+        "apdo.errors.DistributedError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "FingerprintError": [
+        "apdo.errors.FingerprintError",
+        "apdo.errors.ApdoError",
+        "builtins.ValueError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "IntegrationError": [
+        "apdo.errors.IntegrationError",
+        "apdo.errors.ApdoError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "IntegrationUnavailableError": [
+        "apdo.errors.IntegrationUnavailableError",
+        "apdo.errors.IntegrationError",
+        "apdo.errors.ApdoError",
+        "builtins.ImportError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "MemoryLimitExceeded": [
+        "apdo.errors.MemoryLimitExceeded",
+        "apdo.errors.BenchmarkError",
+        "apdo.errors.ApdoError",
+        "builtins.RuntimeError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ],
+      "UnsupportedIntegrationError": [
+        "apdo.errors.UnsupportedIntegrationError",
+        "apdo.errors.IntegrationError",
+        "apdo.errors.ApdoError",
+        "builtins.ValueError",
+        "builtins.Exception",
+        "builtins.BaseException",
+        "builtins.object"
+      ]
+    },
+    "exports": {
+      "apdo": [
+        "BENCHMARK_PROTOCOL_VERSION",
+        "CACHE_POLICIES",
+        "SEARCH_STRATEGIES",
+        "VALIDATION_STATUSES",
+        "ApdoError",
+        "BenchmarkError",
+        "BenchmarkSettings",
+        "BatchObservations",
+        "BudgetController",
+        "BudgetExhausted",
+        "COMPARABILITY_POLICIES",
+        "CacheEntry",
+        "ComparabilityResult",
+        "ConfigCache",
+        "ConfigMeasurement",
+        "ConfigurationError",
+        "CycleMetrics",
+        "DatasetError",
+        "FingerprintError",
+        "IntegrationError",
+        "IntegrationUnavailableError",
+        "UnsupportedIntegrationError",
+        "EnvironmentInfo",
+        "GpuInfo",
+        "LoaderConfig",
+        "LoaderFactory",
+        "LoaderSource",
+        "LoaderTemplate",
+        "MemoryLimitExceeded",
+        "MetricsSummary",
+        "OptimizationResult",
+        "ProfitabilityEstimate",
+        "RoundMeasurement",
+        "ReproducibilityInfo",
+        "RoundOrder",
+        "SELECTION_METRICS",
+        "SearchTrace",
+        "TIMING_PROFILES",
+        "TrainingStepFactory",
+        "ValidationObservation",
+        "ValidationResult",
+        "StabilityReport",
+        "StabilityRun",
+        "StabilitySummary",
+        "__version__",
+        "compare_measurements",
+        "evaluate_stability",
+        "optimize"
+      ],
+      "distributed": [
+        "DISTRIBUTED_PROTOCOL_VERSION",
+        "DistributedContext",
+        "optimize_distributed",
+        "resolve_context"
+      ],
+      "integrations": [
+        "INTEGRATION_PROTOCOL_VERSION",
+        "MEASUREMENT_SCOPE",
+        "IntegrationError",
+        "IntegrationResult",
+        "IntegrationUnavailableError",
+        "UnsupportedIntegrationError",
+        "optimize_datamodule",
+        "optimize_training_arguments"
+      ]
+    },
+    "protocols": {
+      "benchmark": "6.0",
+      "distributed": "1.5",
+      "integration": "2"
+    },
+    "result_public_attrs": [
+      "baseline_amortized_throughput",
+      "baseline_throughput",
+      "best_config",
+      "best_measurement_batches",
+      "best_summary",
+      "budget",
+      "budget_exhausted",
+      "build_dataloader",
+      "cache",
+      "comparability",
+      "distributed",
+      "duration_s",
+      "environment",
+      "epoch_batches",
+      "estimate_profitability",
+      "fastest_config",
+      "improvement_percent",
+      "integration",
+      "loader_builder",
+      "loader_source",
+      "loader_template",
+      "measurements",
+      "profitability",
+      "round_orders",
+      "search_candidate_config",
+      "search_improvement_percent",
+      "search_selected_config",
+      "search_selection_reason",
+      "search_trace",
+      "selection_reason",
+      "settings",
+      "started_at",
+      "summary",
+      "to_dict",
+      "to_html",
+      "to_json",
+      "validation",
+      "version",
+      "warnings"
+    ],
+    "signatures": {
+      "evaluate_stability": [
+        {
+          "default": "<REQUIRED>",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "experiment"
+        },
+        {
+          "default": "5",
+          "kind": "KEYWORD_ONLY",
+          "name": "runs"
+        },
+        {
+          "default": "42",
+          "kind": "KEYWORD_ONLY",
+          "name": "base_seed"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "progress"
+        }
+      ],
+      "optimize": [
+        {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "dataset"
+        },
+        {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "batch_size"
+        },
+        {
+          "default": "'auto'",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "device"
+        },
+        {
+          "default": "None",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "max_ram_gb"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "dataloader"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "dataloader_factory"
+        },
+        {
+          "default": "'loader'",
+          "kind": "KEYWORD_ONLY",
+          "name": "mode"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "epochs"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "training_step_factory"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "training_rounds"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "training_validation_rounds"
+        },
+        {
+          "default": "3",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_training_candidates"
+        },
+        {
+          "default": "'minimum'",
+          "kind": "KEYWORD_ONLY",
+          "name": "validation_policy"
+        },
+        {
+          "default": "'standard'",
+          "kind": "KEYWORD_ONLY",
+          "name": "timing_profile"
+        },
+        {
+          "default": "'sustained'",
+          "kind": "KEYWORD_ONLY",
+          "name": "selection_metric"
+        },
+        {
+          "default": "'warn'",
+          "kind": "KEYWORD_ONLY",
+          "name": "comparability_policy"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "sample_fingerprint_fn"
+        },
+        {
+          "default": "1",
+          "kind": "KEYWORD_ONLY",
+          "name": "warmup_runs"
+        },
+        {
+          "default": "3",
+          "kind": "KEYWORD_ONLY",
+          "name": "repetitions"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "rounds"
+        },
+        {
+          "default": "100",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_batches"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_workers"
+        },
+        {
+          "default": "42",
+          "kind": "KEYWORD_ONLY",
+          "name": "seed"
+        },
+        {
+          "default": "True",
+          "kind": "KEYWORD_ONLY",
+          "name": "validation"
+        },
+        {
+          "default": "10",
+          "kind": "KEYWORD_ONLY",
+          "name": "validation_rounds"
+        },
+        {
+          "default": "0.05",
+          "kind": "KEYWORD_ONLY",
+          "name": "min_improvement"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "time_budget_s"
+        },
+        {
+          "default": "'grid'",
+          "kind": "KEYWORD_ONLY",
+          "name": "search_strategy"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "planned_epochs"
+        },
+        {
+          "default": "1",
+          "kind": "KEYWORD_ONLY",
+          "name": "planned_sessions"
+        },
+        {
+          "default": "'off'",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_policy"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_key"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_identity_context"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_directory"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "sample_count_fn"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "progress"
+        }
+      ],
+      "optimize_datamodule": [
+        {
+          "default": "<REQUIRED>",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "datamodule"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "sample_count_fn"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_identity_context"
+        },
+        {
+          "default": "False",
+          "kind": "KEYWORD_ONLY",
+          "name": "datamodule_prepared"
+        },
+        {
+          "default": "<REQUIRED>",
+          "kind": "VAR_KEYWORD",
+          "name": "optimize_kwargs"
+        }
+      ],
+      "optimize_distributed": [
+        {
+          "default": "<REQUIRED>",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "dataloader"
+        },
+        {
+          "default": "'auto'",
+          "kind": "KEYWORD_ONLY",
+          "name": "device"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "backend"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "process_group"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "local_rank"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_ram_gb"
+        },
+        {
+          "default": "'loader'",
+          "kind": "KEYWORD_ONLY",
+          "name": "mode"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "epochs"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "training_step_factory"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "training_rounds"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "training_validation_rounds"
+        },
+        {
+          "default": "3",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_training_candidates"
+        },
+        {
+          "default": "'minimum'",
+          "kind": "KEYWORD_ONLY",
+          "name": "validation_policy"
+        },
+        {
+          "default": "'standard'",
+          "kind": "KEYWORD_ONLY",
+          "name": "timing_profile"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "selection_metric"
+        },
+        {
+          "default": "'warn'",
+          "kind": "KEYWORD_ONLY",
+          "name": "comparability_policy"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "sample_fingerprint_fn"
+        },
+        {
+          "default": "1",
+          "kind": "KEYWORD_ONLY",
+          "name": "warmup_runs"
+        },
+        {
+          "default": "3",
+          "kind": "KEYWORD_ONLY",
+          "name": "repetitions"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "rounds"
+        },
+        {
+          "default": "100",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_batches"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_workers"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "max_total_workers"
+        },
+        {
+          "default": "42",
+          "kind": "KEYWORD_ONLY",
+          "name": "seed"
+        },
+        {
+          "default": "True",
+          "kind": "KEYWORD_ONLY",
+          "name": "validation"
+        },
+        {
+          "default": "10",
+          "kind": "KEYWORD_ONLY",
+          "name": "validation_rounds"
+        },
+        {
+          "default": "0.05",
+          "kind": "KEYWORD_ONLY",
+          "name": "min_improvement"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "time_budget_s"
+        },
+        {
+          "default": "'grid'",
+          "kind": "KEYWORD_ONLY",
+          "name": "search_strategy"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "planned_epochs"
+        },
+        {
+          "default": "1",
+          "kind": "KEYWORD_ONLY",
+          "name": "planned_sessions"
+        },
+        {
+          "default": "'off'",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_policy"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_key"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_identity_context"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_directory"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "sample_count_fn"
+        },
+        {
+          "default": "False",
+          "kind": "KEYWORD_ONLY",
+          "name": "allow_experimental_training"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "progress"
+        }
+      ],
+      "optimize_training_arguments": [
+        {
+          "default": "<REQUIRED>",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "training_args"
+        },
+        {
+          "default": "<REQUIRED>",
+          "kind": "POSITIONAL_OR_KEYWORD",
+          "name": "dataloader"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "sample_count_fn"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "cache_identity_context"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "pipeline_contract"
+        },
+        {
+          "default": "<REQUIRED>",
+          "kind": "VAR_KEYWORD",
+          "name": "optimize_kwargs"
+        }
+      ],
+      "resolve_context": [
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "backend"
+        },
+        {
+          "default": "'auto'",
+          "kind": "KEYWORD_ONLY",
+          "name": "device"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "process_group"
+        },
+        {
+          "default": "None",
+          "kind": "KEYWORD_ONLY",
+          "name": "local_rank"
+        }
+      ]
+    },
+    "version": "1.0.1"
+  },
+  "v1_0_1_source": "candidate workspace src/apdo"
+}

@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.0+cu130"
+  },
+  "v1_0_0_nested_positive": {
+    "apdo_version": "1.0.0",
+    "elapsed_s": 2.991,
+    "exitcodes": [
+      0,
+      0
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "status": "error",
+        "error_type": "DistributedContractError",
+        "error_message": "distributed collective contract decision failed: DistributedContractError: ranks disagree on the collective contract at rank 1: callbacks.training_step.code_sha256: local='0828116ff739fd3f9b01f1222f4c5182cf8190d0e44a5eca5325b2b7b8224187' other='908c984555e52436c823d341b65ff42a5c896ccfe53e336830a74a1da619652a'"
+      },
+      {
+        "rank": 1,
+        "status": "error",
+        "error_type": "DistributedContractError",
+        "error_message": "distributed collective contract decision failed: DistributedContractError: ranks disagree on the collective contract at rank 1: callbacks.training_step.code_sha256: local='0828116ff739fd3f9b01f1222f4c5182cf8190d0e44a5eca5325b2b7b8224187' other='908c984555e52436c823d341b65ff42a5c896ccfe53e336830a74a1da619652a'"
+      }
+    ]
+  },
+  "v1_0_1_nested_positive": {
+    "apdo_version": "1.0.1",
+    "elapsed_s": 31.123,
+    "exitcodes": [
+      0,
+      0
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "apdo_version": "1.0.1",
+        "protocol_version": "1.5",
+        "status": "ok",
+        "best_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "expected_samples_per_rank": 8,
+        "sample_accounting_verified": true
+      },
+      {
+        "rank": 1,
+        "apdo_version": "1.0.1",
+        "protocol_version": "1.5",
+        "status": "ok",
+        "best_config": {
+          "num_workers": 0,
+          "pin_memory": false,
+          "prefetch_factor": null,
+          "persistent_workers": false
+        },
+        "expected_samples_per_rank": 8,
+        "sample_accounting_verified": true
+      }
+    ]
+  },
+  "v1_0_1_nested_negative": {
+    "apdo_version": "1.0.1",
+    "elapsed_s": 7.656,
+    "exitcodes": [
+      0,
+      0
+    ],
+    "ranks": [
+      {
+        "rank": 0,
+        "status": "error",
+        "error_type": "DistributedContractError",
+        "error_message": "distributed collective contract decision failed: DistributedContractError: ranks disagree on the collective contract at rank 1: callbacks.training_step.code_sha256: local='51b800d8ec26e3d04c1b79ff5dd20650ed33d654fe7972bb4d69a6f0d5223720' other='c9727c25e7331b341a45530fc3036cb6a3eca0407eecd525e45149a5f9e75190', callbacks.training_step.qualname: local='nested_training_step_factory' other='different_nested_training_step_factory'"
+      },
+      {
+        "rank": 1,
+        "status": "error",
+        "error_type": "DistributedContractError",
+        "error_message": "distributed collective contract decision failed: DistributedContractError: ranks disagree on the collective contract at rank 1: callbacks.training_step.code_sha256: local='51b800d8ec26e3d04c1b79ff5dd20650ed33d654fe7972bb4d69a6f0d5223720' other='c9727c25e7331b341a45530fc3036cb6a3eca0407eecd525e45149a5f9e75190', callbacks.training_step.qualname: local='nested_training_step_factory' other='different_nested_training_step_factory'"
+      }
+    ]
+  }
+}

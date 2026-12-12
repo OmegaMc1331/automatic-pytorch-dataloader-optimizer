@@ -2,6 +2,74 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.1] - 2026-12-12
+
+### Added
+
+- Deterministic canonical recursive type-tagged code hashing (`_code_digest`) in
+  `src/apdo/distributed/contract.py`, covering nested `types.CodeType`
+  constants, `frozenset` constants independent of `PYTHONHASHSEED`, and
+  source-path independence.
+- Internal multiprocessing failure diagnostics (`src/apdo/diagnostics.py`)
+  classifying candidate trial failures into explicit categories
+  (`pickling_failure`, `worker_init_failure`, `dataset_exception`,
+  `collator_exception`, `worker_unexpected_exit`, `resource_exhaustion`,
+  `unknown_multiprocessing_failure`) with tailored hints while preserving
+  original exception types and messages verbatim.
+- `Failure diagnostics` summary section in `OptimizationResult.summary()`,
+  specific multi-worker failure warnings in `result.warnings`, additive
+  `category` and `hint` fields in JSON `failures`, and HTML-escaped diagnostic
+  columns in HTML reports (preserving JSON schema `5`).
+- Cross-process determinism tests (`tests/test_distributed_contract.py`),
+  two-rank Gloo positive and negative nested-factory DDP regression tests
+  (`tests/test_distributed_multiprocess.py`), real `spawn` failure diagnostics
+  tests (`tests/test_spawn_diagnostics.py`), and `examples/ddp_training_nested_factory.py`.
+- Release audit, contract-fix, developer-experience, compatibility/security,
+  and delivery documentation under `docs/V1.0.1_*.md`, plus before-and-after
+  evidence under `benchmarks/evidence-v1.0.1/`.
+
+### Changed
+
+- Distributed protocol advances from `1.4` to `1.5` because canonical code and
+  contract hashing computes digests incompatible with `v1.0.0` (`1.4`). All
+  ranks must run the same APDO version; mixed `1.4`/`1.5` peers are rejected
+  explicitly during contract consensus and `TrialSpec` validation.
+- Benchmark protocol (`6.0`), JSON schema (`5`), integration protocol (`2`),
+  all stable public API signatures, default values, statistical validation
+  gates, and search/profitability behaviors remain unchanged.
+- `docs/API_STABILITY.md`, `docs/MIGRATION.md`, and
+  `docs/adoption/INTEGRATION_GUIDE.md` updated for `v1.0.1`, protocol `1.5`,
+  and the capped `max_batches` + `amortized` representativeness caveat.
+
+### Fixed
+
+- Non-deterministic `DistributedContractError` on `callbacks.training_step.code_sha256`
+  across spawned ranks when `training_step_factory` defines a nested
+  `def step(batch):` function.
+- Non-deterministic memory addresses in callable `__defaults__`,
+  `__kwdefaults__`, and `multiprocessing_context` objects (`mp.get_context(...)`)
+  in distributed contracts; added `functools.partial` args/keywords,
+  `@functools.wraps` (`__wrapped__`), and bound-method owner type inspection.
+- `generator_contract()` failure (`RuntimeError: Numpy is not available`) when
+  NumPy is not installed; generator RNG state bytes are now extracted directly
+  from PyTorch tensors without NumPy.
+- Stale `"IterableDataset is not supported in v0.4.0"` error text in
+  `src/apdo/loader.py` replaced with `"IterableDataset is not supported by APDO"`.
+
+### Known limitations
+
+- No search-overhead reduction, adaptive candidate pruning, compute-bound early
+  stopping, profitability-aware selection, or `OptimizationResult.initial_config`
+  alias is introduced in `v1.0.1`; those remain planned for `v1.1.0`.
+- Distributed training (`allow_experimental_training=True`) remains
+  experimental. Multi-GPU NCCL qualification and multi-node distributed support
+  remain out of scope (`NOT_TESTED`).
+- Upstream PyTorch emits `UserWarning: Failed to initialize NumPy` during
+  `import torch` when NumPy is absent; APDO does not depend on NumPy and does
+  not globally suppress warnings.
+- TestPyPI and PyPI publication for `1.0.1` require separate explicit owner
+  authorizations via `.github/workflows/publish.yml`.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

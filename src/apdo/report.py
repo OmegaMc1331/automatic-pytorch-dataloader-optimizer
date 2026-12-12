@@ -13,6 +13,7 @@ from torch.utils.data import DataLoader
 from apdo._version import __version__
 from apdo.benchmark import ConfigMeasurement
 from apdo.config import BenchmarkSettings, LoaderConfig
+from apdo.diagnostics import classify_failure
 from apdo.loader import LoaderSource, LoaderTemplate
 from apdo.metrics import (
     MetricsSummary,
@@ -424,6 +425,36 @@ class OptimizationResult:
         )
         if self.search_selection_reason is not None:
             lines.append(f"  search: {self.search_selection_reason}")
+        failed_measurements = [item for item in self.measurements if not item.succeeded]
+        if failed_measurements:
+            lines.extend(["", "Failure diagnostics"])
+            grouped: dict[tuple[str, str, str, str | None], list[str]] = {}
+            for item in failed_measurements:
+                diagnostic = classify_failure(
+                    item.error_type,
+                    item.error_message,
+                    num_workers=item.config.num_workers,
+                )
+                key = (
+                    diagnostic.category,
+                    item.error_type or "unknown",
+                    item.error_message or "",
+                    diagnostic.hint,
+                )
+                grouped.setdefault(key, []).append(item.config.describe())
+            for (category, err_type, err_message, hint), configs in grouped.items():
+                first_line = err_message.splitlines()[0] if err_message else ""
+                if len(first_line) > 200:
+                    first_line = first_line[:197] + "..."
+                config_preview = "; ".join(configs[:3])
+                if len(configs) > 3:
+                    config_preview += f"; +{len(configs) - 3} more"
+                detail = f"{err_type}: {first_line}" if first_line else err_type
+                lines.append(
+                    f"  - [{category}] {detail} ({len(configs)} config(s): {config_preview})"
+                )
+                if hint:
+                    lines.append(f"    hint: {hint}")
         if self.warnings:
             lines.extend(["", "Warnings"])
             lines.extend(f"  - {warning}" for warning in self.warnings)
@@ -463,16 +494,24 @@ class OptimizationResult:
             entry["search_candidate"] = measurement.config == self.search_candidate_config
             configurations.append(entry)
 
-        failures = [
-            {
+        failures = []
+        for item in self.measurements:
+            if item.succeeded:
+                continue
+            diagnostic = classify_failure(
+                item.error_type,
+                item.error_message,
+                num_workers=item.config.num_workers,
+            )
+            entry = {
                 "config": item.config.to_dict(),
                 "phase": item.phase,
                 "error_type": item.error_type,
                 "error_message": item.error_message,
+                "category": diagnostic.category,
+                "hint": diagnostic.hint,
             }
-            for item in self.measurements
-            if not item.succeeded
-        ]
+            failures.append(entry)
         measured_orders = [item.to_dict() for item in self.round_orders if item.measured]
         warmup_orders = [item.to_dict() for item in self.round_orders if not item.measured]
         baseline_payload: dict[str, Any] = {
@@ -770,17 +809,31 @@ class OptimizationResult:
 
         failures_html = ""
         if failed:
-            failure_rows = "\n".join(
-                f"<tr><td><code>{escape(item.config.describe())}</code></td>"
-                f"<td>{escape(item.phase)}</td>"
-                f"<td><code>{escape(item.error_type or 'unknown')}</code><br>"
-                f'<span class="error">{escape(item.error_message or "")}</span></td></tr>'
-                for item in failed
-            )
+            failure_rows_list = []
+            for item in failed:
+                diagnostic = classify_failure(
+                    item.error_type,
+                    item.error_message,
+                    num_workers=item.config.num_workers,
+                )
+                hint_html = (
+                    f'<br><span class="muted">Hint: {escape(diagnostic.hint)}</span>'
+                    if diagnostic.hint
+                    else ""
+                )
+                failure_rows_list.append(
+                    f"<tr><td><code>{escape(item.config.describe())}</code></td>"
+                    f"<td>{escape(item.phase)}</td>"
+                    f"<td><code>{escape(diagnostic.category)}</code></td>"
+                    f"<td><code>{escape(item.error_type or 'unknown')}</code><br>"
+                    f'<span class="error">{escape(item.error_message or "")}</span>'
+                    f"{hint_html}</td></tr>"
+                )
+            failure_rows = "\n".join(failure_rows_list)
             failures_html = (
                 "<section><h2>Failed configurations</h2>"
                 '<div class="table-wrap"><table><thead><tr>'
-                "<th>Configuration</th><th>Phase</th><th>Error</th>"
+                "<th>Configuration</th><th>Phase</th><th>Category</th><th>Error</th>"
                 f"</tr></thead><tbody>{failure_rows}</tbody></table></div></section>"
             )
 

@@ -1,0 +1,33 @@
+{
+  "release": "v1.0.1",
+  "version": "1.0.1",
+  "baseline_version": "1.0.0",
+  "protocols": {
+    "json_schema": 5,
+    "benchmark": "6.0",
+    "integration": "2",
+    "distributed": "1.5"
+  },
+  "artifacts": {
+    "commands": "commands.md",
+    "contract_hashing": [
+      "contract-hashing/before_after.json"
+    ],
+    "distributed_regression": [
+      "distributed-regression/before_after_gloo.json",
+      "distributed-regression/ddp_examples_validation.json"
+    ],
+    "spawn_diagnostics": [
+      "spawn-diagnostics/before_after_spawn.json"
+    ],
+    "api_compatibility": [
+      "api-compatibility/v1.0.0_vs_v1.0.1_api_diff.json"
+    ],
+    "dependency_audit": [
+      "dependency-audit/pip-audit-project.json"
+    ],
+    "packaging": [
+      "packaging/examples_smoke.json"
+    ]
+  }
+}

@@ -89,6 +89,8 @@ if __name__ == "__main__":
 - `selection_metric="sustained"` (default) measures steady-state throughput **excluding first-batch acquisition (worker startup) and worker shutdown**. On short epochs or `spawn`-based platforms (Windows/macOS), `sustained` can confirm multi-worker configurations that make full-epoch wall time slower.
 - `selection_metric="amortized"` divides total samples by the **complete trial wall time** (loader construction, worker startup, iteration, worker shutdown, and cleanup). Prefer `selection_metric="amortized"` for startup-sensitive workloads, Windows/macOS runs, and short-to-medium epoch counts.
 
+> **Capped-benchmark representativeness warning (`max_batches` with `amortized`):** When running `mode="loader"` with `selection_metric="amortized"` and a small `max_batches` cap relative to your real epoch length (for example, `max_batches=64` on CIFAR-10 ResNet18, where a full epoch has `391` batches), one-time worker startup costs are spread across only a small fraction of an epoch and GPU compute overlap is not observed. In our external ResNet18 qualification, that capped loader-only configuration confirmed `num_workers=0`, which regressed full-epoch GPU training (`95–96%` GPU utilization dropped to `57–72%`). For GPU-overlapped pipelines with CPU transforms, prefer `max_batches=None` (full epoch) or `mode="training"` so startup amortization and compute overlap reflect actual training.
+
 ## 5. End-to-End Training Mode
 
 Loader-only mode does not measure your model's forward/backward pass. When you want to rank candidates by actual training throughput, pass `mode="training"` and a zero-argument `training_step_factory`:
@@ -188,7 +190,8 @@ All nine repository examples were executed against the published PyPI `apdo==1.0
 | [`examples/lightning_example.py`](../../examples/lightning_example.py) | Optional (`lightning`) | `optimize_datamodule` + `Trainer.fit` | **Pass** (`96.83 s`) |
 | [`examples/transformers_example.py`](../../examples/transformers_example.py) | Optional (`transformers`) | `optimize_training_arguments` with dynamic padding | **Pass** (`75.29 s`) |
 | [`examples/distributed_quickstart.py`](../../examples/distributed_quickstart.py) | Distributed (Gloo CPU) | Two-rank single-node Gloo loader optimization | **Pass** (`106.71 s`) |
-| [`examples/ddp_training_quickstart.py`](../../examples/ddp_training_quickstart.py) | Distributed (Experimental) | Two-rank Gloo CPU DDP training (`allow_experimental_training=True`) using top-level callable step class | **Pass** (`64.16 s`) |
+| [`examples/ddp_training_quickstart.py`](../../examples/ddp_training_quickstart.py) | Distributed (Experimental) | Two-rank Gloo CPU DDP training (`allow_experimental_training=True`) using top-level callable step class | **Pass** (`64.16 s` v1.0.0; `16.32 s` v1.0.1) |
+| [`examples/ddp_training_nested_factory.py`](../../examples/ddp_training_nested_factory.py) | Distributed (Experimental) | Two-rank Gloo CPU DDP training (`allow_experimental_training=True`) using top-level factory with nested `def step(batch):` | **Pass** (`17.32 s` v1.0.1) |
 
 ### Non-Executed Paths
 

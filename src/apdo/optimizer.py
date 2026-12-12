@@ -39,6 +39,7 @@ from apdo.config import (
     BenchmarkSettings,
     LoaderConfig,
 )
+from apdo.diagnostics import multiworker_failure_warning
 from apdo.errors import BenchmarkError, ConfigurationError, DatasetError
 from apdo.loader import (
     LoaderFactory,
@@ -596,6 +597,9 @@ def optimize(
             f"{len(failures)} of {len(measurements)} configurations failed; "
             "see the report for details."
         )
+        multiworker_note = multiworker_failure_warning(measurements)
+        if multiworker_note is not None:
+            warnings.append(multiworker_note)
     if len(stage_one_successes) == 1 and not stage_two:
         warnings.append(
             "Only one configuration completed successfully; no comparative search "

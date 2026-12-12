@@ -15,7 +15,7 @@ on:
       release_tag:
         description: "GitHub release tag"
         required: true
-        default: v1.0.0
+        default: v1.0.1
         type: string
       confirmation:
         description: "Type VERIFY, PUBLISH-TESTPYPI, or PUBLISH-PYPI"

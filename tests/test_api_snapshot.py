@@ -57,7 +57,7 @@ print(json.dumps(payload, sort_keys=True))
     )
     payload = json.loads(completed.stdout)
     assert payload["benchmark_protocol"] == "6.0"
-    assert payload["distributed_protocol"] == "1.4"
+    assert payload["distributed_protocol"] == "1.5"
     assert payload["top_level_all"] == [
         "BENCHMARK_PROTOCOL_VERSION",
         "CACHE_POLICIES",
@@ -194,3 +194,101 @@ print(json.dumps(payload, sort_keys=True))
     ]
     assert payload["evaluate_stability"] == ["experiment", "runs", "base_seed", "progress"]
     assert payload["resolve_context"] == ["backend", "device", "process_group", "local_rank"]
+
+
+def test_public_defaults_dataclasses_exceptions_cli_and_integrations_match_v1_0() -> None:
+    import dataclasses
+    import inspect
+
+    import apdo
+    from apdo import cli, distributed, errors, integrations
+
+    opt_defaults = {
+        name: param.default
+        for name, param in inspect.signature(apdo.optimize).parameters.items()
+        if param.default is not inspect.Parameter.empty
+    }
+    assert opt_defaults["search_strategy"] == "grid"
+    assert opt_defaults["selection_metric"] == "sustained"
+    assert opt_defaults["validation_policy"] == "minimum"
+    assert opt_defaults["validation_rounds"] == 10
+    assert opt_defaults["min_improvement"] == 0.05
+    assert opt_defaults["max_workers"] is None
+    assert opt_defaults["cache_policy"] == "off"
+    assert opt_defaults["time_budget_s"] is None
+    assert opt_defaults["validation"] is True
+
+    dist_defaults = {
+        name: param.default
+        for name, param in inspect.signature(distributed.optimize_distributed).parameters.items()
+        if param.default is not inspect.Parameter.empty
+    }
+    assert dist_defaults["search_strategy"] == "grid"
+    assert dist_defaults["selection_metric"] is None
+    assert dist_defaults["validation_policy"] == "minimum"
+    assert dist_defaults["validation_rounds"] == 10
+    assert dist_defaults["min_improvement"] == 0.05
+    assert dist_defaults["max_workers"] is None
+    assert dist_defaults["cache_policy"] == "off"
+    assert dist_defaults["allow_experimental_training"] is False
+
+    assert [f.name for f in dataclasses.fields(apdo.LoaderConfig)] == [
+        "num_workers",
+        "pin_memory",
+        "prefetch_factor",
+        "persistent_workers",
+    ]
+    assert "initial_config" in {f.name for f in dataclasses.fields(apdo.BenchmarkSettings)}
+    assert not hasattr(apdo.OptimizationResult, "initial_config")
+    for attr in (
+        "best_config",
+        "fastest_config",
+        "measurements",
+        "environment",
+        "settings",
+        "warnings",
+        "selection_reason",
+        "validation",
+        "profitability",
+        "build_dataloader",
+        "estimate_profitability",
+        "summary",
+        "to_dict",
+        "to_json",
+        "to_html",
+    ):
+        assert hasattr(apdo.OptimizationResult, attr)
+
+    assert issubclass(errors.ConfigurationError, (errors.ApdoError, ValueError))
+    assert issubclass(errors.DatasetError, (errors.ApdoError, ValueError))
+    assert issubclass(errors.BenchmarkError, (errors.ApdoError, RuntimeError))
+    assert issubclass(errors.MemoryLimitExceeded, errors.BenchmarkError)
+    assert issubclass(errors.FingerprintError, (errors.ApdoError, ValueError))
+    assert issubclass(errors.BudgetExhausted, (errors.ApdoError, RuntimeError))
+    assert issubclass(errors.IntegrationUnavailableError, (errors.IntegrationError, ImportError))
+    assert issubclass(errors.UnsupportedIntegrationError, (errors.IntegrationError, ValueError))
+    assert issubclass(errors.DistributedError, (errors.ApdoError, RuntimeError))
+    assert issubclass(errors.DistributedTopologyError, (errors.DistributedError, ValueError))
+    assert issubclass(errors.DistributedCollectiveError, errors.DistributedError)
+    assert issubclass(errors.DistributedFatalError, errors.DistributedError)
+    assert issubclass(errors.DistributedConsensusError, errors.DistributedError)
+    assert issubclass(errors.DistributedContractError, errors.DistributedConsensusError)
+    assert issubclass(errors.DistributedCoordinatorError, errors.DistributedError)
+    assert issubclass(errors.DistributedTrainingError, errors.DistributedError)
+    assert issubclass(errors.DistributedTrialSpecError, errors.DistributedError)
+
+    assert integrations.INTEGRATION_PROTOCOL_VERSION == "2"
+    assert callable(integrations.optimize_datamodule)
+    assert callable(integrations.optimize_training_arguments)
+
+    parser = cli.build_parser()
+    parsed = parser.parse_args(["benchmark", "--dataset", "mod:fn"])
+    assert parsed.command == "benchmark"
+    assert parsed.search_strategy == "grid"
+    assert parsed.selection_metric == "sustained"
+    assert parsed.validation_rounds == 10
+    assert parsed.validation_policy == "minimum"
+    assert parsed.min_improvement == 0.05
+    assert parsed.cache_policy == "off"
+    assert parser.parse_args(["cache", "list"]).cache_command == "list"
+    assert parser.parse_args(["cache", "clear", "--yes"]).yes is True

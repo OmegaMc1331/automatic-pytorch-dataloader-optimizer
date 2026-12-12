@@ -1,0 +1,48 @@
+{
+  "examples": [
+    {
+      "script": "examples/ddp_training_quickstart.py",
+      "returncode": 0,
+      "duration_s": 16.32,
+      "stdout_tail": [
+        "  2 measured search rounds, 2 training rounds, 10 validation rounds, 16 batches per epoch, 128 dataset samples, batch_size=8",
+        "  seed: 42; input: distributed_dataloader; reproducibility: factory_managed",
+        "  device: cpu",
+        "  1 search configurations measured (0 failed)",
+        "",
+        "Selection",
+        "  The search selected the initial configuration; no change is recommended.",
+        "  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median total-trial amortized throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.",
+        "",
+        "Warnings",
+        "  - Distributed throughput uses global processed samples divided by the coordinator's wall clock across synchronized collective trial boundaries. Local throughputs are never summed.",
+        "  - Process-group creation, device placement, and DDP state are managed by the caller. APDO measures loader behavior on the user-owned process group.",
+        "  - Distributed sustained throughput is unavailable because per-rank steady-state windows do not share one global interval; selection uses amortized throughput.",
+        "  - Distributed comparability is checked per rank for matching round indexes. Strict confirmation requires batch structure and sample fingerprints on every rank; without a fingerprint function only structure and counts are verified.",
+        "  - Distributed training mode is experimental. It executes the explicit training_step_factory and assumes every rank and trial receives independent fresh model, optimizer, and environment state."
+      ]
+    },
+    {
+      "script": "examples/ddp_training_nested_factory.py",
+      "returncode": 0,
+      "duration_s": 17.32,
+      "stdout_tail": [
+        "  2 measured search rounds, 2 training rounds, 10 validation rounds, 16 batches per epoch, 128 dataset samples, batch_size=8",
+        "  seed: 42; input: distributed_dataloader; reproducibility: factory_managed",
+        "  device: cpu",
+        "  1 search configurations measured (0 failed)",
+        "",
+        "Selection",
+        "  The search selected the initial configuration; no change is recommended.",
+        "  search: The fastest measured search configuration was selected. No simpler configuration was both within 5% of its median total-trial amortized throughput and had a 95% bootstrap confidence interval that overlapped the fastest interval.",
+        "",
+        "Warnings",
+        "  - Distributed throughput uses global processed samples divided by the coordinator's wall clock across synchronized collective trial boundaries. Local throughputs are never summed.",
+        "  - Process-group creation, device placement, and DDP state are managed by the caller. APDO measures loader behavior on the user-owned process group.",
+        "  - Distributed sustained throughput is unavailable because per-rank steady-state windows do not share one global interval; selection uses amortized throughput.",
+        "  - Distributed comparability is checked per rank for matching round indexes. Strict confirmation requires batch structure and sample fingerprints on every rank; without a fingerprint function only structure and counts are verified.",
+        "  - Distributed training mode is experimental. It executes the explicit training_step_factory and assumes every rank and trial receives independent fresh model, optimizer, and environment state."
+      ]
+    }
+  ]
+}

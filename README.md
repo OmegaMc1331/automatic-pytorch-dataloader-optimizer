@@ -138,7 +138,7 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - **Optimization overhead on `spawn` platforms**: Unbudgeted searches on Windows can take `10–15+` minutes; use `search_strategy="adaptive"`, cap `max_workers`, and consider planned training horizon before running.
 - **Loader-only vs end-to-end training**: Loader-only optimization (especially with capped `max_batches`) does not observe GPU compute overlap and can regress full-epoch GPU training on compute/transform-overlapped workloads (see Project A above). Use `mode="training"` or `max_batches=None` when evaluating GPU-overlapped pipelines.
 - **`sustained` vs `amortized` tradeoff**: Default `selection_metric="sustained"` ignores worker startup and teardown and can confirm multi-worker configs that slow down short-epoch training (see Project D above). Prefer `selection_metric="amortized"` for startup-sensitive workloads.
-- **Distributed & hardware scope**: NCCL/CUDA multi-GPU distributed optimization is **not qualified (`NOT_TESTED`)** in v1.0.0. Multi-node, subgroups, FSDP, DeepSpeed, and macOS CI are not covered.
+- **Distributed & hardware scope**: Single-node Gloo CPU distributed optimization uses protocol `1.5` in `v1.0.1` (all ranks must run matching APDO versions; distributed training requires `allow_experimental_training=True`). NCCL/CUDA multi-GPU distributed optimization is **not qualified (`NOT_TESTED`)**. Multi-node, subgroups, FSDP, DeepSpeed, and macOS CI are not covered.
 - **Integration version bounds**: Optional `lightning` (`>=2.6.6,<2.7`) and `transformers` (`>=5.14,<5.15`) adapters support single-process, single-device training only.
 - **Memory guard**: `max_ram_gb` is a sampled guard, not a hard OS memory limit.
 
@@ -149,7 +149,8 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - External ML Project Qualification: [`docs/adoption/EXTERNAL_PROJECT_QUALIFICATION.md`](docs/adoption/EXTERNAL_PROJECT_QUALIFICATION.md)
 - Real-World Performance & Economics Report: [`docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md`](docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md)
 - Post-v1.0 Roadmap: [`docs/adoption/POST_V1_ROADMAP.md`](docs/adoption/POST_V1_ROADMAP.md)
-- API Stability Policy: [`docs/API_STABILITY.md`](docs/API_STABILITY.md)
+- API Stability & Migration: [`docs/API_STABILITY.md`](docs/API_STABILITY.md), [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- v1.0.1 Patch Notes & Audits: [`docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md`](docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md), [`docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md`](docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md), [`docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md)
 - Release Maintenance & Changelog: [`docs/RELEASE_MAINTENANCE.md`](docs/RELEASE_MAINTENANCE.md), [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Contributing
