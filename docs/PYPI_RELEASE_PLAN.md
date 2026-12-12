@@ -2,17 +2,34 @@
 
 ## A. Current status
 
-`v1.0.0` is published on GitHub Releases, TestPyPI, and PyPI. TestPyPI
-publication run `48644279926` passed, including JSON, hash, attestation, wheel,
-and sdist qualification. Production PyPI publication run `48837595966` passed
-with the same artifacts, plus unpinned and extras qualification. The `apdo` name
-is claimed on both indexes.
+- `v1.0.0` is published and verified on GitHub Releases, TestPyPI (`48644279926`),
+  and PyPI (`48837595966`). The `apdo` name is claimed on both indexes.
+- `v1.0.1` is tagged (`0a1d23da7b9e8a0d58f7fad706bbb6868f30a519` -> commit
+  `3ad6a9b9a9a65bac3692aa3d85a7620dba14d8bc`), published as a stable GitHub
+  Release, and passed non-publishing `publish.yml` verification (`target=verify`,
+  run `48961989554`, `6/6` jobs: GitHub release identity, artifact hashes,
+  `twine check`, and isolated Linux qualification of `wheel`, `sdist`,
+  `lightning`, `transformers`, and `integrations`).
+- **`v1.0.1` TestPyPI and PyPI publication await separate explicit owner
+  authorizations.** No upload for `1.0.1` has been executed.
+
+### `v1.0.1` Source of Truth (Immutable)
+
+- Release: `v1.0.1`
+- Release commit: `3ad6a9b9a9a65bac3692aa3d85a7620dba14d8bc`
+- Exact-commit CI: `48960949515` (`success`, `10/10` jobs)
+- Wheel:
+  `apdo-1.0.1-py3-none-any.whl` (`151,376` bytes),
+  SHA256 `b2ae30fd607e1bf3eb154d41991f5f33d24bc969dd2e0e1bc3e5a7edc233045a`
+- Sdist:
+  `apdo-1.0.1.tar.gz` (`383,131` bytes),
+  SHA256 `92244bf89c6adf5602030fece5de2fae094d1b0875b27dea5e6b5d447a55e289`
+- Manifest: `packaging/pypi-v1.0.1.json`
 
 No upload credential is stored in the repository. Publication uses the manual
-`publish.yml` workflow and GitHub OIDC. The non-publishing verification run
-`48639502684` passed for the wheel, sdist, and every extra.
+`publish.yml` workflow and GitHub OIDC.
 
-## B. Source of truth
+## B. Historical `v1.0.0` Source of Truth
 
 - Release: `v1.0.0`
 - Release commit: `fed72d11df8af84e7beeda597d181a4a85cb38a5`
