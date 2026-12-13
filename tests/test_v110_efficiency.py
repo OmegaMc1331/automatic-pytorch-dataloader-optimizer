@@ -692,7 +692,8 @@ def test_wait_pypi_simple_visibility_retries_mismatch_and_timeout() -> None:
         clock=fake_clock,
     )
     assert result["status"] == "visible"
-    assert result["attempts"] == 3
+    assert result["attempts"] == 4
+    assert result["consecutive_hits"] == 2
 
     with pytest.raises(RuntimeError, match="SHA-256 mismatch"):
         wait_for_simple_visibility(
