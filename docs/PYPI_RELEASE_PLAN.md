@@ -5,11 +5,12 @@
 - `v1.1.0` is tagged (`fdb7f213e90227137889b29402eb8c4308dd72b7` -> commit
   `0931c2a5994e718e537d7b859604cd0cd02578ce`), published as a stable GitHub
   Release, verified via `publish.yml` (`target=verify`, run `49037930571`,
-  `6/6` executed jobs, `0` `pip-audit` vulnerabilities), and published and
-  verified on TestPyPI (`target=testpypi`, run `49042047926`, Attempt 2, `8/8`
-  executed jobs, verified SHA-256 digests and subject-matched Fulcio/DSSE
-  attestations). Production PyPI publication awaits separate explicit owner
-  authorization.
+  `6/6` executed jobs, `0` `pip-audit` vulnerabilities), published and verified
+  on TestPyPI (`target=testpypi`, run `49042047926`, Attempt 2, `8/8` executed
+  jobs), and published and qualified on Production PyPI (`target=pypi`, run
+  `49051328032`, Attempt 1, `15/15` executed jobs and `6/6` isolated
+  installation variants, `0` `pip-audit` vulnerabilities, verified SHA-256
+  digests and subject-matched Fulcio/DSSE attestations).
 - `v1.0.0` is published and verified on GitHub Releases, TestPyPI (`48644279926`),
   and PyPI (`48837595966`). The `apdo` name is claimed on both indexes.
 - `v1.0.1` is tagged (`0a1d23da7b9e8a0d58f7fad706bbb6868f30a519` -> commit
@@ -31,6 +32,7 @@
 - Exact-commit CI: `49036707458` (`success`, `10/10` jobs)
 - Verify workflow: `49037930571` (`success`, `6/6` executed jobs, `0` `pip-audit` findings)
 - TestPyPI workflow: `49042047926` (`success`, Attempt 2, `8/8` executed jobs; `https://test.pypi.org/project/apdo/1.1.0/`)
+- Production PyPI workflow: `49051328032` (`success`, Attempt 1, `15/15` executed jobs, `6/6` variants, `0` `pip-audit` findings; `https://pypi.org/project/apdo/1.1.0/`)
 - Wheel:
   `apdo-1.1.0-py3-none-any.whl` (`167,089` bytes),
   SHA256 `dccde6f961dc8d02b1a023559c47525bdab5c9ea7ea9da69131807340e6019be`

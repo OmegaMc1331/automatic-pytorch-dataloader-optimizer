@@ -99,8 +99,9 @@ All notable changes to this project are documented in this file.
   measurements rather than an exhaustive four-project `v1.0.1` rerun.
 - Multi-GPU NCCL qualification, multi-node distributed support, and FSDP /
   DeepSpeed remain out of scope (`v1.2.0`+).
-- TestPyPI and PyPI publication for `1.1.0` require separate explicit owner
-  authorizations via `.github/workflows/publish.yml`.
+- Published and verified on GitHub Releases (`v1.1.0`), TestPyPI (`49042047926`,
+  Attempt 2), and Production PyPI (`49051328032`, Attempt 1, `15/15` jobs,
+  `6/6` isolated installation variants, `0` `pip-audit` vulnerabilities).
 
 ## [1.0.1] - 2026-12-12
 

@@ -11,16 +11,16 @@ It does not replace `torch.utils.data.DataLoader`, does not rely on hardware heu
 
 ## Installation
 
-Install the latest stable release (`1.0.1`) from [PyPI](https://pypi.org/project/apdo/):
+Install the latest stable release (`1.1.0`) from [PyPI](https://pypi.org/project/apdo/):
 
 ```bash
 python -m pip install apdo
 ```
 
-To pin `1.0.1` or upgrade an existing installation:
+To pin `1.1.0` or upgrade an existing installation:
 
 ```bash
-python -m pip install apdo==1.0.1
+python -m pip install apdo==1.1.0
 python -m pip install --upgrade apdo
 ```
 
@@ -37,7 +37,7 @@ python -m pip install "apdo[integrations]"
 Reproducible source install from the immutable GitHub tag:
 
 ```bash
-python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.0.1"
+python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.1.0"
 ```
 
 Requirements: Python `3.10–3.14`, PyTorch `>= 2.10`, and map-style datasets (`__len__` and `__getitem__`).
