@@ -2,7 +2,15 @@
 
 ## A. Current status
 
-- `v1.1.0` is tagged (`fdb7f213e90227137889b29402eb8c4308dd72b7` -> commit
+- `v1.1.1` is tagged (`932b87b8071a9c6e3315fa7a9d8e0da22051fe93` -> commit
+  `efa766b02f238168330643dd772c8d1c88e7fc8b`), published as a stable GitHub
+  Release (`https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/releases/tag/v1.1.1`),
+  and verified via `publish.yml` (`target=verify`, run `49109437025`, `6/6`
+  executed jobs across wheel, sdist, integrations, lightning, and transformers).
+  TestPyPI and Production PyPI publication for `v1.1.1` await separate explicit
+  owner authorizations.
+- `v1.1.0` is the current latest version published on PyPI (`49051328032`),
+  tagged (`fdb7f213e90227137889b29402eb8c4308dd72b7` -> commit
   `0931c2a5994e718e537d7b859604cd0cd02578ce`), published as a stable GitHub
   Release, verified via `publish.yml` (`target=verify`, run `49037930571`,
   `6/6` executed jobs, `0` `pip-audit` vulnerabilities), published and verified
@@ -23,6 +31,26 @@
 - Both `apdo-1.0.1-py3-none-any.whl` and `apdo-1.0.1.tar.gz` match the immutable
   GitHub Release SHA-256 digests and carry verified, subject-matched Sigstore
   provenance attestations on TestPyPI and PyPI.
+
+### `v1.1.1` Source of Truth (Immutable — GitHub Release Verified, Awaiting TestPyPI/PyPI Authorization)
+
+- Release: `v1.1.1`
+- Release commit: `efa766b02f238168330643dd772c8d1c88e7fc8b`
+- Tag object: `932b87b8071a9c6e3315fa7a9d8e0da22051fe93`
+- Exact-commit CI: `49108375128` (`success`, `10/10` jobs)
+- Verify workflow: `49109437025` (`success`, `6/6` executed jobs)
+- TestPyPI workflow: pending explicit owner authorization
+- Production PyPI workflow: pending separate explicit owner authorization
+- Wheel:
+  `apdo-1.1.1-py3-none-any.whl` (`169,351` bytes),
+  SHA256 `864e3b648699deacc4226ea6fe5d211d9f518f3e9d5af1b71c80abd2bcf6ecdc`
+- Sdist:
+  `apdo-1.1.1.tar.gz` (`452,887` bytes),
+  SHA256 `8ca16813ddbcf4be1693e9c024013017ea5098d43eab7c9e6d915837b4268644`
+- Evidence archive (GitHub Release only):
+  `apdo-v1.1.1-evidence.zip` (`287,289` bytes),
+  SHA256 `69df4eccac5576ff3888002591166ed0e1086ccadb9711ed4a86264b10cb5d26`
+- Manifest: `packaging/pypi-v1.1.1.json`
 
 ### `v1.1.0` Source of Truth (Immutable)
 
