@@ -1,0 +1,97 @@
+{
+  "captured_at_utc": "2026-12-13T19:52:27.655471+00:00",
+  "backend": "gloo",
+  "world_size": 2,
+  "strategy_comparison": {
+    "grid": {
+      "duration_s": 180.94552489999478,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "confirmed",
+      "valid_pairs": 10,
+      "measured_count": 11,
+      "pruned_count": 0,
+      "group_usable_after": true
+    },
+    "adaptive": {
+      "duration_s": 114.84184079999977,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "confirmed",
+      "valid_pairs": 10,
+      "measured_count": 7,
+      "pruned_count": 0,
+      "group_usable_after": true
+    },
+    "efficient": {
+      "duration_s": 92.8148147000029,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "confirmed",
+      "valid_pairs": 10,
+      "measured_count": 6,
+      "pruned_count": 0,
+      "group_usable_after": true
+    }
+  },
+  "profitable_run": {
+    "duration_s": 89.75782569999865,
+    "validation_status": "confirmed",
+    "valid_pairs": 10,
+    "adoption_decision": "retained_insufficient_economic_data",
+    "best_config": {
+      "num_workers": 1,
+      "pin_memory": false,
+      "prefetch_factor": 2,
+      "persistent_workers": false
+    },
+    "group_usable_after": true
+  },
+  "rank_imbalance": {
+    "global_elapsed_s": 0.12199179999879561,
+    "fastest_rank_s": 0.02441969999927096,
+    "slowest_rank_s": 0.11872690000018338,
+    "mean_rank_s": 0.07157329999972717,
+    "rank_duration_variance_s2": 0.002223461993003024,
+    "rank_imbalance_ratio": 4.861931145907931,
+    "coordination_overhead_s": 0.0032648999986122362,
+    "exposed_data_wait_s": null,
+    "persistent_workers_verified": null,
+    "per_rank": [
+      {
+        "rank": 0,
+        "local_elapsed_s": 0.02441969999927096,
+        "samples": 32,
+        "throughput_samples_s": 1310.4174089343992,
+        "data_wait_s": null,
+        "startup_s": 0.005015199996705633,
+        "worker_shutdown_s": 1.2999953469261527e-06,
+        "worker_pids_persisted": null
+      },
+      {
+        "rank": 1,
+        "local_elapsed_s": 0.11872690000018338,
+        "samples": 32,
+        "throughput_samples_s": 269.52611413210127,
+        "data_wait_s": null,
+        "startup_s": 0.027575599997362588,
+        "worker_shutdown_s": 1.3999961083754897e-06,
+        "worker_pids_persisted": null
+      }
+    ]
+  },
+  "ddp_parameters_synchronized": true,
+  "stress20_completed": 20
+}

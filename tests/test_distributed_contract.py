@@ -414,7 +414,8 @@ def test_code_digest_is_deterministic_across_spawned_processes() -> None:
     assert results[0]["mp_context"]["start_method"] == "spawn"
 
 
-def test_trial_spec_rejects_protocol_1_4_peer() -> None:
-    assert DISTRIBUTED_PROTOCOL_VERSION == "1.5"
-    with pytest.raises(ValueError, match="protocol mismatch"):
-        TrialSpec.from_dict({"protocol_version": "1.4"})
+def test_trial_spec_rejects_protocol_1_4_and_1_5_peers() -> None:
+    assert DISTRIBUTED_PROTOCOL_VERSION == "1.6"
+    for legacy in ("1.4", "1.5"):
+        with pytest.raises(ValueError, match="protocol mismatch"):
+            TrialSpec.from_dict({"protocol_version": legacy})

@@ -1,0 +1,24 @@
+{
+  "release_candidate": "v1.2.0-hardware-blocked",
+  "branch": "feat/v1.2.0-multi-gpu-distributed",
+  "base_stable_release": "v1.1.1",
+  "base_stable_commit": "c32536b4b09acf0808b72157b2ff95e9e5c25bd0",
+  "distributed_protocol": "1.6",
+  "benchmark_protocol": "6.0",
+  "json_schema": 5,
+  "integration_protocol": 2,
+  "hardware_gate_status": "BLOCKED",
+  "hardware_requirement": "Linux host with >= 2 distinct physical NVIDIA CUDA GPUs and NCCL",
+  "verified_documents": [
+    "hardware/inventory.json",
+    "efficient-search/gloo_w2_grid.json",
+    "efficient-search/gloo_w2_adaptive.json",
+    "efficient-search/gloo_w2_efficient.json",
+    "economics/gloo_w2_profitable.json",
+    "global-measurement/gloo_w2_rank_imbalance.json",
+    "ddp/gloo_w2_ddp_training.json",
+    "ddp/gloo_w2_ddp_continuation.json",
+    "stress/gloo_w2_stress20.json",
+    "gloo/summary_w2.json"
+  ]
+}

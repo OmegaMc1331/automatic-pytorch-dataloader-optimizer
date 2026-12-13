@@ -57,7 +57,7 @@ print(json.dumps(payload, sort_keys=True))
     )
     payload = json.loads(completed.stdout)
     assert payload["benchmark_protocol"] == "6.0"
-    assert payload["distributed_protocol"] == "1.5"
+    assert payload["distributed_protocol"] == "1.6"
     assert payload["top_level_all"] == [
         "BENCHMARK_PROTOCOL_VERSION",
         "CACHE_POLICIES",
@@ -200,6 +200,7 @@ print(json.dumps(payload, sort_keys=True))
         "sample_count_fn",
         "allow_experimental_training",
         "progress",
+        "recommendation_policy",
     ]
     assert payload["evaluate_stability"] == ["experiment", "runs", "base_seed", "progress"]
     assert payload["resolve_context"] == ["backend", "device", "process_group", "local_rank"]
@@ -242,6 +243,7 @@ def test_public_defaults_dataclasses_exceptions_cli_and_integrations_match_v1_0(
     assert dist_defaults["max_workers"] is None
     assert dist_defaults["cache_policy"] == "off"
     assert dist_defaults["allow_experimental_training"] is False
+    assert dist_defaults["recommendation_policy"] == "performance"
 
     assert [f.name for f in dataclasses.fields(apdo.LoaderConfig)] == [
         "num_workers",

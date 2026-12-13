@@ -98,12 +98,17 @@ jobs:
         run: >-
           python -m pytest -q
           tests/test_distributed.py
+          tests/test_distributed_contract.py
           tests/test_distributed_multiprocess.py
           tests/test_distributed_failures.py
           tests/test_distributed_four_rank.py
+          tests/test_v120_distributed.py
         timeout-minutes: 8
       - name: Qualify two-rank Gloo CPU
         run: python benchmarks/qualify_distributed.py --world-size 2 --max-workers 1 --initial-workers 1 --max-batches 8 --rounds 2 --validation-rounds 10 --output benchmarks/results/ci-distributed/distributed.json
+        timeout-minutes: 8
+      - name: Qualify four-rank Gloo CPU
+        run: python benchmarks/qualify_distributed.py --world-size 4 --max-workers 1 --initial-workers 0 --max-batches 4 --rounds 1 --validation-rounds 8 --port 29583 --output benchmarks/results/ci-distributed/distributed_w4.json
         timeout-minutes: 8
       - name: Upload distributed evidence
         uses: actions/upload-artifact@v4

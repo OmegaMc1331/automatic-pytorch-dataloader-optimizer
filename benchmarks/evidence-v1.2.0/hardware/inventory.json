@@ -1,0 +1,44 @@
+{
+  "captured_at_utc": "2026-12-13T19:19:00Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "logical_cpus": 16,
+    "ram_total_gb": 15.65,
+    "ram_available_gb": 3.32,
+    "multiprocessing_start_method": "spawn"
+  },
+  "software": {
+    "python_version": "3.14.5",
+    "torch_version": "2.14.0+cu130",
+    "cuda_runtime_version": "13.0",
+    "nvidia_driver_version": "610.91",
+    "nccl_available": false,
+    "gloo_available": true
+  },
+  "cuda_devices": [
+    {
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "uuid": "GPU-3d307ae2-2260-11ba-ec87-e107122dc6fa",
+      "memory_total_mib": 8188,
+      "pci_bus_id": "00000000:01:00.0",
+      "pcie_link_gen_max": 4,
+      "pcie_link_width_max": 8
+    }
+  ],
+  "distinct_physical_gpu_count": 1,
+  "wsl2": {
+    "present": true,
+    "distro": "Ubuntu-24.04",
+    "kernel": "Linux 6.18.33.2-microsoft-standard-WSL2 x86_64",
+    "python_version": "3.12.3",
+    "torch_installed": false,
+    "distinct_physical_gpu_count": 1
+  },
+  "hardware_availability_gate": {
+    "required": "Linux host with >= 2 distinct physical NVIDIA CUDA GPUs and NCCL",
+    "status": "BLOCKED",
+    "reason": "Only 1 physical NVIDIA GPU (RTX 4060 Laptop GPU) is present on this workstation (Windows 11 + WSL2 sharing the same single GPU). Two processes sharing one GPU or MIG instances do not satisfy the mandatory two-physical-GPU qualification criterion."
+  }
+}

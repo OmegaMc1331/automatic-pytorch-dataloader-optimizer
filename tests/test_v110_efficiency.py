@@ -746,12 +746,45 @@ def test_fault_injection_invalid_policies_and_budget_exhaustion() -> None:
     assert tight_budget.validation.status in {"not_needed", "not_possible"}
 
 
-def test_distributed_rejects_efficient_search_strategy() -> None:
+def test_distributed_accepts_efficient_and_rejects_unknown_strategy() -> None:
     from apdo.distributed.coordinator import _validate_arguments
 
     dataset = TensorDataset(torch.randn(32, 4))
     loader = DataLoader(dataset, batch_size=8)
-    with pytest.raises(ConfigurationError, match="grid.*adaptive"):
+    _validate_arguments(
+        dataloader=loader,
+        mode="loader",
+        epochs=1,
+        training_step_factory=None,
+        training_rounds=2,
+        training_validation_rounds=8,
+        max_training_candidates=3,
+        validation_policy="minimum",
+        timing_profile="standard",
+        selection_metric="amortized",
+        comparability_policy="warn",
+        sample_fingerprint_fn=None,
+        warmup_runs=1,
+        repetitions=2,
+        rounds=2,
+        max_batches=4,
+        max_workers=2,
+        max_total_workers=None,
+        seed=42,
+        validation_rounds=8,
+        min_improvement=0.05,
+        time_budget_s=None,
+        search_strategy="efficient",
+        planned_epochs=None,
+        planned_sessions=1,
+        cache_policy="off",
+        cache_key=None,
+        cache_identity_context=None,
+        allow_experimental_training=False,
+        progress=None,
+        recommendation_policy="profitable",
+    )
+    with pytest.raises(ConfigurationError, match="efficient"):
         _validate_arguments(
             dataloader=loader,
             mode="loader",
@@ -775,7 +808,7 @@ def test_distributed_rejects_efficient_search_strategy() -> None:
             validation_rounds=8,
             min_improvement=0.05,
             time_budget_s=None,
-            search_strategy="efficient",
+            search_strategy="invalid_strategy",
             planned_epochs=None,
             planned_sessions=1,
             cache_policy="off",

@@ -40,6 +40,18 @@ V110_DOCUMENTS = (
     "compute-bound/compute_bound_adaptive.json",
     "stress/stress20.json",
 )
+V120_DOCUMENTS = (
+    "hardware/inventory.json",
+    "efficient-search/gloo_w2_grid.json",
+    "efficient-search/gloo_w2_adaptive.json",
+    "efficient-search/gloo_w2_efficient.json",
+    "economics/gloo_w2_profitable.json",
+    "global-measurement/gloo_w2_rank_imbalance.json",
+    "ddp/gloo_w2_ddp_training.json",
+    "ddp/gloo_w2_ddp_continuation.json",
+    "stress/gloo_w2_stress20.json",
+    "gloo/summary_w2.json",
+)
 V111_DOCUMENTS = (
     "root-cause/v110_reproductions.json",
     "root-cause/v111_after_fixes.json",
@@ -53,6 +65,18 @@ V111_DOCUMENTS = (
     "external-projects/project_b_nlp/apdo_real_mrpc_training.json",
     "external-projects/project_d_lightning/apdo_efficient_profitable.json",
     "stress/stress20.json",
+)
+V120_DOCUMENTS = (
+    "hardware/inventory.json",
+    "efficient-search/gloo_w2_grid.json",
+    "efficient-search/gloo_w2_adaptive.json",
+    "efficient-search/gloo_w2_efficient.json",
+    "economics/gloo_w2_profitable.json",
+    "global-measurement/gloo_w2_rank_imbalance.json",
+    "ddp/gloo_w2_ddp_training.json",
+    "ddp/gloo_w2_ddp_continuation.json",
+    "stress/gloo_w2_stress20.json",
+    "gloo/summary_w2.json",
 )
 
 
@@ -291,6 +315,74 @@ def _check_v111_aux(path: Path, relative: str, payload: dict[str, Any], errors: 
                 errors.append(f"{path}: signed_bias_s mismatch in {row.get('scenario')}")
 
 
+def _check_v120_distributed_report(path: Path, payload: dict[str, Any], errors: list[str]) -> None:
+    _check_v110_report(path, payload, errors)
+    dist_info = payload.get("distributed")
+    if not isinstance(dist_info, dict):
+        errors.append(f"{path}: missing distributed section")
+        return
+    if dist_info.get("protocol_version") != "1.6":
+        errors.append(
+            f"{path}: distributed protocol_version={dist_info.get('protocol_version')} != '1.6'"
+        )
+    world_size = int(dist_info.get("world_size") or 0)
+    if world_size < 2:
+        errors.append(f"{path}: world_size={world_size} < 2")
+        return
+    rec_cfg = (payload.get("recommended") or {}).get("config") or {}
+    expected_total_workers = int(rec_cfg.get("num_workers", 0)) * world_size
+    if dist_info.get("total_dataloader_workers") != expected_total_workers:
+        errors.append(
+            f"{path}: total_dataloader_workers={dist_info.get('total_dataloader_workers')} "
+            f"!= {expected_total_workers}"
+        )
+    rank_diag = dist_info.get("rank_diagnostics") or {}
+    for cfg_name, entries in rank_diag.items():
+        if not isinstance(entries, list) or len(entries) != world_size:
+            count = len(entries) if isinstance(entries, list) else "invalid"
+            errors.append(f"{path}: rank_diagnostics[{cfg_name}] count={count} != {world_size}")
+            continue
+        ranks = sorted(int(e.get("rank", -1)) for e in entries)
+        if ranks != list(range(world_size)):
+            errors.append(f"{path}: rank_diagnostics[{cfg_name}] ranks={ranks}")
+    gm = (dist_info.get("global_measurement") or {}).get("recommended")
+    if isinstance(gm, dict):
+        fastest = gm.get("fastest_rank_s")
+        slowest = gm.get("slowest_rank_s")
+        ratio = gm.get("rank_imbalance_ratio")
+        if (
+            isinstance(fastest, (int, float))
+            and isinstance(slowest, (int, float))
+            and isinstance(ratio, (int, float))
+            and fastest > 0.0
+            and abs((slowest / fastest) - ratio) > 1e-4
+        ):
+            errors.append(
+                f"{path}: rank_imbalance_ratio={ratio} != slowest({slowest})/fastest({fastest})"
+            )
+
+
+def _check_v120_aux(path: Path, relative: str, payload: dict[str, Any], errors: list[str]) -> None:
+    if relative == "hardware/inventory.json":
+        gate = payload.get("hardware_availability_gate") or {}
+        if gate.get("status") not in {"PASS", "BLOCKED"}:
+            errors.append(f"{path}: invalid hardware_availability_gate.status={gate.get('status')}")
+    elif relative.endswith("ddp_continuation.json"):
+        if payload.get("parameters_synchronized") is not True:
+            errors.append(f"{path}: DDP continuation parameters_synchronized is not True")
+    elif relative.endswith("stress20.json"):
+        if payload.get("completed_runs") != 20 or payload.get("failures") != 0:
+            errors.append(
+                f"{path}: expected 20/20 completed stress runs with 0 failures, got "
+                f"{payload.get('completed_runs')} / failures={payload.get('failures')}"
+            )
+        if payload.get("all_groups_usable_after") is not True:
+            errors.append(f"{path}: caller-owned process group usability failed in stress20")
+    elif relative.endswith("summary_w2.json"):
+        if payload.get("stress20_completed") != 20:
+            errors.append(f"{path}: stress20_completed != 20")
+
+
 def verify_evidence(
     root: Path,
     required: Sequence[str] = REQUIRED_DOCUMENTS,
@@ -306,7 +398,17 @@ def verify_evidence(
         payload = _load(path, errors)
         if payload is None:
             continue
-        if relative.endswith("stress20.json"):
+        if release == "v1.2.0" and isinstance(payload, dict):
+            if relative in {
+                "hardware/inventory.json",
+                "ddp/gloo_w2_ddp_continuation.json",
+                "stress/gloo_w2_stress20.json",
+                "gloo/summary_w2.json",
+            }:
+                _check_v120_aux(path, relative, payload, errors)
+            else:
+                _check_v120_distributed_report(path, payload, errors)
+        elif relative.endswith("stress20.json"):
             _check_stress(path, payload, errors)
         elif release == "v1.1.1" and relative in {
             "root-cause/v110_reproductions.json",
@@ -343,7 +445,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1"),
+        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0"),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -355,6 +457,8 @@ def main() -> int:
         required = V110_DOCUMENTS
     elif args.release == "v1.1.1":
         required = V111_DOCUMENTS
+    elif args.release == "v1.2.0":
+        required = V120_DOCUMENTS
     else:
         required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required, release=args.release)

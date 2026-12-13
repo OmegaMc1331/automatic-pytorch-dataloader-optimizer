@@ -1,0 +1,9 @@
+{
+  "world_size": 2,
+  "continuation_steps_per_rank": 4,
+  "param_checksums_by_rank": [
+    3.160306,
+    3.160306
+  ],
+  "parameters_synchronized": true
+}
