@@ -378,9 +378,8 @@ def _check_v120_aux(path: Path, relative: str, payload: dict[str, Any], errors: 
             )
         if payload.get("all_groups_usable_after") is not True:
             errors.append(f"{path}: caller-owned process group usability failed in stress20")
-    elif relative.endswith("summary_w2.json"):
-        if payload.get("stress20_completed") != 20:
-            errors.append(f"{path}: stress20_completed != 20")
+    elif relative.endswith("summary_w2.json") and payload.get("stress20_completed") != 20:
+        errors.append(f"{path}: stress20_completed != 20")
 
 
 def verify_evidence(
