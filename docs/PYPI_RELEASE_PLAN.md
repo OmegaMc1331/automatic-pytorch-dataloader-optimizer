@@ -2,16 +2,20 @@
 
 ## A. Current status
 
-- `v1.1.1` is tagged (`932b87b8071a9c6e3315fa7a9d8e0da22051fe93` -> commit
+- `v1.1.1` is the current latest version published on PyPI (`49111362298`),
+  tagged (`932b87b8071a9c6e3315fa7a9d8e0da22051fe93` -> commit
   `efa766b02f238168330643dd772c8d1c88e7fc8b`), published as a stable GitHub
   Release (`https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/releases/tag/v1.1.1`),
   verified via `publish.yml` (`target=verify`, run `49109437025`, `6/6`
-  executed jobs, `0` `pip-audit` vulnerabilities), and published and verified
-  on TestPyPI (`target=testpypi`, run `49109845256`, Attempt 1, `8/8` executed
-  jobs, `https://test.pypi.org/project/apdo/1.1.1/`, verified SHA-256 digests
-  and subject-matched Fulcio/DSSE attestations). Production PyPI publication
-  for `v1.1.1` awaits separate explicit owner authorization.
-- `v1.1.0` is the current latest version published on PyPI (`49051328032`),
+  executed jobs, `0` `pip-audit` vulnerabilities), published and verified on
+  TestPyPI (`target=testpypi`, run `49109845256`, Attempt 1, `8/8` executed
+  jobs, `https://test.pypi.org/project/apdo/1.1.1/`), and published and
+  qualified on Production PyPI (`target=pypi`, run `49111362298`, Attempt 1,
+  `15/15` executed jobs, `6/6` isolated installation variants, `0` `pip-audit`
+  vulnerabilities across all `11` environments, verified SHA-256 digests and
+  subject-matched Fulcio/DSSE attestations, `https://pypi.org/project/apdo/1.1.1/`).
+- `v1.1.0` is archived as a historical stable release on GitHub Releases,
+  TestPyPI (`49042047926`), and PyPI (`49051328032`),
   tagged (`fdb7f213e90227137889b29402eb8c4308dd72b7` -> commit
   `0931c2a5994e718e537d7b859604cd0cd02578ce`), published as a stable GitHub
   Release, verified via `publish.yml` (`target=verify`, run `49037930571`,
@@ -34,7 +38,7 @@
   GitHub Release SHA-256 digests and carry verified, subject-matched Sigstore
   provenance attestations on TestPyPI and PyPI.
 
-### `v1.1.1` Source of Truth (Immutable — TestPyPI Verified, Awaiting Production PyPI Authorization)
+### `v1.1.1` Source of Truth (Immutable)
 
 - Release: `v1.1.1`
 - Release commit: `efa766b02f238168330643dd772c8d1c88e7fc8b`
@@ -42,7 +46,7 @@
 - Exact-commit CI: `49108375128` (`success`, `10/10` jobs)
 - Verify workflow: `49109437025` (`success`, `6/6` executed jobs, `0` `pip-audit` findings)
 - TestPyPI workflow: `49109845256` (`success`, Attempt 1, `8/8` executed jobs; `https://test.pypi.org/project/apdo/1.1.1/`)
-- Production PyPI workflow: pending separate explicit owner authorization
+- Production PyPI workflow: `49111362298` (`success`, Attempt 1, `15/15` executed jobs, `6/6` variants, `0` `pip-audit` findings; `https://pypi.org/project/apdo/1.1.1/`)
 - Wheel:
   `apdo-1.1.1-py3-none-any.whl` (`169,351` bytes),
   SHA256 `864e3b648699deacc4226ea6fe5d211d9f518f3e9d5af1b71c80abd2bcf6ecdc`

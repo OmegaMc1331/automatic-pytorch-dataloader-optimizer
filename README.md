@@ -11,16 +11,16 @@ It does not replace `torch.utils.data.DataLoader`, does not rely on hardware heu
 
 ## Installation
 
-Install the latest stable release (`1.1.0`) from [PyPI](https://pypi.org/project/apdo/):
+Install the latest stable release (`1.1.1`) from [PyPI](https://pypi.org/project/apdo/):
 
 ```bash
 python -m pip install apdo
 ```
 
-To pin `1.1.0` or upgrade an existing installation:
+To pin `1.1.1` or upgrade an existing installation:
 
 ```bash
-python -m pip install apdo==1.1.0
+python -m pip install apdo==1.1.1
 python -m pip install --upgrade apdo
 ```
 
@@ -37,7 +37,7 @@ python -m pip install "apdo[integrations]"
 Reproducible source install from the immutable GitHub tag:
 
 ```bash
-python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.1.0"
+python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.1.1"
 ```
 
 Requirements: Python `3.10–3.14`, PyTorch `>= 2.10`, and map-style datasets (`__len__` and `__getitem__`).
@@ -157,6 +157,7 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - Real-World Performance & Economics Report: [`docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md`](docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md)
 - Post-v1.0 Roadmap: [`docs/adoption/POST_V1_ROADMAP.md`](docs/adoption/POST_V1_ROADMAP.md)
 - API Stability & Migration: [`docs/API_STABILITY.md`](docs/API_STABILITY.md), [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- v1.1.1 Reliability & External Qualification: [`docs/V1.1.1_DELIVERY.md`](docs/V1.1.1_DELIVERY.md), [`docs/V1.1.1_ROOT_CAUSE_AUDIT.md`](docs/V1.1.1_ROOT_CAUSE_AUDIT.md), [`docs/V1.1.1_LIFECYCLE_CORRECTNESS.md`](docs/V1.1.1_LIFECYCLE_CORRECTNESS.md), [`docs/V1.1.1_ECONOMIC_RELIABILITY.md`](docs/V1.1.1_ECONOMIC_RELIABILITY.md), [`docs/V1.1.1_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.1_REAL_WORLD_QUALIFICATION.md), [`docs/V1.1.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.1.1_COMPATIBILITY_AND_SECURITY.md)
 - v1.1.0 Architecture & Real-World Qualification: [`docs/V1.1.0_DELIVERY.md`](docs/V1.1.0_DELIVERY.md), [`docs/V1.1.0_SEARCH_ARCHITECTURE.md`](docs/V1.1.0_SEARCH_ARCHITECTURE.md), [`docs/V1.1.0_BUDGET_CONTROL.md`](docs/V1.1.0_BUDGET_CONTROL.md), [`docs/V1.1.0_LIFECYCLE_MODEL.md`](docs/V1.1.0_LIFECYCLE_MODEL.md), [`docs/V1.1.0_PROFITABILITY_MODEL.md`](docs/V1.1.0_PROFITABILITY_MODEL.md), [`docs/V1.1.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.0_REAL_WORLD_QUALIFICATION.md)
 - v1.0.1 Patch Notes & Delivery: [`docs/V1.0.1_DELIVERY.md`](docs/V1.0.1_DELIVERY.md), [`docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md`](docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md), [`docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md`](docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md), [`docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md)
 - Publication & Maintenance: [`docs/PYPI_PUBLICATION_REPORT.md`](docs/PYPI_PUBLICATION_REPORT.md), [`docs/RELEASE_MAINTENANCE.md`](docs/RELEASE_MAINTENANCE.md), [`CHANGELOG.md`](CHANGELOG.md)
