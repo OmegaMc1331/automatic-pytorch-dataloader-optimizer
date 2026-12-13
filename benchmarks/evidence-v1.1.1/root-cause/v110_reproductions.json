@@ -1,0 +1,47 @@
+{
+  "apdo_version": "1.1.0",
+  "reproductions": {
+    "defect_1_unknown_epoch_length": {
+      "bug_confirmed": true,
+      "observed_coverage_ratio": 1.0,
+      "observed_evidence": "projected_from_capped_window",
+      "observed_expected_batches": 8,
+      "observed_not_none": true
+    },
+    "defect_2_multi_epoch_partial_cycle": {
+      "bug_confirmed": true,
+      "observed_evidence": "measured_multi_epoch",
+      "observed_is_projected": false,
+      "observed_not_none": true,
+      "observed_subsequent_epoch_s": 0.41
+    },
+    "defect_3_training_mode_off_by_one": {
+      "bug_confirmed": true,
+      "observed_projected_first_epoch_s": 3.792857,
+      "observed_steady_batch_s": 0.114286,
+      "relative_error_percent": 9.94,
+      "true_projected_first_epoch_s": 3.45,
+      "true_steady_batch_s": 0.1
+    },
+    "defect_4_startup_fraction_double_count": {
+      "bug_confirmed": true,
+      "observed_classification": "startup_bound",
+      "observed_startup_fraction": 0.6,
+      "true_startup_fraction": 0.4
+    },
+    "defect_5_missing_signals_compute_bound": {
+      "bug_confirmed": true,
+      "observed_classification": "compute_bound",
+      "observed_confidence": "high",
+      "observed_startup_fraction": null,
+      "observed_tail_stall_ratio": null,
+      "observed_transfer_fraction": null
+    },
+    "defect_6_budget_zero_and_cleanup_double_count": {
+      "bug_confirmed": true,
+      "estimated_val_cost_with_overhead_1_0": 134.5,
+      "expected_without_cleanup_double_count": 132.0,
+      "zero_reserve_returned_true": true
+    }
+  }
+}

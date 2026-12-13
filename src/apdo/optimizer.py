@@ -42,7 +42,11 @@ from apdo.config import (
 )
 from apdo.diagnostics import multiworker_failure_warning
 from apdo.errors import BenchmarkError, ConfigurationError, DatasetError
-from apdo.lifecycle import compare_lifecycle_projections, project_measurement_lifecycle
+from apdo.lifecycle import (
+    assess_representativeness,
+    compare_lifecycle_projections,
+    project_measurement_lifecycle,
+)
 from apdo.loader import (
     LoaderFactory,
     LoaderSource,
@@ -1142,6 +1146,45 @@ def optimize(
         if observation.validity(validation_result.selection_metric)[0]
     )
 
+    baseline_lifecycle = project_measurement_lifecycle(
+        baseline,
+        expected_batches=plan.expected_batches,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    candidate_lifecycle = project_measurement_lifecycle(
+        candidate_measurement,
+        expected_batches=plan.expected_batches,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    representativeness = assess_representativeness(
+        baseline,
+        candidate_measurement,
+        expected_batches=plan.expected_batches,
+        full_epoch=plan.full_epoch,
+        planned_epochs=planned_epochs,
+        baseline_projection=baseline_lifecycle,
+        candidate_projection=candidate_lifecycle,
+    )
+    if representativeness["ranking_inversion"]:
+        warnings.append(
+            "Sustained and amortized metrics rank the baseline and candidate in opposite "
+            "directions; inspect full-epoch lifecycle behavior before adopting based on "
+            "economic projections."
+        )
+    if "non_stationary_latency_drift" in representativeness["issues"]:
+        warnings.append(
+            "Observed batch latency drifted substantially within measured passes "
+            f"(second/first half ratio {representativeness['latency_drift_ratio']:.2f}x); "
+            "single-window extrapolations may be unreliable."
+        )
+    if representativeness["worker_reuse_unmeasured"]:
+        warnings.append(
+            "persistent_workers=True did not have verified multi-epoch worker persistence; "
+            "multi-epoch reuse benefits are unverified."
+        )
+
     candidate_profitability: ProfitabilityEstimate | None = None
     if validation_result.confirmed and selection.selected.config != initial_config:
         candidate_profitability = estimate_profitability(
@@ -1162,7 +1205,10 @@ def optimize(
 
     economically_preferred: LoaderConfig | None = None
     if candidate_profitability is not None:
-        if candidate_profitability.status == "profitable":
+        if (
+            candidate_profitability.status == "profitable"
+            and representativeness["representative_for_economics"]
+        ):
             economically_preferred = selection.selected.config
         elif candidate_profitability.status in {"not_profitable", "uncertain"}:
             economically_preferred = initial_config
@@ -1178,12 +1224,28 @@ def optimize(
                 if selection.selected.config == initial_config
                 else "retained_not_confirmed"
             )
-        elif candidate_profitability is not None and candidate_profitability.status == "profitable":
+        elif (
+            candidate_profitability is not None
+            and candidate_profitability.status == "profitable"
+            and representativeness["representative_for_economics"]
+        ):
             final_config = selection.selected.config
             adoption_decision = "adopted"
         else:
             final_config = initial_config
-            if candidate_profitability is None or candidate_profitability.status in {
+            if (
+                candidate_profitability is not None
+                and candidate_profitability.status == "profitable"
+                and not representativeness["representative_for_economics"]
+            ):
+                adoption_decision = "retained_insufficient_economic_data"
+                issue_list = ", ".join(representativeness["issues"]) or "unrepresentative_window"
+                warnings.append(
+                    "Validation confirmed a performance gain, but "
+                    "recommendation_policy='profitable' retained the initial configuration "
+                    f"because benchmark representativeness was insufficient ({issue_list})."
+                )
+            elif candidate_profitability is None or candidate_profitability.status in {
                 "not_evaluated",
                 "insufficient_data",
             }:
@@ -1279,28 +1341,16 @@ def optimize(
             allow_projected_epoch=False,
         )
 
-    baseline_lifecycle = project_measurement_lifecycle(
-        baseline,
-        expected_batches=plan.expected_batches,
-        planned_epochs=planned_epochs,
-        planned_sessions=planned_sessions,
-    )
-    candidate_lifecycle = project_measurement_lifecycle(
-        candidate_measurement,
-        expected_batches=plan.expected_batches,
-        planned_epochs=planned_epochs,
-        planned_sessions=planned_sessions,
-    )
-    lifecycle_projection_payload = (
-        compare_lifecycle_projections(
+    if baseline_lifecycle is not None and candidate_lifecycle is not None:
+        lifecycle_projection_payload: dict[str, Any] | None = compare_lifecycle_projections(
             baseline_lifecycle,
             candidate_lifecycle,
             planned_epochs=planned_epochs,
             planned_sessions=planned_sessions,
         )
-        if baseline_lifecycle is not None and candidate_lifecycle is not None
-        else None
-    )
+        lifecycle_projection_payload["representativeness"] = representativeness
+    else:
+        lifecycle_projection_payload = {"representativeness": representativeness}
 
     stage_planned_rounds = []
     for name, _ in search_stages:

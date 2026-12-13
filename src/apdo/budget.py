@@ -127,6 +127,15 @@ class BudgetController:
             self.reserved_s = 0.0
             self._record_event("validation_reserved", amount_s, True, "unlimited budget")
             return True
+        if amount_s <= 0.0:
+            self.reserved_s = 0.0
+            self._record_event(
+                "validation_reserved",
+                amount_s,
+                False,
+                "validation cost estimate is unavailable (0.0 s); cannot treat as free validation",
+            )
+            return False
         remaining = self.remaining_s or 0.0
         sufficient = remaining >= amount_s
         self.reserved_s = amount_s if sufficient else 0.0
@@ -149,6 +158,8 @@ class BudgetController:
             return True
         remaining = self.remaining_s or 0.0
         required = max(estimated_s, self.reserve_requested_s)
+        if required <= 0.0:
+            return False
         return remaining >= required
 
     def note_trial(
@@ -229,9 +240,6 @@ class BudgetController:
     ) -> float:
         base_cost = self.estimate_trial_cost(baseline_config)
         cand_cost = self.estimate_trial_cost(candidate_config)
-        cleanup = (
-            sum(self.cleanup_costs_s) / len(self.cleanup_costs_s) if self.cleanup_costs_s else 0.0
-        )
         if base_cost is not None and cand_cost is not None:
             return estimate_validation_budget(
                 None,
@@ -240,7 +248,7 @@ class BudgetController:
                 overhead_factor=overhead_factor,
                 baseline_trial_s=base_cost,
                 candidate_trial_s=cand_cost,
-                cleanup_s=cleanup,
+                cleanup_s=0.0,
             )
         fallback = base_cost or cand_cost or self.estimated_next_trial_s
         return estimate_validation_budget(
@@ -248,7 +256,7 @@ class BudgetController:
             validation_rounds=validation_rounds,
             warmup_runs=warmup_runs,
             overhead_factor=overhead_factor,
-            cleanup_s=cleanup,
+            cleanup_s=0.0,
         )
 
     def allow_priority_trial(self, category: str, estimated_s: float, reason: str) -> bool:
@@ -280,6 +288,14 @@ class BudgetController:
             self.category_elapsed_s[name] = self.category_elapsed_s.get(name, 0.0) + elapsed
 
     def to_dict(self) -> dict[str, Any]:
+        val_elapsed = self.category_elapsed_s.get("validation", 0.0)
+        predicted_val = self.reserve_requested_s if self.reserve_requested_s > 0.0 else None
+        actual_val = val_elapsed if val_elapsed > 0.0 else None
+        reservation_error = (
+            (actual_val - predicted_val)
+            if actual_val is not None and predicted_val is not None
+            else None
+        )
         return {
             "budget_s": self.budget_s,
             "status": self.status,
@@ -288,9 +304,12 @@ class BudgetController:
             "available_s": self.available_s,
             "reserved_validation_s": self.reserved_s,
             "validation_reserve_requested_s": self.reserve_requested_s,
+            "predicted_validation_cost_s": predicted_val,
+            "actual_validation_cost_s": actual_val,
+            "validation_reservation_error_s": reservation_error,
             "search_elapsed_s": self.category_elapsed_s.get("search", 0.0),
             "training_finalist_elapsed_s": self.category_elapsed_s.get("training_finalist", 0.0),
-            "validation_elapsed_s": self.category_elapsed_s.get("validation", 0.0),
+            "validation_elapsed_s": val_elapsed,
             "cleanup_elapsed_s": self.category_elapsed_s.get("cleanup", 0.0),
             "overhead_elapsed_s": self.category_elapsed_s.get("overhead", 0.0),
             "estimated_next_trial_s": self.estimated_next_trial_s,

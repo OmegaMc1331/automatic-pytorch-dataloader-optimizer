@@ -491,6 +491,8 @@ def _profile_from_pass(
         return None
 
     full = metrics.full_epoch and all(cycle.full_epoch for cycle in metrics.cycles)
+    if any(cycle.batches < 2 for cycle in metrics.cycles):
+        return None
     if not full:
         if not allow_projected_epoch:
             return None
@@ -501,23 +503,20 @@ def _profile_from_pass(
         if first_cycle.batches < 2:
             return None
         fixed = max(0.0, total - sum(walls))
-        steady_batch = first_cycle.duration_s / max(1, first_cycle.batches - 1)
+        steady_div = first_cycle.batches if metrics.training else max(1, first_cycle.batches - 1)
+        steady_mult = resolved_expected if metrics.training else max(0, resolved_expected - 1)
+        steady_batch = first_cycle.duration_s / steady_div
         if not math.isfinite(steady_batch) or steady_batch < 0.0:
             return None
         first_startup = max(0.0, first_cycle.iterator_init_s + first_cycle.first_batch_s)
-        first = (
-            first_startup
-            + steady_batch * (resolved_expected - 1)
-            + max(0.0, first_cycle.shutdown_s)
-        )
+        first = first_startup + steady_batch * steady_mult + max(0.0, first_cycle.shutdown_s)
         if len(metrics.cycles) >= 2:
             sub_walls = []
             for cycle in metrics.cycles[1:]:
-                c_steady = cycle.duration_s / max(1, cycle.batches - 1)
+                c_div = cycle.batches if metrics.training else max(1, cycle.batches - 1)
+                c_steady = cycle.duration_s / c_div
                 c_start = max(0.0, cycle.iterator_init_s + cycle.first_batch_s)
-                sub_walls.append(
-                    c_start + c_steady * (resolved_expected - 1) + max(0.0, cycle.shutdown_s)
-                )
+                sub_walls.append(c_start + c_steady * steady_mult + max(0.0, cycle.shutdown_s))
             subsequent = sum(sub_walls) / len(sub_walls)
         else:
             subsequent = first
@@ -534,6 +533,14 @@ def _profile_from_pass(
                 "empirical full-epoch measurement.",
             ),
         )
+
+    if len(metrics.cycles) >= 2:
+        first_cycle = metrics.cycles[0]
+        for sub in metrics.cycles[1:]:
+            if sub.batches < max(2, int(first_cycle.batches * 0.5)) or (
+                first_cycle.samples > 0 and sub.samples < max(1, int(first_cycle.samples * 0.5))
+            ):
+                return None
 
     fixed = max(0.0, total - sum(walls))
     first = walls[0]

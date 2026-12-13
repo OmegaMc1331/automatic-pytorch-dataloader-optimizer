@@ -40,6 +40,20 @@ V110_DOCUMENTS = (
     "compute-bound/compute_bound_adaptive.json",
     "stress/stress20.json",
 )
+V111_DOCUMENTS = (
+    "root-cause/v110_reproductions.json",
+    "root-cause/v111_after_fixes.json",
+    "lifecycle/coverage_matrix.json",
+    "economics/controlled_profitable_adoption.json",
+    "budget/controlled_budget_60s.json",
+    "representativeness/controlled_capped_profitable.json",
+    "external-projects/project_c_timeseries/apdo_efficient_profitable_25ep.json",
+    "external-projects/project_c_timeseries/apdo_efficient_profitable_3ep.json",
+    "external-projects/project_a_cv/apdo_capped64_profitable.json",
+    "external-projects/project_b_nlp/apdo_real_mrpc_training.json",
+    "external-projects/project_d_lightning/apdo_efficient_profitable.json",
+    "stress/stress20.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -238,6 +252,44 @@ def _check_v110_report(path: Path, payload: dict[str, Any], errors: list[str]) -
     ):
         errors.append(f"{path}: net_savings_s={net} != gross({gross}) - cost({cost})")
 
+    pred_v = budget.get("predicted_validation_cost_s")
+    act_v = budget.get("actual_validation_cost_s")
+    err_v = budget.get("validation_reservation_error_s")
+    if (
+        all(isinstance(v, (int, float)) for v in (pred_v, act_v, err_v))
+        and abs((act_v - pred_v) - err_v) > 1e-3
+    ):
+        errors.append(
+            f"{path}: validation_reservation_error_s={err_v} != "
+            f"actual({act_v}) - predicted({pred_v})"
+        )
+
+
+def _check_v111_aux(path: Path, relative: str, payload: dict[str, Any], errors: list[str]) -> None:
+    if relative.endswith("v110_reproductions.json"):
+        repros = payload.get("reproductions") or {}
+        if not repros or not all(v.get("bug_confirmed") is True for v in repros.values()):
+            errors.append(f"{path}: expected all v1.1.0 baseline defect reproductions confirmed")
+    elif relative.endswith("v111_after_fixes.json"):
+        repros = payload.get("reproductions") or {}
+        if not repros or not all(v.get("bug_confirmed") is False for v in repros.values()):
+            errors.append(
+                f"{path}: expected all v1.1.1 post-fix checks to report bug_confirmed=False"
+            )
+    elif relative.endswith("coverage_matrix.json"):
+        rows = payload.get("rows") or []
+        if len(rows) < 25:
+            errors.append(f"{path}: expected at least 25 coverage matrix evaluations")
+        for row in rows:
+            actual = row.get("actual_full_epoch_s")
+            proj = row.get("projected_first_epoch_s")
+            bias = row.get("signed_bias_s")
+            if (
+                all(isinstance(v, (int, float)) for v in (actual, proj, bias))
+                and abs((proj - actual) - bias) > 1e-4
+            ):
+                errors.append(f"{path}: signed_bias_s mismatch in {row.get('scenario')}")
+
 
 def verify_evidence(
     root: Path,
@@ -256,7 +308,13 @@ def verify_evidence(
             continue
         if relative.endswith("stress20.json"):
             _check_stress(path, payload, errors)
-        elif release == "v1.1.0" and isinstance(payload, dict):
+        elif release == "v1.1.1" and relative in {
+            "root-cause/v110_reproductions.json",
+            "root-cause/v111_after_fixes.json",
+            "lifecycle/coverage_matrix.json",
+        }:
+            _check_v111_aux(path, relative, payload, errors)
+        elif release in {"v1.1.0", "v1.1.1"} and isinstance(payload, dict):
             _check_v110_report(path, payload, errors)
         elif relative == "distributed_four_rank.json":
             _check_four_rank(path, payload, errors)
@@ -285,7 +343,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0"),
+        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1"),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -295,6 +353,8 @@ def main() -> int:
         required = V091_DOCUMENTS
     elif args.release == "v1.1.0":
         required = V110_DOCUMENTS
+    elif args.release == "v1.1.1":
+        required = V111_DOCUMENTS
     else:
         required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required, release=args.release)

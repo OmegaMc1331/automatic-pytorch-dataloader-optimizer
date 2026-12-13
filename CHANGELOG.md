@@ -2,6 +2,38 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.1] - 2026-12-13
+
+### Fixed
+
+- **Lifecycle accounting & unknown epoch length (`src/apdo/lifecycle.py`, `src/apdo/profitability.py`)**:
+  - Unknown epoch lengths on capped windows no longer fall back to `measured_batches` or fabricate `coverage_ratio=1.0`; `project_pass_lifecycle` returns `None` and representativeness flags `unknown_epoch_length`.
+  - Multi-epoch consistency validation now checks all cycles (`all(c.full_epoch)`, `c.batches >= 2`, and consistent batch/sample counts) and detects unexpected worker PID changes under `persistent_workers=True`.
+  - Training-mode steady-batch scaling now divides by `measured_batches` and multiplies by `expected_batches` (matching `benchmark._run_cycle` where `training_step(first_batch)` runs after `cycle_start`), fixing the systematic `+9.94%` training projection overestimate.
+- **Workload diagnostics (`src/apdo/workload.py`)**:
+  - Removed `worker_startup_overhead_s` double-counting from `_startup_fraction` on multi-epoch non-persistent passes (`0.60 -> 0.40` exact).
+  - Missing `startup_fraction`, `tail_stall_ratio`, or active CUDA `transfer_fraction` are no longer treated as favorable for `compute_bound`; missing required signals now return `classification="unknown"`, `confidence="low"`, and block `compute_bound_diagnostic` early stopping.
+- **Budget reservation accuracy (`src/apdo/budget.py`)**:
+  - Zero validation reservations (`0.0 s`) are no longer treated as sufficient/free under finite budgets.
+  - Removed redundant `cleanup_s * 2.0` double-counting in `estimate_pair_validation_cost` (trial durations already include `loader_cleanup_s`).
+  - Added `predicted_validation_cost_s`, `actual_validation_cost_s`, and `validation_reservation_error_s` telemetry to budget reports.
+- **Representativeness & summary clarity (`src/apdo/lifecycle.py`, `src/apdo/optimizer.py`, `src/apdo/report.py`)**:
+  - Added structured `assess_representativeness()` inside `lifecycle_projection["representativeness"]` detecting low coverage, startup dominance, sustained-vs-amortized ranking inversion, non-stationary latency drift, and unverified persistent workers, gating `recommendation_policy="profitable"` adoption while preserving `validation.status` and `recommendation_policy="performance"`.
+  - `OptimizationResult.summary()` now explicitly distinguishes rejected counterfactual candidate gains (`validated candidate gain: ... [not adopted: ...]`) from adopted gains.
+
+### Verified highlights
+
+- **External Project C (`thuml/Time-Series-Library`, `ETTm1`, `DLinear`, 25-epoch horizon)**: `search_strategy="efficient"` + `recommendation_policy="profitable"` confirmed (`10/10`, `p=0.00098`) and **adopted** `num_workers=0` in `159.04 s` (`-21.65%` vs `v1.1.0` full-epoch `202.98 s`); independent 3×25-epoch paired GPU training improved from `229.80 s` to `68.94 s` (`+160.86 s` gross, **`+1.82 s` observed `NET_POSITIVE` savings**). Short 3-epoch control (`160.37 s`) conservatively retained baseline (`retained_unprofitable`).
+- **External Project A (`kuangliu/pytorch-cifar`, `ResNet18`, CIFAR-10)**: Capped64 loader-only + `profitable` (`186.23 s`) flagged `low_epoch_coverage`, `startup_dominated_window`, and `sustained_amortized_inversion` and safely retained `num_workers=2`; `mode="training"` ran cleanly via `dataloader_factory` (`37.50 s`).
+- **External Project B (`huggingface/accelerate`, real 3,668-pair GLUE MRPC, `bert-base-cased`)**: Training-aware diagnostic stopped early as `compute_bound` (`confidence="high"`, `data_wait=0.2%`, `transfer=0.1%`, `tail_stall=1.18x`) in **`54.31 s`** (`-93.4%` vs `v1.0.0`'s `823.69 s`), retaining `num_workers=0` (avoiding `+21.12 s` manual `nw=2` slowdown).
+- **External Project D (`Lightning-AI/pytorch-lightning`, MNIST `optimize_datamodule`)**: Completed in `141.23 s` (`-33.8%` vs `v1.1.0`), safely retaining `num_workers=0` (independent 2-epoch `Trainer.fit`: `28.97 s` vs `62.99 s` for historical `nw=2` regression).
+- **Controlled 25-point lifecycle coverage matrix (`5%–100%` across 5 workloads)** and **20-run stress suite (`20/20` passed, `0` failures)** verified; `pip-audit` reported `0` vulnerabilities.
+
+### Known limitations
+
+- Completing 10-pair Windows `spawn` validation on DLinear inside a hard `120 s` budget remains `FAIL` (`23.76 s`, `0 s` overrun, `predicted_val=100.54 s`); under `180 s`, `10/10` confirmed validation completed in `112.30 s` actual wall (`0 s` overrun).
+- Multi-GPU NCCL qualification, multi-node distributed support, FSDP, and DeepSpeed remain out of scope (`v1.2.0`+).
+
 ## [1.1.0] - 2026-12-12
 
 ### Added

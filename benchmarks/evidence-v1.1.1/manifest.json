@@ -1,0 +1,40 @@
+{
+  "release": "v1.1.1",
+  "apdo_version": "1.1.1",
+  "schema_version": 5,
+  "protocol_version": "6.0",
+  "distributed_protocol_version": "1.5",
+  "integration_protocol_version": 2,
+  "hardware": {
+    "os": "Windows 11",
+    "cpu": "Intel Core i5-12500H",
+    "ram_gb": 16,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "artifacts": [
+    "root-cause/v110_reproductions.json",
+    "root-cause/v111_after_fixes.json",
+    "lifecycle/coverage_matrix.json",
+    "economics/controlled_profitable_adoption.json",
+    "economics/summary.json",
+    "budget/controlled_budget_60s.json",
+    "representativeness/controlled_capped_profitable.json",
+    "stress/stress20.json",
+    "compatibility/pip-audit-project.json",
+    "external-projects/experiment_manifest.json",
+    "external-projects/project_c_timeseries/summary.json",
+    "external-projects/project_c_timeseries/apdo_efficient_profitable_25ep.json",
+    "external-projects/project_c_timeseries/apdo_efficient_profitable_3ep.json",
+    "external-projects/project_c_timeseries/apdo_budget_60s.json",
+    "external-projects/project_c_timeseries/apdo_budget_120s.json",
+    "external-projects/project_c_timeseries/apdo_budget_180s.json",
+    "external-projects/project_c_timeseries/apdo_budget_300s.json",
+    "external-projects/project_a_cv/summary.json",
+    "external-projects/project_a_cv/apdo_capped64_profitable.json",
+    "external-projects/project_a_cv/apdo_training_factory.json",
+    "external-projects/project_b_nlp/summary.json",
+    "external-projects/project_b_nlp/apdo_real_mrpc_training.json",
+    "external-projects/project_d_lightning/summary.json",
+    "external-projects/project_d_lightning/apdo_efficient_profitable.json"
+  ]
+}

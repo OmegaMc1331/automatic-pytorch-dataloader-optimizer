@@ -232,8 +232,21 @@ def diagnose_workload(
             diagnostic_overhead_s=diagnostic_overhead_s,
         )
 
-    overhead_share = min(0.99, max(0.0, data_wait_fraction + (transfer_fraction or 0.0)))
-    max_plausible_speedup = overhead_share / max(1e-6, 1.0 - overhead_share)
+    gpu_transfer_expected = any(item.gpu_transfer_active for item in baseline.passes)
+    missing_signals: list[str] = []
+    if startup_fraction is None:
+        missing_signals.append("startup_fraction")
+    if tail_stall_ratio is None:
+        missing_signals.append("tail_stall_ratio")
+    if gpu_transfer_expected and transfer_fraction is None:
+        missing_signals.append("transfer_fraction")
+
+    if gpu_transfer_expected and transfer_fraction is None:
+        max_plausible_speedup: float | None = None
+    else:
+        overhead_share = min(0.99, max(0.0, data_wait_fraction + (transfer_fraction or 0.0)))
+        max_plausible_speedup = overhead_share / max(1e-6, 1.0 - overhead_share)
+
     limitations.append(
         "Workload classification is a heuristic diagnostic based on observed step timings "
         "without per-batch CUDA synchronization; it is not a formal bound or independent "
@@ -255,14 +268,19 @@ def diagnose_workload(
             diagnostic_overhead_s=diagnostic_overhead_s,
         )
 
-    transfer_low = (
-        transfer_fraction is None or transfer_fraction <= COMPUTE_BOUND_MAX_TRANSFER_FRACTION
+    transfer_low = (not gpu_transfer_expected) or (
+        transfer_fraction is not None and transfer_fraction <= COMPUTE_BOUND_MAX_TRANSFER_FRACTION
     )
-    stalls_low = tail_stall_ratio is None or tail_stall_ratio < COMPUTE_BOUND_MAX_TAIL_STALL_RATIO
-    startup_low = startup_fraction is None or startup_fraction <= COMPUTE_BOUND_MAX_STARTUP_FRACTION
+    stalls_low = (
+        tail_stall_ratio is not None and tail_stall_ratio < COMPUTE_BOUND_MAX_TAIL_STALL_RATIO
+    )
+    startup_low = (
+        startup_fraction is not None and startup_fraction <= COMPUTE_BOUND_MAX_STARTUP_FRACTION
+    )
 
     if (
-        data_wait_fraction <= COMPUTE_BOUND_MAX_DATA_WAIT_FRACTION
+        not missing_signals
+        and data_wait_fraction <= COMPUTE_BOUND_MAX_DATA_WAIT_FRACTION
         and transfer_low
         and stalls_low
         and startup_low
@@ -275,6 +293,25 @@ def diagnose_workload(
         return WorkloadDiagnostic(
             classification="compute_bound",
             confidence=confidence,
+            scope=scope,
+            data_wait_fraction=data_wait_fraction,
+            transfer_fraction=transfer_fraction,
+            startup_fraction=startup_fraction,
+            tail_stall_ratio=tail_stall_ratio,
+            max_plausible_speedup_fraction=max_plausible_speedup,
+            signals=tuple(signals),
+            limitations=tuple(limitations),
+            diagnostic_overhead_s=diagnostic_overhead_s,
+        )
+
+    if missing_signals and data_wait_fraction <= COMPUTE_BOUND_MAX_DATA_WAIT_FRACTION:
+        limitations.append(
+            "Missing required diagnostic signal(s): "
+            f"{', '.join(missing_signals)}; cannot classify as compute_bound."
+        )
+        return WorkloadDiagnostic(
+            classification="unknown",
+            confidence="low",
             scope=scope,
             data_wait_fraction=data_wait_fraction,
             transfer_fraction=transfer_fraction,
@@ -473,7 +510,6 @@ def _startup_fraction(measurement: ConfigMeasurement) -> float | None:
             max(0.0, item.construction_s or 0.0)
             + max(0.0, item.iterator_init_s)
             + max(0.0, item.first_batch_s)
-            + max(0.0, item.worker_startup_overhead_s or 0.0)
             + max(0.0, item.worker_shutdown_s)
             + max(0.0, item.loader_cleanup_s or 0.0)
         )

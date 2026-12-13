@@ -3,7 +3,7 @@
 ## A. Purpose
 
 This document defines the public stability commitments for the APDO `v1.x` release
-line (frozen in `v1.0.0`, preserved in `v1.0.1`, and extended additively in `v1.1.0`). It does not promise that
+line (frozen in `v1.0.0`, preserved in `v1.0.1`, extended additively in `v1.1.0`, and refined additively in `v1.1.1`). It does not promise that
 every internal module, HTML style, or implementation detail is frozen.
 
 ## B. Stability tiers

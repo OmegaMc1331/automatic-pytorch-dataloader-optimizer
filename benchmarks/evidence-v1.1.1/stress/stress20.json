@@ -1,0 +1,176 @@
+{
+  "runs": 20,
+  "successes": 20,
+  "failures": 0,
+  "settings": {
+    "dataset_size": 128,
+    "feature_dim": 8,
+    "batch_size": 8,
+    "max_batches": 4,
+    "max_workers": 1,
+    "seed": 42,
+    "device": "cpu"
+  },
+  "records": [
+    {
+      "run": 0,
+      "seed": 42,
+      "success": true,
+      "duration_s": 52.58071760000166,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 1,
+      "seed": 43,
+      "success": true,
+      "duration_s": 51.91861719999724,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 2,
+      "seed": 44,
+      "success": true,
+      "duration_s": 53.73253990000012,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 3,
+      "seed": 45,
+      "success": true,
+      "duration_s": 51.86096589999943,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 4,
+      "seed": 46,
+      "success": true,
+      "duration_s": 51.86586940000052,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 5,
+      "seed": 47,
+      "success": true,
+      "duration_s": 54.07093650000024,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 6,
+      "seed": 48,
+      "success": true,
+      "duration_s": 54.09763129999919,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 7,
+      "seed": 49,
+      "success": true,
+      "duration_s": 52.62089240000205,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 8,
+      "seed": 50,
+      "success": true,
+      "duration_s": 48.92233610000039,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 9,
+      "seed": 51,
+      "success": true,
+      "duration_s": 48.35346379999828,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 10,
+      "seed": 52,
+      "success": true,
+      "duration_s": 48.50076509999781,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 11,
+      "seed": 53,
+      "success": true,
+      "duration_s": 50.04373470000064,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 12,
+      "seed": 54,
+      "success": true,
+      "duration_s": 41.507304400001885,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 13,
+      "seed": 55,
+      "success": true,
+      "duration_s": 46.35163940000348,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 14,
+      "seed": 56,
+      "success": true,
+      "duration_s": 49.8833412999993,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 15,
+      "seed": 57,
+      "success": true,
+      "duration_s": 49.14167180000004,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 16,
+      "seed": 58,
+      "success": true,
+      "duration_s": 48.64684670000133,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 17,
+      "seed": 59,
+      "success": true,
+      "duration_s": 50.68853859999945,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 18,
+      "seed": 60,
+      "success": true,
+      "duration_s": 51.60831469999903,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    },
+    {
+      "run": 19,
+      "seed": 61,
+      "success": true,
+      "duration_s": 52.93525519999821,
+      "recommended": "num_workers=0, pin_memory=False",
+      "validation_status": "not_needed"
+    }
+  ]
+}

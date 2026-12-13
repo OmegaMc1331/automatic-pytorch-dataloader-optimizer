@@ -101,25 +101,44 @@ def project_pass_lifecycle(
     if measured_batches < 2:
         return None
 
-    resolved_expected = expected_batches or metrics.expected_batches or measured_batches
-    if resolved_expected < measured_batches:
-        resolved_expected = measured_batches
-    coverage = measured_batches / resolved_expected
-    full_epoch = metrics.full_epoch and measured_batches == resolved_expected
-
     cycle_walls = [cycle.cycle_wall_s for cycle in metrics.cycles]
     if any(not math.isfinite(val) or val <= 0.0 for val in cycle_walls):
         return None
+    if any(cycle.batches < 2 for cycle in metrics.cycles):
+        return None
+
+    all_cycles_full = metrics.full_epoch and all(cycle.full_epoch for cycle in metrics.cycles)
+    declared_expected = expected_batches or metrics.expected_batches
+
+    if all_cycles_full:
+        if len(metrics.cycles) >= 2:
+            for sub in metrics.cycles[1:]:
+                if sub.batches < max(2, int(measured_batches * 0.5)) or (
+                    first_cycle.samples > 0 and sub.samples < max(1, int(first_cycle.samples * 0.5))
+                ):
+                    return None
+        resolved_expected = declared_expected or measured_batches
+        if resolved_expected < measured_batches:
+            resolved_expected = measured_batches
+        coverage = measured_batches / resolved_expected
+        full_epoch = measured_batches == resolved_expected
+    else:
+        if declared_expected is None or declared_expected < 2:
+            return None
+        resolved_expected = max(declared_expected, measured_batches)
+        coverage = measured_batches / resolved_expected
+        full_epoch = False
 
     fixed_setup = max(0.0, total - sum(cycle_walls))
     shutdown_s = max(0.0, first_cycle.shutdown_s)
-    steady_batches_first = max(1, measured_batches - 1)
+    steady_divisor = measured_batches if metrics.training else max(1, measured_batches - 1)
+    steady_multiplier = resolved_expected if metrics.training else max(0, resolved_expected - 1)
     steady_batch_s = (
-        first_cycle.duration_s / steady_batches_first
+        first_cycle.duration_s / steady_divisor
         if first_cycle.duration_s > 0.0
         else max(
             0.0,
-            (first_cycle.cycle_wall_s - first_cycle.startup_s - shutdown_s) / steady_batches_first,
+            (first_cycle.cycle_wall_s - first_cycle.startup_s - shutdown_s) / steady_divisor,
         )
     )
     if not math.isfinite(steady_batch_s) or steady_batch_s < 0.0:
@@ -131,9 +150,7 @@ def project_pass_lifecycle(
     if full_epoch:
         projected_first_epoch = first_cycle.cycle_wall_s
     else:
-        projected_first_epoch = (
-            worker_startup_s + steady_batch_s * (resolved_expected - 1) + shutdown_s
-        )
+        projected_first_epoch = worker_startup_s + steady_batch_s * steady_multiplier + shutdown_s
         assumptions.append(
             f"Projected full-epoch duration scales steady per-batch time from "
             f"{measured_batches} measured batches to {resolved_expected} epoch batches "
@@ -153,17 +170,23 @@ def project_pass_lifecycle(
             if full_epoch:
                 sub_walls.append(cycle.cycle_wall_s)
             else:
+                sub_divisor = cycle.batches if metrics.training else max(1, cycle.batches - 1)
                 sub_steady = (
-                    cycle.duration_s / max(1, cycle.batches - 1)
-                    if cycle.duration_s > 0.0
-                    else steady_batch_s
+                    cycle.duration_s / sub_divisor if cycle.duration_s > 0.0 else steady_batch_s
                 )
                 sub_startup = max(0.0, cycle.iterator_init_s + cycle.first_batch_s)
                 sub_walls.append(
-                    sub_startup + sub_steady * (resolved_expected - 1) + max(0.0, cycle.shutdown_s)
+                    sub_startup + sub_steady * steady_multiplier + max(0.0, cycle.shutdown_s)
                 )
         projected_subsequent_epoch = sum(sub_walls) / len(sub_walls)
-        evidence = "measured_multi_epoch" if full_epoch else "projected_from_capped_window"
+        if config.num_workers > 0 and config.persistent_workers and worker_pids_persisted is False:
+            evidence = "projected_persistent_unmeasured"
+            assumptions.append(
+                "persistent_workers=True experienced worker PID changes across epochs; "
+                "persistent worker reuse was not verified."
+            )
+        else:
+            evidence = "measured_multi_epoch" if full_epoch else "projected_from_capped_window"
     else:
         if config.num_workers > 0 and config.persistent_workers:
             projected_subsequent_epoch = projected_first_epoch
@@ -324,4 +347,138 @@ def compare_lifecycle_projections(
         "projected_relative_speedup": (
             (base_horizon / cand_horizon - 1.0) if cand_horizon > 0.0 else None
         ),
+    }
+
+
+def _latency_drift_ratio(measurement: ConfigMeasurement | None) -> float | None:
+    if measurement is None or not measurement.passes:
+        return None
+    ratios: list[float] = []
+    for item in measurement.passes:
+        lats = [v for v in item.latencies_s if math.isfinite(v) and v > 0.0]
+        if len(lats) < 8:
+            continue
+        mid = len(lats) // 2
+        first_half = median(lats[:mid])
+        second_half = median(lats[mid:])
+        if first_half > 0.0 and second_half > 0.0:
+            ratios.append(second_half / first_half)
+    return median(ratios) if ratios else None
+
+
+def assess_representativeness(
+    baseline: ConfigMeasurement | None,
+    candidate: ConfigMeasurement | None,
+    *,
+    expected_batches: int | None,
+    full_epoch: bool,
+    planned_epochs: int | None = None,
+    baseline_projection: FullEpochProjection | None = None,
+    candidate_projection: FullEpochProjection | None = None,
+) -> dict[str, Any]:
+    issues: list[str] = []
+    if full_epoch:
+        window_type = "full_epoch"
+        coverage_ratio: float | None = 1.0
+    elif expected_batches is not None and expected_batches > 0:
+        window_type = "capped_known_length"
+        measured_b = None
+        if baseline_projection is not None:
+            measured_b = baseline_projection.measured_batches
+        elif baseline is not None and baseline.passes and baseline.passes[0].cycles:
+            measured_b = baseline.passes[0].cycles[0].batches
+        coverage_ratio = min(1.0, measured_b / expected_batches) if measured_b is not None else None
+    else:
+        window_type = "unknown_epoch_length"
+        coverage_ratio = None
+        issues.append("unknown_epoch_length")
+
+    low_coverage = coverage_ratio is not None and coverage_ratio < 0.5
+    if low_coverage:
+        issues.append("low_epoch_coverage")
+
+    startup_dominated = False
+    if window_type != "full_epoch":
+        for proj in (baseline_projection, candidate_projection):
+            if proj is not None and proj.projected_first_epoch_s > 0.0:
+                first_wall = (
+                    proj.worker_startup_s
+                    + proj.steady_batch_s * max(1, proj.measured_batches - 1)
+                    + proj.shutdown_s
+                )
+                if (
+                    first_wall > 0.0
+                    and (proj.worker_startup_s + proj.shutdown_s) / first_wall >= 0.45
+                ):
+                    startup_dominated = True
+    if startup_dominated:
+        issues.append("startup_dominated_window")
+
+    ranking_inversion = False
+    if (
+        baseline is not None
+        and candidate is not None
+        and baseline.config != candidate.config
+        and baseline.summary is not None
+        and candidate.summary is not None
+    ):
+        b_sus = baseline.summary.median_sustained_throughput or baseline.summary.median_throughput
+        c_sus = candidate.summary.median_sustained_throughput or candidate.summary.median_throughput
+        b_amo = baseline.summary.median_amortized_throughput
+        c_amo = candidate.summary.median_amortized_throughput
+        if (
+            b_sus is not None
+            and c_sus is not None
+            and b_sus > 0.0
+            and c_sus > 0.0
+            and b_amo is not None
+            and c_amo is not None
+            and b_amo > 0.0
+            and c_amo > 0.0
+        ):
+            sus_ratio = c_sus / b_sus
+            amo_ratio = c_amo / b_amo
+            if (amo_ratio >= 1.05 and sus_ratio <= 0.95) or (
+                sus_ratio >= 1.05 and amo_ratio <= 0.95
+            ):
+                ranking_inversion = True
+                issues.append("sustained_amortized_inversion")
+
+    drift_candidates = [
+        val
+        for val in (_latency_drift_ratio(baseline), _latency_drift_ratio(candidate))
+        if val is not None
+    ]
+    latency_drift_ratio = (
+        max(drift_candidates, key=lambda r: max(r, 1.0 / r)) if drift_candidates else None
+    )
+    if latency_drift_ratio is not None and (
+        latency_drift_ratio >= 1.5 or latency_drift_ratio <= (1.0 / 1.5)
+    ):
+        issues.append("non_stationary_latency_drift")
+
+    worker_reuse_unmeasured = False
+    if planned_epochs is None or planned_epochs > 1:
+        for proj in (baseline_projection, candidate_projection):
+            if (
+                proj is not None
+                and proj.config.num_workers > 0
+                and proj.config.persistent_workers
+                and (proj.measured_epochs < 2 or proj.worker_pids_persisted is False)
+            ):
+                worker_reuse_unmeasured = True
+    if worker_reuse_unmeasured:
+        issues.append("unverified_persistent_workers")
+
+    representative_for_economics = window_type == "full_epoch" and not worker_reuse_unmeasured
+    return {
+        "window_type": window_type,
+        "coverage_ratio": coverage_ratio,
+        "low_coverage": low_coverage,
+        "startup_dominated": startup_dominated,
+        "ranking_inversion": ranking_inversion,
+        "latency_drift_ratio": latency_drift_ratio,
+        "worker_reuse_unmeasured": worker_reuse_unmeasured,
+        "representative_for_economics": representative_for_economics,
+        "issues": issues,
     }

@@ -1,0 +1,320 @@
+{
+  "apdo_version": "1.1.1",
+  "commit": "bcc1fe6c5f58486366477092140179873732c20a",
+  "dataset": "nyu-mll/glue mrpc train (train-00000-of-00001.parquet)",
+  "dataset_examples": 3668,
+  "dataset_sha256": "61fd41301e0e244b0420c4350a170c8e7cf64740335fc875a4af2d79af0df0af",
+  "dataset_total_unpadded_tokens": 200569,
+  "efficient_training_earlystop": {
+    "adoption_decision": "retained_early_stopped",
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "budget": {
+      "actual_validation_cost_s": null,
+      "budget_s": null,
+      "exhausted": false,
+      "overrun_s": null,
+      "predicted_validation_cost_s": null,
+      "reserved_validation_s": 0.0,
+      "validation_reservation_error_s": null
+    },
+    "candidate_profitability": null,
+    "early_stop": {
+      "estimated_remaining_cost_s": 975.8230564349421,
+      "explanation": "Training-aware baseline diagnostics indicate a compute-bound workload (data wait 0.2%, max plausible loader speedup 0.3% < 5.0% min_improvement); stopping further multi-worker search and retaining the baseline configuration.",
+      "incurred_cost_s": 54.3148649999639,
+      "is_heuristic": true,
+      "max_plausible_gross_savings_s": 0.07206812230033482,
+      "reason": "compute_bound_diagnostic",
+      "should_stop": true
+    },
+    "economically_preferred_config": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "lifecycle_projection": {
+      "baseline": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 64 measured batches to 229 epoch batches (27.9% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.2794759825327511,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 229,
+        "fixed_setup_s": 0.417215399997076,
+        "is_projected": true,
+        "measured_batches": 64,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 1922039808,
+        "planned_epochs": 2,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 37.91242560464207,
+        "projected_full_epoch_throughput": 96.64609936564557,
+        "projected_horizon_duration_s": 76.24206660928121,
+        "projected_subsequent_epoch_s": 37.91242560464207,
+        "shutdown_s": 4.499976057559252e-06,
+        "steady_batch_s": 0.16555451093745432,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.0004380999889690429
+      },
+      "candidate": {
+        "assumptions": [
+          "Projected full-epoch duration scales steady per-batch time from 64 measured batches to 229 epoch batches (27.9% window coverage); this is a model projection, not an empirical full-epoch measurement.",
+          "Subsequent epochs are modeled equal to the first epoch excluding fixed loader construction and cleanup."
+        ],
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "coverage_ratio": 0.2794759825327511,
+        "evidence": "projected_from_capped_window",
+        "expected_batches": 229,
+        "fixed_setup_s": 0.417215399997076,
+        "is_projected": true,
+        "measured_batches": 64,
+        "measured_epochs": 1,
+        "memory_retained_bytes": 1922039808,
+        "planned_epochs": 2,
+        "planned_sessions": 1,
+        "projected_first_epoch_s": 37.91242560464207,
+        "projected_full_epoch_throughput": 96.64609936564557,
+        "projected_horizon_duration_s": 76.24206660928121,
+        "projected_subsequent_epoch_s": 37.91242560464207,
+        "shutdown_s": 4.499976057559252e-06,
+        "steady_batch_s": 0.16555451093745432,
+        "worker_pids_persisted": null,
+        "worker_startup_s": 0.0004380999889690429
+      },
+      "coverage_ratio": 0.2794759825327511,
+      "horizon_epochs": 2,
+      "horizon_sessions": 1,
+      "horizon_user_declared": true,
+      "is_projected": true,
+      "projected_first_epoch_savings_s": 0.0,
+      "projected_horizon_savings_s": 0.0,
+      "projected_relative_speedup": 0.0,
+      "representativeness": {
+        "coverage_ratio": 0.2794759825327511,
+        "issues": [
+          "low_epoch_coverage"
+        ],
+        "latency_drift_ratio": 0.969123141871234,
+        "low_coverage": true,
+        "ranking_inversion": false,
+        "representative_for_economics": false,
+        "startup_dominated": false,
+        "window_type": "capped_known_length",
+        "worker_reuse_unmeasured": false
+      }
+    },
+    "measured_candidates": 1,
+    "planned_pairs": 0,
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 11.013166999997338,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -54.31498530000681,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -54.31498530000681,
+      "optimistic_net_savings_s": -54.31498530000681,
+      "optimization_cost_s": 54.31498530000681,
+      "optimized_epoch_s": 11.013166999997338,
+      "optimized_future_duration_s": null,
+      "planned_epochs": 2,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "end_to_end_training",
+      "status": "not_profitable",
+      "validation_status": "not_needed"
+    },
+    "pruned_candidates": 5,
+    "recommendation_policy": "profitable",
+    "reported_duration_s": 54.315,
+    "search_candidate": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "sign_test_p": null,
+    "total_trials": 2,
+    "valid_pairs": 0,
+    "validated_config": null,
+    "validation_status": "not_needed",
+    "wall_s": 54.315,
+    "warnings": [
+      "Training mode executes the explicit training_step_factory. The factory owns model, optimizer, loss, and environment reset behavior for every trial.",
+      "Selection uses total-trial amortized throughput, including loader construction, worker startup, epoch transitions, and cleanup.",
+      "selection_metric='amortized' is running on a capped window of 64/229 batches (27.9% of a full epoch); worker startup cost is over-weighted relative to a full epoch. Use max_batches=None or mode='training' when evaluating full-epoch GPU-overlapped workloads.",
+      "Efficient search uses baseline diagnostics, conservative multi-worker pruning, and dynamic validation budget reservation; any non-baseline recommendation still requires fresh independent validation.",
+      "Early stop (compute_bound_diagnostic): Training-aware baseline diagnostics indicate a compute-bound workload (data wait 0.2%, max plausible loader speedup 0.3% < 5.0% min_improvement); stopping further multi-worker search and retaining the baseline configuration.",
+      "Only one configuration completed successfully; no comparative search recommendation could be made."
+    ],
+    "workload_diagnostic": {
+      "classification": "compute_bound",
+      "confidence": "high",
+      "data_wait_fraction": 0.001987012912869829,
+      "diagnostic_overhead_s": 6.140000186860561e-05,
+      "limitations": [
+        "Workload classification is a heuristic diagnostic based on observed step timings without per-batch CUDA synchronization; it is not a formal bound or independent statistical conclusion."
+      ],
+      "max_plausible_speedup_fraction": 0.0032826477870779754,
+      "scope": "end_to_end_training",
+      "signals": [
+        "lifecycle startup+shutdown accounts for 0.0% of trial wall",
+        "p95/median batch latency ratio is 1.18x",
+        "data-wait fraction of training step wall is 0.2%",
+        "host-to-device transfer fraction is 0.1%",
+        "coherent low data wait, low transfer share, low startup share, and no severe tail stalls"
+      ],
+      "startup_fraction": 4.600453396030017e-05,
+      "tail_stall_ratio": 1.1825687824043971,
+      "transfer_fraction": 0.001284894355055567
+    }
+  },
+  "independent_training_2ep": {
+    "manual_nw2_slowdown_s": 21.1179,
+    "nw0_retained": {
+      "epochs": [
+        {
+          "batch_fetch_mean_ms": 0.699,
+          "batch_fetch_median_ms": 0.597,
+          "batch_fetch_p95_ms": 1.006,
+          "data_wait_total_s": 0.1725,
+          "dataloader_throughput_samples_s": 21244.36,
+          "epoch": 0,
+          "epoch_duration_s": 43.4403,
+          "optimizer_steps": 229,
+          "padded_tokens": 288960,
+          "samples": 3664,
+          "training_throughput_samples_s": 84.35,
+          "unpadded_tokens": 200380,
+          "worker_shutdown_s": 0.156,
+          "worker_startup_s": 0.0131
+        },
+        {
+          "batch_fetch_mean_ms": 0.551,
+          "batch_fetch_median_ms": 0.522,
+          "batch_fetch_p95_ms": 0.747,
+          "data_wait_total_s": 0.1263,
+          "dataloader_throughput_samples_s": 29006.96,
+          "epoch": 1,
+          "epoch_duration_s": 41.2496,
+          "optimizer_steps": 229,
+          "padded_tokens": 287728,
+          "samples": 3664,
+          "training_throughput_samples_s": 88.83,
+          "unpadded_tokens": 200377,
+          "worker_shutdown_s": 0.1495,
+          "worker_startup_s": 0.0007
+        }
+      ],
+      "final_loss": 0.251866,
+      "full_training_duration_s": 84.849,
+      "loader_final_cleanup_s": 0.1581,
+      "mean_batch_fetch_ms": 0.625,
+      "mean_epoch_duration_s": 42.3449,
+      "mean_worker_shutdown_s": 0.1527,
+      "mean_worker_startup_s": 0.0069,
+      "overall_dataloader_throughput_samples_s": 24524.77,
+      "overall_training_throughput_samples_s": 86.37,
+      "resources": {
+        "gpu_utilization_pct_mean": 93.12,
+        "gpu_utilization_pct_median": 96.0,
+        "gpu_utilization_samples": 76,
+        "mean_cpu_rss_mb": 1412.39,
+        "peak_cpu_rss_mb": 1427.12,
+        "peak_gpu_allocated_mb": 2375.57,
+        "peak_gpu_reserved_mb": 2880.0
+      },
+      "total_optimizer_steps": 458,
+      "total_padded_tokens": 576688,
+      "total_samples": 7328,
+      "total_unpadded_tokens": 400757
+    },
+    "nw2_manual": {
+      "epochs": [
+        {
+          "batch_fetch_mean_ms": 0.866,
+          "batch_fetch_median_ms": 0.848,
+          "batch_fetch_p95_ms": 1.172,
+          "data_wait_total_s": 13.765,
+          "dataloader_throughput_samples_s": 266.18,
+          "epoch": 0,
+          "epoch_duration_s": 55.0896,
+          "optimizer_steps": 229,
+          "padded_tokens": 288960,
+          "samples": 3664,
+          "training_throughput_samples_s": 66.51,
+          "unpadded_tokens": 200380,
+          "worker_shutdown_s": 0.1568,
+          "worker_startup_s": 13.5677
+        },
+        {
+          "batch_fetch_mean_ms": 0.878,
+          "batch_fetch_median_ms": 0.832,
+          "batch_fetch_p95_ms": 1.302,
+          "data_wait_total_s": 7.5806,
+          "dataloader_throughput_samples_s": 483.34,
+          "epoch": 1,
+          "epoch_duration_s": 50.7474,
+          "optimizer_steps": 229,
+          "padded_tokens": 287728,
+          "samples": 3664,
+          "training_throughput_samples_s": 72.2,
+          "unpadded_tokens": 200377,
+          "worker_shutdown_s": 0.1382,
+          "worker_startup_s": 7.3805
+        }
+      ],
+      "final_loss": 0.251446,
+      "full_training_duration_s": 105.9669,
+      "loader_final_cleanup_s": 0.129,
+      "mean_batch_fetch_ms": 0.872,
+      "mean_epoch_duration_s": 52.9185,
+      "mean_worker_shutdown_s": 0.1475,
+      "mean_worker_startup_s": 10.4741,
+      "overall_dataloader_throughput_samples_s": 343.3,
+      "overall_training_throughput_samples_s": 69.15,
+      "resources": {
+        "gpu_utilization_pct_mean": 78.02,
+        "gpu_utilization_pct_median": 95.0,
+        "gpu_utilization_samples": 96,
+        "mean_cpu_rss_mb": 2135.0,
+        "peak_cpu_rss_mb": 2427.89,
+        "peak_gpu_allocated_mb": 2376.76,
+        "peak_gpu_reserved_mb": 2774.0
+      },
+      "total_optimizer_steps": 458,
+      "total_padded_tokens": 576688,
+      "total_samples": 7328,
+      "total_unpadded_tokens": 400757
+    }
+  },
+  "license": "Apache-2.0",
+  "project": "Project B - huggingface/accelerate (Real GLUE MRPC, bert-base-cased)"
+}

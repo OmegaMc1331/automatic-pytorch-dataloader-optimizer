@@ -1,0 +1,96 @@
+{
+  "apdo_version": "1.1.1",
+  "controlled_budget_60s": {
+    "actual_validation_cost_s": 31.67071679997025,
+    "budget_overrun_s": 0.0,
+    "predicted_validation_cost_s": 37.59704021055589,
+    "valid_pairs": 8,
+    "validation_reservation_error_s": -5.926323410585638,
+    "validation_status": "confirmed",
+    "wall_s": 52.0751
+  },
+  "controlled_capped_profitable": {
+    "adoption_decision": "retained_insufficient_economic_data",
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "representativeness": {
+      "coverage_ratio": 0.125,
+      "issues": [
+        "low_epoch_coverage",
+        "startup_dominated_window"
+      ],
+      "latency_drift_ratio": null,
+      "low_coverage": true,
+      "ranking_inversion": false,
+      "representative_for_economics": false,
+      "startup_dominated": true,
+      "window_type": "capped_known_length",
+      "worker_reuse_unmeasured": false
+    },
+    "validation_status": "confirmed"
+  },
+  "controlled_profitable_adoption": {
+    "adoption_decision": "adopted",
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "profitability": {
+      "adoption_benefit_s": 174.46085043831408,
+      "assumptions": [
+        "Only one full epoch was measured; subsequent epochs are assumed to cost the same as the first, excluding fixed setup and cleanup."
+      ],
+      "baseline_epoch_s": 4.403640928756613,
+      "baseline_future_duration_s": 176.14563715026452,
+      "break_even_epochs": 12.518869749125061,
+      "break_even_min_epochs": 13,
+      "break_even_sessions": 0.3129702805119088,
+      "conservative_net_savings_s": 100.21147684044556,
+      "economic_uncertainty": "low",
+      "gross_future_savings_s": 174.46085043831408,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "conditional_single_epoch",
+      "net_savings_s": 119.85978913828876,
+      "optimistic_net_savings_s": 141.4748993044055,
+      "optimization_cost_s": 54.60106130002532,
+      "optimized_epoch_s": 0.04211966779876093,
+      "optimized_future_duration_s": 1.6847867119504372,
+      "paired_statistics": {
+        "aggregate_duration_ratio": 104.55070419349695,
+        "diff_of_medians_s": 168.1463645521726,
+        "is_projected_epoch": false,
+        "mean_paired_diff_s": 174.46085043831408,
+        "median_paired_diff_s": 168.12938830198254,
+        "median_relative_improvement_percent": 12132.793208510648,
+        "pair_count": 8
+      },
+      "planned_epochs": 40,
+      "planned_sessions": 1,
+      "reason": "modeled lifecycle savings exceed the optimization cost over the planned horizon",
+      "saved_per_epoch_s": 4.361521260957852,
+      "scope": "loader",
+      "status": "profitable",
+      "validation_status": "confirmed"
+    },
+    "representativeness": {
+      "coverage_ratio": 1.0,
+      "issues": [],
+      "latency_drift_ratio": 0.9677226059974643,
+      "low_coverage": false,
+      "ranking_inversion": false,
+      "representative_for_economics": true,
+      "startup_dominated": false,
+      "window_type": "full_epoch",
+      "worker_reuse_unmeasured": false
+    },
+    "valid_pairs": 8,
+    "validation_status": "confirmed",
+    "wall_s": 54.6059
+  }
+}

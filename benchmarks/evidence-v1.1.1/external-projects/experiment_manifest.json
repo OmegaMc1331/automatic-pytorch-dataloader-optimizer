@@ -1,0 +1,93 @@
+{
+  "apdo_version": "1.1.1",
+  "preregistered_before_execution": true,
+  "hardware": {
+    "cpu": "Intel Core i5-12500H",
+    "ram_gb": 16,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "os": "Windows 11"
+  },
+  "software": {
+    "python": "3.14.5",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.1+cu130",
+    "transformers": "5.14.1",
+    "accelerate": "1.16.0",
+    "lightning": "2.6.6",
+    "blas_env": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "comparison_groups": [
+    "original_configuration",
+    "simple_manual_configuration",
+    "apdo_v1.0.0_archived_baseline",
+    "apdo_v1.1.0_archived_baseline",
+    "apdo_v1.1.1_candidate"
+  ],
+  "environmental_interruption_rules": "All raw observations are retained; no runs are silently discarded. Contention anomalies are documented explicitly alongside paired statistics.",
+  "projects": {
+    "project_c_timeseries": {
+      "repository": "https://github.com/thuml/Time-Series-Library",
+      "commit": "4e938a1767106324dd753b2a44832bf870a0252e",
+      "license": "MIT",
+      "dataset": "ETTm1.csv",
+      "dataset_sha256": "6ce1759b1a18e3328421d5d75fadcb316c449fcd7cec32820c8dafda71986c9e",
+      "model": "DLinear",
+      "batch_size": 32,
+      "optimizer": "Adam(lr=1e-4)",
+      "seed": 42,
+      "primary_profitable_adoption_horizon_epochs": 25,
+      "short_rejection_horizon_epochs": 3,
+      "budget_sweep_s": [60, 120, 180, 300],
+      "independent_training_pairs": 3,
+      "acceptance_criteria": {
+        "gate_11_positive_profitable_adoption": "search_strategy='efficient', recommendation_policy='profitable', planned_epochs=25 confirms (valid_pairs >= 8, p < 0.05) AND adopts num_workers=0 AND independent 25-epoch paired GPU training yields observed net_savings > 0.",
+        "short_horizon_conservative_rejection": "planned_epochs=3 confirms candidate and retains baseline (retained_unprofitable).",
+        "budget_120s_target": "Evaluated honestly without weakening validation_rounds or statistical gates."
+      }
+    },
+    "project_a_cv": {
+      "repository": "https://github.com/kuangliu/pytorch-cifar",
+      "commit": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+      "license": "MIT",
+      "dataset": "CIFAR-10 (torchvision)",
+      "model": "ResNet18",
+      "batch_size": 128,
+      "optimizer": "SGD(lr=0.1, momentum=0.9, weight_decay=5e-4)",
+      "seed": 42,
+      "independent_training_pairs": 2,
+      "independent_training_epochs": 3,
+      "acceptance_criteria": {
+        "gate_12_resnet18_safe_behavior": "Capped64 loader-only with profitable policy detects ranking_inversion / low_coverage and retains baseline nw=2; explicit dataloader_factory enables mode='training'; independent 3-epoch GPU training confirms nw=2 avoids historical nw=0 regression."
+      }
+    },
+    "project_b_nlp": {
+      "repository": "https://github.com/huggingface/accelerate",
+      "commit": "bcc1fe6c5f58486366477092140179873732c20a",
+      "license": "Apache-2.0",
+      "dataset": "nyu-mll/glue mrpc train (train-00000-of-00001.parquet, 3668 pairs)",
+      "dataset_sha256": "61fd41301e0e244b0420c4350a170c8e7cf64740335fc875a4af2d79af0df0af",
+      "model": "bert-base-cased",
+      "batch_size": 16,
+      "optimizer": "AdamW(lr=2e-5)",
+      "seed": 42,
+      "acceptance_criteria": {
+        "real_glue_mrpc_diagnostic": "Training-aware diagnostic runs on real 3668-example GLUE MRPC with dynamic padding and token accounting; safely retains baseline nw=0."
+      }
+    },
+    "project_d_lightning": {
+      "repository": "https://github.com/Lightning-AI/pytorch-lightning",
+      "commit": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+      "license": "Apache-2.0",
+      "dataset": "MNIST (55000/5000 split, seed=42)",
+      "batch_size": 32,
+      "seed": 42,
+      "acceptance_criteria": {
+        "lightning_safe_retention_and_fit": "optimize_datamodule with efficient + profitable safely retains nw=0; independent Trainer.fit (2 epochs) confirms nw=0 avoids historical nw=2 regression."
+      }
+    }
+  }
+}

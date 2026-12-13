@@ -296,8 +296,13 @@ class OptimizationResult:
             if validation.statistical_p_value is not None
             else "n/a"
         )
-        if validation.confirmed:
+        if validation.confirmed and self.best_config != self.initial_config:
             improvement = f"validated gain: {gain_text} ({interval_text})"
+        elif validation.confirmed:
+            improvement = (
+                f"validated candidate gain: {gain_text} ({interval_text}) "
+                f"[not adopted: {self.adoption_decision}; initial configuration retained]"
+            )
         else:
             improvement = "no confirmed gain; initial configuration retained"
 
