@@ -22,6 +22,7 @@ from apdo.config import (
     BENCHMARK_PROTOCOL_VERSION,
     CACHE_POLICIES,
     MAX_BENCHMARK_EPOCHS,
+    RECOMMENDATION_POLICIES,
     SELECTION_METRICS,
     TIMING_PROFILES,
     VALIDATION_POLICIES,
@@ -37,6 +38,11 @@ from apdo.errors import (
     DistributedError,
     DistributedFatalError,
     DistributedTrialSpecError,
+)
+from apdo.lifecycle import (
+    assess_representativeness,
+    compare_lifecycle_projections,
+    project_measurement_lifecycle,
 )
 from apdo.loader import initial_loader_config
 from apdo.metrics import MetricsSummary
@@ -56,7 +62,13 @@ from apdo.order import RoundOrder, balanced_orders
 from apdo.profitability import ProfitabilityEstimate, estimate_profitability
 from apdo.report import OptimizationResult
 from apdo.resources import EnvironmentInfo, available_cpu_count, collect_environment
-from apdo.search import SearchTrace, build_search_trace
+from apdo.search import (
+    SearchCandidate,
+    SearchTrace,
+    build_search_trace,
+    make_pruned_candidate,
+    should_prune_multiworker_family,
+)
 from apdo.validation import (
     ValidationObservation,
     ValidationResult,
@@ -64,7 +76,7 @@ from apdo.validation import (
 )
 
 from .collectives import all_gather_object, broadcast_object
-from .context import DistributedContext, bootstrap_context, resolve_context
+from .context import DistributedContext, bootstrap_context, device_metadata, resolve_context
 from .contract import (
     callable_contract,
     contract_differences,
@@ -138,6 +150,7 @@ def optimize_distributed(
     sample_count_fn: Callable[[Any], int] | None = None,
     allow_experimental_training: bool = False,
     progress: ProgressCallback | None = None,
+    recommendation_policy: str = "performance",
 ) -> OptimizationResult:
     """Optimize a loader collectively on a user-owned single-node process group.
 
@@ -184,6 +197,7 @@ def optimize_distributed(
             cache_identity_context=cache_identity_context,
             allow_experimental_training=allow_experimental_training,
             progress=progress,
+            recommendation_policy=recommendation_policy,
         ),
     )
     context = _consensus_stage(
@@ -265,6 +279,7 @@ def optimize_distributed(
             cache_identity_context=cache_identity_context,
             cache_directory=cache_directory,
             sample_count_fn=sample_count_fn,
+            recommendation_policy=recommendation_policy,
         ),
     )
 
@@ -307,6 +322,7 @@ def optimize_distributed(
             cache_policy=cache_policy,
             cache_key=cache_key,
             experimental_training=allow_experimental_training,
+            recommendation_policy=recommendation_policy,
         )
 
     preflight, settings, experiment_id = _contract_consensus(
@@ -350,31 +366,127 @@ def optimize_distributed(
             cache_policy,
         ),
     )
-    _emit(progress, f"Distributed search stage one: {len(stage_one_configs)} candidates")
+    pruned_candidates: list[SearchCandidate] = []
+    global_timings: dict[LoaderConfig, dict[str, Any]] = {}
+    resource_summaries: dict[LoaderConfig, dict[str, Any]] = {}
 
-    stage_one, diagnostics = _run_search_stage(
-        context,
-        template,
-        plan,
-        stage_one_configs,
-        phase="search_workers",
-        warmup_runs=warmup_runs,
-        rounds=resolved_rounds,
-        epochs=search_epochs,
-        training=False,
-        training_step_factory=None,
-        max_ram_bytes=_max_ram_bytes(max_ram_gb),
-        timing_profile=timing_profile,
-        selection_metric=selection_metric,
-        seed=seed,
-        experiment_id=experiment_id,
-        fingerprint_fn=sample_fingerprint_fn,
-        collect_comparability=comparability_policy != "off",
-        comparability_policy=comparability_policy,
-        budget=budget,
-        budget_category="search",
-        progress=progress,
-    )
+    if (
+        search_strategy == "efficient"
+        and not (cache_policy == "revalidate" and cached_config is not None)
+        and len(stage_one_configs) > 2
+    ):
+        anchor_configs, remaining_stage_one = _coordinator_value(
+            context,
+            lambda: _split_efficient_anchors(stage_one_configs, initial_config),
+        )
+        _emit(progress, f"Distributed efficient search anchors: {len(anchor_configs)} candidates")
+        stage_one_a, diagnostics, timings_a, res_a = _run_search_stage(
+            context,
+            template,
+            plan,
+            anchor_configs,
+            phase="search_workers",
+            warmup_runs=warmup_runs,
+            rounds=resolved_rounds,
+            epochs=search_epochs,
+            training=False,
+            training_step_factory=None,
+            max_ram_bytes=_max_ram_bytes(max_ram_gb),
+            timing_profile=timing_profile,
+            selection_metric=selection_metric,
+            seed=seed,
+            experiment_id=experiment_id,
+            fingerprint_fn=sample_fingerprint_fn,
+            collect_comparability=comparability_policy != "off",
+            comparability_policy=comparability_policy,
+            budget=budget,
+            budget_category="search",
+            progress=progress,
+        )
+        global_timings.update(timings_a)
+        resource_summaries.update(res_a)
+        to_measure, pruned_stage_one = _coordinator_value(
+            context,
+            lambda: _screen_distributed_workers(
+                stage_one_a.measurements,
+                remaining_stage_one,
+                global_timings=global_timings,
+                selection_metric=selection_metric,
+                expected_batches=plan.expected_batches * context.world_size
+                if plan.expected_batches
+                else None,
+                planned_epochs=planned_epochs,
+                planned_sessions=planned_sessions,
+                budget=budget,
+                initial_config=initial_config,
+                validation_rounds=effective_validation_rounds,
+                warmup_runs=warmup_runs,
+                validation_enabled=validation,
+            ),
+        )
+        pruned_candidates.extend(pruned_stage_one)
+        if to_measure:
+            _emit(progress, f"Distributed efficient search scan: {len(to_measure)} candidates")
+            stage_one_b, diag_b, timings_b, res_b = _run_search_stage(
+                context,
+                template,
+                plan,
+                to_measure,
+                phase="search_workers",
+                warmup_runs=warmup_runs,
+                rounds=resolved_rounds,
+                epochs=search_epochs,
+                training=False,
+                training_step_factory=None,
+                max_ram_bytes=_max_ram_bytes(max_ram_gb),
+                timing_profile=timing_profile,
+                selection_metric=selection_metric,
+                seed=seed,
+                experiment_id=experiment_id,
+                fingerprint_fn=sample_fingerprint_fn,
+                collect_comparability=comparability_policy != "off",
+                comparability_policy=comparability_policy,
+                budget=budget,
+                budget_category="search",
+                progress=progress,
+            )
+            diagnostics.update(diag_b)
+            global_timings.update(timings_b)
+            resource_summaries.update(res_b)
+            stage_one = StageResult(
+                stage_one_a.measurements + stage_one_b.measurements,
+                stage_one_a.orders + stage_one_b.orders,
+                stage_one_a.budget_exhausted or stage_one_b.budget_exhausted,
+            )
+        else:
+            stage_one = stage_one_a
+    else:
+        _emit(progress, f"Distributed search stage one: {len(stage_one_configs)} candidates")
+        stage_one, diagnostics, timings_1, res_1 = _run_search_stage(
+            context,
+            template,
+            plan,
+            stage_one_configs,
+            phase="search_workers",
+            warmup_runs=warmup_runs,
+            rounds=resolved_rounds,
+            epochs=search_epochs,
+            training=False,
+            training_step_factory=None,
+            max_ram_bytes=_max_ram_bytes(max_ram_gb),
+            timing_profile=timing_profile,
+            selection_metric=selection_metric,
+            seed=seed,
+            experiment_id=experiment_id,
+            fingerprint_fn=sample_fingerprint_fn,
+            collect_comparability=comparability_policy != "off",
+            comparability_policy=comparability_policy,
+            budget=budget,
+            budget_category="search",
+            progress=progress,
+        )
+        global_timings.update(timings_1)
+        resource_summaries.update(res_1)
     stages: list[tuple[str, StageResult]] = [("worker_scan", stage_one)]
     stage_rounds: list[int] = [resolved_rounds]
     search_measurements = list(stage_one.measurements)
@@ -383,21 +495,27 @@ def optimize_distributed(
         stage_two = StageResult((), (), False)
         stage_two_diagnostics: dict[LoaderConfig, tuple[dict[str, Any], ...]] = {}
     else:
-        stage_two_configs = _coordinator_value(
+        stage_two_configs, pruned_stage_two = _coordinator_value(
             context,
-            lambda: _stage_two_candidates(
+            lambda: _stage_two_plan(
                 stage_one.measurements,
                 _pin_options(context.device),
                 selection_metric,
                 search_strategy,
+                budget=budget,
+                initial_config=initial_config,
+                validation_rounds=effective_validation_rounds,
+                warmup_runs=warmup_runs,
+                validation_enabled=validation,
             ),
         )
+        pruned_candidates.extend(pruned_stage_two)
         if not stage_two_configs:
             stage_two = StageResult((), (), stage_one.budget_exhausted)
             stage_two_diagnostics = {}
         else:
             _emit(progress, f"Distributed search stage two: {len(stage_two_configs)} candidates")
-            stage_two, stage_two_diagnostics = _run_search_stage(
+            stage_two, stage_two_diagnostics, timings_2, res_2 = _run_search_stage(
                 context,
                 template,
                 plan,
@@ -420,6 +538,8 @@ def optimize_distributed(
                 budget_category="search",
                 progress=progress,
             )
+            global_timings.update(timings_2)
+            resource_summaries.update(res_2)
         stages.append(("flag_sweep", stage_two))
         stage_rounds.append(resolved_rounds)
         search_measurements.extend(stage_two.measurements)
@@ -445,7 +565,7 @@ def optimize_distributed(
             ),
         )
         _emit(progress, f"Distributed training finalists: {len(training_configs)} candidates")
-        training_stage, training_diagnostics = _run_search_stage(
+        training_stage, training_diagnostics, timings_tr, res_tr = _run_search_stage(
             context,
             template,
             plan,
@@ -471,6 +591,8 @@ def optimize_distributed(
         stages.append(("training_finalists", training_stage))
         stage_rounds.append(training_rounds or 2)
         diagnostics.update(training_diagnostics)
+        global_timings.update(timings_tr)
+        resource_summaries.update(res_tr)
         selection = _select_configuration(training_stage.measurements, selection_metric)
         candidate_measurements = training_stage.measurements
         baseline_measurement = _measurement_for(training_stage.measurements, initial_config)
@@ -485,6 +607,8 @@ def optimize_distributed(
         context,
         budget,
         baseline_measurement,
+        baseline_config=initial_config,
+        candidate_config=selection.selected.config,
         validation_rounds=effective_validation_rounds,
         warmup_runs=warmup_runs,
         enabled=validation and selection.selected.config != initial_config,
@@ -515,14 +639,69 @@ def optimize_distributed(
         validation_reserved=validation_reserved,
         progress=progress,
     )
+    global_duration = _global_duration(context, started)
+    global_expected_batches = (
+        plan.expected_batches * context.world_size if plan.expected_batches else None
+    )
+    base_proj = project_measurement_lifecycle(
+        baseline_measurement,
+        expected_batches=global_expected_batches,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    cand_proj = project_measurement_lifecycle(
+        selection.selected,
+        expected_batches=global_expected_batches,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    representativeness = assess_representativeness(
+        baseline_measurement,
+        selection.selected,
+        expected_batches=global_expected_batches,
+        full_epoch=plan.full_epoch,
+        planned_epochs=planned_epochs,
+        baseline_projection=base_proj,
+        candidate_projection=cand_proj,
+    )
+    lifecycle_projection_payload = compare_lifecycle_projections(
+        base_proj,
+        cand_proj,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
+    if lifecycle_projection_payload is not None:
+        lifecycle_projection_payload["representativeness"] = representativeness
+    else:
+        lifecycle_projection_payload = {"representativeness": representativeness}
+
+    candidate_prof = _profitability(
+        baseline_measurement.summary,
+        selection.selected.summary,
+        validation_result,
+        optimization_cost_s=global_duration,
+        best_is_baseline=selection.selected.config == initial_config,
+        epochs=validation_epochs,
+        mode=mode,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
     final_decision = _share_final_decision(
         context,
         initial_config=initial_config,
         selection=selection,
         validation=validation_result,
+        recommendation_policy=recommendation_policy,
+        candidate_profitability=candidate_prof,
+        representativeness=representativeness,
+        candidate_resource_exceeded=bool(
+            selection.selected.memory is not None and selection.selected.memory.limit_exceeded
+        ),
     )
     best_config = final_decision["best_config"]
     validation_result = final_decision["validation"]
+    adoption_decision = str(final_decision["adoption_decision"])
+    economically_preferred_config = final_decision["economically_preferred_config"]
     if not context.is_coordinator:
         selection = replace(
             selection,
@@ -532,6 +711,17 @@ def optimize_distributed(
     best_measurement = _measurement_for(candidate_measurements, best_config)
     fastest_measurement = _measurement_for(candidate_measurements, selection.fastest.config)
     final_reason = final_decision["final_reason"]
+    adopted_profitability = _profitability(
+        baseline_measurement.summary,
+        best_measurement.summary,
+        validation_result,
+        optimization_cost_s=global_duration,
+        best_is_baseline=best_config == initial_config,
+        epochs=validation_epochs,
+        mode=mode,
+        planned_epochs=planned_epochs,
+        planned_sessions=planned_sessions,
+    )
     warnings = _warnings(
         initial_config=initial_config,
         selection=selection,
@@ -558,6 +748,16 @@ def optimize_distributed(
         cache_config=cached_config,
         selection_metric=selection_metric,
         stage_planned_rounds=stage_rounds,
+        pruned_candidates=pruned_candidates,
+        expected_batches=global_expected_batches,
+    )
+    economic_accounting = _distributed_economic_accounting(
+        context=context,
+        profitability=adopted_profitability,
+        candidate_profitability=candidate_prof,
+        optimization_wall_time_s=global_duration,
+        adoption_decision=adoption_decision,
+        recommendation_policy=recommendation_policy,
     )
     distributed_payload = {
         "protocol_version": DISTRIBUTED_PROTOCOL_VERSION,
@@ -570,6 +770,8 @@ def optimize_distributed(
         "local_rank": context.local_rank,
         "device": str(context.device),
         "device_identity": context.device_identity,
+        "device_identity_by_rank": preflight["device_identity_by_rank"],
+        "device_metadata_by_rank": preflight.get("device_metadata_by_rank", []),
         "host_fingerprint": context.host_fingerprint,
         "single_node": bool(preflight["single_node_verified"]),
         "single_node_verified": bool(preflight["single_node_verified"]),
@@ -584,6 +786,31 @@ def optimize_distributed(
         "expected_batches": template.expected_batches,
         "max_total_workers": max_total_workers,
         "workers_per_rank_limit": worker_cap,
+        "total_dataloader_workers": best_config.num_workers * context.world_size,
+        "global_measurement": {
+            "baseline": global_timings.get(initial_config),
+            "recommended": global_timings.get(best_config),
+            "by_config": {cfg.describe(): dict(timing) for cfg, timing in global_timings.items()},
+        },
+        "resource_accounting": {
+            "baseline": resource_summaries.get(initial_config),
+            "recommended": resource_summaries.get(best_config),
+            "by_config": {
+                cfg.describe(): dict(summary) for cfg, summary in resource_summaries.items()
+            },
+            "constraints": {
+                "max_total_workers": {
+                    "limit": max_total_workers,
+                    "per_rank_limit": worker_cap,
+                    "enforcement": "enforceable_pre_search",
+                },
+                "max_ram_gb": {
+                    "limit": max_ram_gb,
+                    "enforcement": "advisory_sampled_per_rank",
+                },
+            },
+        },
+        "economic_accounting": economic_accounting,
         "rank_diagnostics": {
             config.describe(): [dict(item) for item in items]
             for config, items in diagnostics.items()
@@ -622,7 +849,6 @@ def optimize_distributed(
         search_trace=search_trace,
     )
     budget_state = _budget_state(context, budget, budget_payload)
-    global_duration = _global_duration(context, started)
     result = OptimizationResult(
         best_config=best_config,
         fastest_config=fastest_measurement.config,
@@ -648,19 +874,14 @@ def optimize_distributed(
         budget_exhausted=bool(budget_state.get("exhausted", False)),
         budget=budget_state,
         search_trace=search_trace,
-        profitability=_profitability(
-            baseline_measurement.summary,
-            best_measurement.summary,
-            validation_result,
-            optimization_cost_s=global_duration,
-            best_is_baseline=best_config == initial_config,
-            epochs=resolved_epochs,
-            mode=mode,
-            planned_epochs=planned_epochs,
-            planned_sessions=planned_sessions,
-        ),
+        profitability=adopted_profitability,
         cache=cache_payload,
         distributed=distributed_payload,
+        recommendation_policy=recommendation_policy,
+        adoption_decision=adoption_decision,
+        economically_preferred_config=economically_preferred_config,
+        candidate_profitability=candidate_prof,
+        lifecycle_projection=lifecycle_projection_payload,
     )
     return result
 
@@ -776,6 +997,7 @@ def _local_contract(
     cache_identity_context: Mapping[str, Any] | None,
     cache_directory: str | None,
     sample_count_fn: Callable[[Any], int] | None,
+    recommendation_policy: str = "performance",
 ) -> dict[str, Any]:
     return {
         "distributed_protocol": DISTRIBUTED_PROTOCOL_VERSION,
@@ -815,6 +1037,7 @@ def _local_contract(
             "cache_policy": cache_policy,
             "cache_key": cache_key,
             "cache_directory": str(cache_directory) if cache_directory is not None else None,
+            "recommendation_policy": recommendation_policy,
         },
         "initial_config": initial_config.to_dict(),
         "dataset": {
@@ -927,6 +1150,7 @@ def _contract_consensus(
         "local_rank": context.local_rank,
         "host_fingerprint": context.host_fingerprint,
         "device_identity": context.device_identity,
+        "device_metadata": device_metadata(context.device),
         "cpu_count": available_cpu_count(),
         "contract": local_contract,
     }
@@ -989,6 +1213,7 @@ def _validate_arguments(
     cache_identity_context: Mapping[str, Any] | None,
     allow_experimental_training: bool,
     progress: ProgressCallback | None,
+    recommendation_policy: str = "performance",
 ) -> None:
     if not isinstance(dataloader, DataLoader):
         raise ConfigurationError("distributed optimization requires a torch DataLoader")
@@ -1040,12 +1265,12 @@ def _validate_arguments(
         not isinstance(time_budget_s, float | int) or time_budget_s <= 0
     ):
         raise ConfigurationError("time_budget_s must be positive or None")
-    if search_strategy not in ("grid", "adaptive"):
+    if search_strategy not in ("grid", "adaptive", "efficient"):
         raise ConfigurationError(
-            "distributed mode supports search_strategy='grid' or 'adaptive' only; "
-            "single-node efficient search and profitability policies are not supported "
-            "in distributed mode"
+            "distributed mode supports search_strategy='grid', 'adaptive', or 'efficient'"
         )
+    if recommendation_policy not in RECOMMENDATION_POLICIES:
+        raise ConfigurationError(f"recommendation_policy must be one of {RECOMMENDATION_POLICIES}")
     _check_positive(planned_epochs, "planned_epochs")
     _check_positive(planned_sessions, "planned_sessions")
     validate_cache_policy(cache_policy)
@@ -1130,6 +1355,12 @@ def _preflight_states(
         "local_rank_by_rank": local_ranks,
         "device_identity_by_rank": [
             str(item) if item is not None else None for item in device_identities
+        ],
+        "device_metadata_by_rank": [
+            dict(state["device_metadata"])
+            if isinstance(state.get("device_metadata"), Mapping)
+            else {"device": None, "name": None, "total_memory_bytes": None, "identity": None}
+            for state in states
         ],
         "device_identity_verified": device_identity_verified,
         "single_node_verified": len(host_fingerprints) == 1,
@@ -1286,6 +1517,156 @@ def _stage_one_candidates(
     return list(configs)
 
 
+def _split_efficient_anchors(
+    stage_one_configs: Sequence[LoaderConfig],
+    initial_config: LoaderConfig,
+) -> tuple[list[LoaderConfig], list[LoaderConfig]]:
+    anchors: list[LoaderConfig] = []
+    for cfg in stage_one_configs:
+        if (cfg == initial_config or cfg.num_workers == 0) and cfg not in anchors:
+            anchors.append(cfg)
+    for cfg in stage_one_configs:
+        if cfg.num_workers > 0 and cfg not in anchors:
+            anchors.append(cfg)
+            break
+    remaining = [cfg for cfg in stage_one_configs if cfg not in anchors]
+    return anchors, remaining
+
+
+def _screen_distributed_workers(
+    anchor_measurements: Sequence[ConfigMeasurement],
+    remaining: Sequence[LoaderConfig],
+    *,
+    global_timings: Mapping[LoaderConfig, Mapping[str, Any]],
+    selection_metric: str,
+    expected_batches: int | None,
+    planned_epochs: int | None,
+    planned_sessions: int,
+    budget: BudgetController | None,
+    initial_config: LoaderConfig,
+    validation_rounds: int,
+    warmup_runs: int,
+    validation_enabled: bool,
+) -> tuple[list[LoaderConfig], list[SearchCandidate]]:
+    if not remaining:
+        return [], []
+    imbalances = [
+        float(t["rank_imbalance_ratio"])
+        for t in global_timings.values()
+        if t.get("rank_imbalance_ratio") is not None
+    ]
+    severe_imbalance = any(ratio >= 1.5 for ratio in imbalances)
+    prune_multi = False
+    prune_detail = ""
+    if not severe_imbalance:
+        prune_multi, prune_detail = should_prune_multiworker_family(
+            anchor_measurements,
+            selection_metric=selection_metric,
+            expected_batches=expected_batches,
+            planned_epochs=planned_epochs,
+            planned_sessions=planned_sessions,
+        )
+    to_measure: list[LoaderConfig] = []
+    pruned: list[SearchCandidate] = []
+    for cfg in remaining:
+        if prune_multi and cfg.num_workers > 1:
+            pruned.append(
+                make_pruned_candidate(
+                    cfg,
+                    phase="search_workers",
+                    pruning_reason="dominated_with_margin",
+                    detail=prune_detail,
+                    selection_metric=selection_metric,
+                    estimated_cost_s=(
+                        budget.estimate_trial_cost(cfg) if budget is not None else None
+                    ),
+                )
+            )
+            continue
+        if (
+            budget is not None
+            and budget.budget_s is not None
+            and validation_enabled
+            and cfg != initial_config
+        ):
+            val_est = budget.estimate_pair_validation_cost(
+                initial_config,
+                cfg,
+                validation_rounds=validation_rounds,
+                warmup_runs=warmup_runs,
+            )
+            trial_est = budget.estimate_trial_cost(cfg) or budget.estimated_next_trial_s or 0.0
+            remaining_s = budget.remaining_s or 0.0
+            if val_est > 0.0 and remaining_s < (val_est + trial_est):
+                pruned.append(
+                    make_pruned_candidate(
+                        cfg,
+                        phase="search_workers",
+                        pruning_reason="insufficient_budget",
+                        detail=(
+                            "remaining global budget reserved for independent validation "
+                            f"({val_est:.2f} s estimated)"
+                        ),
+                        selection_metric=selection_metric,
+                        estimated_cost_s=trial_est,
+                    )
+                )
+                continue
+        to_measure.append(cfg)
+    return to_measure, pruned
+
+
+def _stage_two_plan(
+    measurements: Sequence[ConfigMeasurement],
+    pin_options: Sequence[bool],
+    selection_metric: str,
+    search_strategy: str,
+    *,
+    budget: BudgetController | None,
+    initial_config: LoaderConfig,
+    validation_rounds: int,
+    warmup_runs: int,
+    validation_enabled: bool,
+) -> tuple[list[LoaderConfig], list[SearchCandidate]]:
+    candidates = _stage_two_candidates(measurements, pin_options, selection_metric, search_strategy)
+    if search_strategy != "efficient":
+        return candidates, []
+    measured_set = {m.config for m in measurements}
+    candidates = [cfg for cfg in candidates if cfg not in measured_set]
+    if not candidates:
+        return [], []
+    if budget is None or budget.budget_s is None or not validation_enabled:
+        return candidates, []
+    selected: list[LoaderConfig] = []
+    pruned: list[SearchCandidate] = []
+    for cfg in candidates:
+        val_est = budget.estimate_pair_validation_cost(
+            initial_config,
+            cfg,
+            validation_rounds=validation_rounds,
+            warmup_runs=warmup_runs,
+        )
+        trial_est = budget.estimate_trial_cost(cfg) or budget.estimated_next_trial_s or 0.0
+        remaining_s = budget.remaining_s or 0.0
+        if val_est > 0.0 and remaining_s < (val_est + trial_est):
+            pruned.append(
+                make_pruned_candidate(
+                    cfg,
+                    phase="search_flags",
+                    pruning_reason="insufficient_budget",
+                    detail=(
+                        "remaining global budget reserved for independent validation "
+                        f"({val_est:.2f} s estimated)"
+                    ),
+                    selection_metric=selection_metric,
+                    estimated_cost_s=trial_est,
+                )
+            )
+            continue
+        selected.append(cfg)
+    return selected, pruned
+
+
 def _stage_two_candidates(
     measurements: Sequence[ConfigMeasurement],
     pin_options: Sequence[bool],
@@ -1295,9 +1676,58 @@ def _stage_two_candidates(
     finalist_workers = _finalist_workers(
         measurements,
         selection_metric,
-        limit=1 if search_strategy == "adaptive" else 2,
+        limit=1 if search_strategy in {"adaptive", "efficient"} else 2,
     )
     return _flag_configs(finalist_workers, pin_options)
+
+
+def _distributed_economic_accounting(
+    *,
+    context: DistributedContext,
+    profitability: ProfitabilityEstimate,
+    candidate_profitability: ProfitabilityEstimate,
+    optimization_wall_time_s: float,
+    adoption_decision: str,
+    recommendation_policy: str,
+) -> dict[str, Any]:
+    is_gpu = context.backend == "nccl" or context.device.type == "cuda"
+    world = context.world_size
+    gross_wall = profitability.gross_future_savings_s
+    net_wall = profitability.net_savings_s
+    cand_gross_wall = candidate_profitability.gross_future_savings_s
+    cand_net_wall = candidate_profitability.net_savings_s
+    allocated_gpu_opt = optimization_wall_time_s * world if is_gpu else None
+    allocated_gpu_gross = (gross_wall * world) if (is_gpu and gross_wall is not None) else None
+    allocated_gpu_net = (net_wall * world) if (is_gpu and net_wall is not None) else None
+    return {
+        "recommendation_policy": recommendation_policy,
+        "adoption_decision": adoption_decision,
+        "world_size": world,
+        "scope": profitability.scope,
+        "wall_clock": {
+            "optimization_wall_time_s": optimization_wall_time_s,
+            "gross_wall_clock_savings_s": gross_wall,
+            "net_wall_clock_savings_s": net_wall,
+            "conservative_net_wall_clock_savings_s": profitability.conservative_net_savings_s,
+            "counterfactual_candidate_gross_savings_s": cand_gross_wall,
+            "counterfactual_candidate_net_savings_s": cand_net_wall,
+            "note": (
+                "Wall-clock savings subtract total optimization wall time once; "
+                "optimization time is never multiplied by world_size for wall-clock economics."
+            ),
+        },
+        "gpu_resource_time": {
+            "available": is_gpu,
+            "allocated_gpu_seconds_optimization": allocated_gpu_opt,
+            "allocated_gpu_seconds_gross_savings": allocated_gpu_gross,
+            "allocated_gpu_seconds_net_savings": allocated_gpu_net,
+            "caveat": (
+                "Allocated GPU-seconds equal wall-clock duration multiplied by reserved "
+                "GPU count (world_size). They measure reserved device allocation time, "
+                "not active GPU compute utilization or financial cost."
+            ),
+        },
+    }
 
 
 def _share_final_decision(
@@ -1306,17 +1736,106 @@ def _share_final_decision(
     initial_config: LoaderConfig,
     selection: Any,
     validation: ValidationResult,
+    recommendation_policy: str = "performance",
+    candidate_profitability: ProfitabilityEstimate | None = None,
+    representativeness: Mapping[str, Any] | None = None,
+    candidate_resource_exceeded: bool = False,
 ) -> dict[str, Any]:
     def factory() -> dict[str, Any]:
-        best_config = (
-            selection.selected.config if validation.status == "confirmed" else initial_config
-        )
+        cand_config = selection.selected.config
+        if cand_config == initial_config:
+            best_config = initial_config
+            adoption_decision = "retained_baseline_selected"
+            econ_preferred: LoaderConfig | None = initial_config
+            reason = _final_reason(initial_config, selection, validation)
+        elif validation.status != "confirmed":
+            best_config = initial_config
+            adoption_decision = "retained_not_confirmed"
+            econ_preferred = None
+            reason = _final_reason(initial_config, selection, validation)
+        elif recommendation_policy == "profitable":
+            rep_ok = (
+                bool(representativeness.get("representative_for_economics", False))
+                if representativeness is not None
+                else False
+            )
+            if candidate_resource_exceeded:
+                best_config = initial_config
+                adoption_decision = "retained_resource_constraint"
+                econ_preferred = initial_config
+                reason = (
+                    f"{validation.reason} However, the validated candidate exceeded a "
+                    "resource limit, so the initial configuration is retained under "
+                    "recommendation_policy='profitable'."
+                )
+            elif not rep_ok:
+                best_config = initial_config
+                adoption_decision = "retained_insufficient_economic_data"
+                econ_preferred = None
+                issues = (
+                    list(representativeness.get("issues", ()))
+                    if representativeness is not None
+                    else []
+                )
+                reason = (
+                    f"{validation.reason} However, the measured window is not representative "
+                    f"for full-epoch economic adoption ({', '.join(issues) or 'capped window'}); "
+                    "the initial configuration is retained under "
+                    "recommendation_policy='profitable'."
+                )
+            elif (
+                candidate_profitability is not None
+                and candidate_profitability.status == "profitable"
+                and (candidate_profitability.conservative_net_savings_s or 0.0) > 0.0
+            ):
+                best_config = cand_config
+                adoption_decision = "adopted"
+                econ_preferred = cand_config
+                reason = (
+                    f"{validation.reason} Projected conservative net wall-clock savings "
+                    f"({candidate_profitability.conservative_net_savings_s:.2f} s) are positive "
+                    "over the declared horizon; the validated candidate is adopted."
+                )
+            elif candidate_profitability is not None and candidate_profitability.status in {
+                "not_profitable",
+                "uncertain",
+            }:
+                best_config = initial_config
+                adoption_decision = "retained_unprofitable"
+                econ_preferred = initial_config
+                reason = (
+                    f"{validation.reason} However, projected distributed profitability is "
+                    f"{candidate_profitability.status} ({candidate_profitability.reason}); "
+                    "the initial configuration is retained under "
+                    "recommendation_policy='profitable'."
+                )
+            else:
+                best_config = initial_config
+                adoption_decision = "retained_insufficient_economic_data"
+                econ_preferred = None
+                reason = (
+                    f"{validation.reason} However, sufficient global economic data is "
+                    "unavailable to verify net profitability; the initial configuration is "
+                    "retained under recommendation_policy='profitable'."
+                )
+        else:
+            best_config = cand_config
+            adoption_decision = "adopted"
+            econ_preferred = (
+                cand_config
+                if candidate_profitability is not None
+                and candidate_profitability.status == "profitable"
+                else None
+            )
+            reason = _final_reason(initial_config, selection, validation)
         return {
             "best_config": best_config,
-            "selected_config": selection.selected.config,
+            "selected_config": cand_config,
             "fastest_config": selection.fastest.config,
             "validation": validation,
-            "final_reason": _final_reason(initial_config, selection, validation),
+            "final_reason": reason,
+            "adoption_decision": adoption_decision,
+            "economically_preferred_config": econ_preferred,
         }
 
     payload = _coordinated_decision(context, "final decision", factory)
@@ -1324,7 +1843,15 @@ def _share_final_decision(
         raise DistributedCoordinatorError(
             "coordinator did not provide the final distributed decision"
         )
-    required = ("best_config", "selected_config", "fastest_config", "validation", "final_reason")
+    required = (
+        "best_config",
+        "selected_config",
+        "fastest_config",
+        "validation",
+        "final_reason",
+        "adoption_decision",
+        "economically_preferred_config",
+    )
     missing = [key for key in required if key not in payload]
     if missing:
         raise DistributedCoordinatorError(
@@ -1483,11 +2010,18 @@ def _run_search_stage(
     budget: BudgetController | None,
     budget_category: str,
     progress: ProgressCallback | None,
-) -> tuple[StageResult, dict[LoaderConfig, tuple[dict[str, Any], ...]]]:
+) -> tuple[
+    StageResult,
+    dict[LoaderConfig, tuple[dict[str, Any], ...]],
+    dict[LoaderConfig, dict[str, Any]],
+    dict[LoaderConfig, dict[str, Any]],
+]:
     active = list(configs)
     trials: dict[LoaderConfig, list[GlobalTrial]] = {}
     failures: dict[LoaderConfig, ConfigMeasurement] = {}
     diagnostics: dict[LoaderConfig, tuple[dict[str, Any], ...]] = {}
+    global_timings: dict[LoaderConfig, dict[str, Any]] = {}
+    resource_summaries: dict[LoaderConfig, dict[str, Any]] = {}
     orders: list[RoundOrder] = []
     budget_exhausted = False
     warmup_orders = _share_orders(
@@ -1635,6 +2169,10 @@ def _run_search_stage(
             diagnostics[config] = trial.rank_diagnostics
             if trial.measurement.succeeded:
                 trials.setdefault(config, []).append(trial)
+                if trial.global_timing:
+                    global_timings[config] = trial.global_timing
+                if trial.resource_summary:
+                    resource_summaries[config] = trial.resource_summary
             else:
                 failures[config] = trial.measurement
                 active.remove(config)
@@ -1680,6 +2218,8 @@ def _run_search_stage(
     return (
         StageResult(tuple(measurements), tuple(orders), budget_exhausted),
         diagnostics,
+        global_timings,
+        resource_summaries,
     )
 
 
@@ -1725,7 +2265,10 @@ def _run_global_trial(
         raise DistributedError("coordinator did not provide a valid global trial duration")
     duration = float(shared_elapsed)
     if context.is_coordinator and budget is not None:
-        budget.note_trial(duration, budget_category)
+        budget.note_trial(duration, budget_category, config=spec.config)
+        budget.category_elapsed_s[budget_category] = (
+            budget.category_elapsed_s.get(budget_category, 0.0) + duration
+        )
     return aggregate_trial(
         context,
         tuple(collected),
@@ -1772,6 +2315,8 @@ def _reserve_validation(
     budget: BudgetController | None,
     baseline: ConfigMeasurement,
     *,
+    baseline_config: LoaderConfig | None = None,
+    candidate_config: LoaderConfig | None = None,
     validation_rounds: int,
     warmup_runs: int,
     enabled: bool,
@@ -1781,14 +2326,22 @@ def _reserve_validation(
             return {"reserved": True, "budget": {}}
         if not enabled:
             return {"reserved": True, "budget": budget.to_dict()}
-        per_trial_s = budget.estimated_next_trial_s or (
-            baseline.summary.median_total_elapsed_s if baseline.summary is not None else None
-        )
-        amount = estimate_validation_budget(
-            per_trial_s,
-            validation_rounds=validation_rounds,
-            warmup_runs=warmup_runs,
-        )
+        if baseline_config is not None and candidate_config is not None:
+            amount = budget.estimate_pair_validation_cost(
+                baseline_config,
+                candidate_config,
+                validation_rounds=validation_rounds,
+                warmup_runs=warmup_runs,
+            )
+        else:
+            per_trial_s = budget.estimated_next_trial_s or (
+                baseline.summary.median_total_elapsed_s if baseline.summary is not None else None
+            )
+            amount = estimate_validation_budget(
+                per_trial_s,
+                validation_rounds=validation_rounds,
+                warmup_runs=warmup_runs,
+            )
         reserved = budget.reserve_validation(amount)
         return {"reserved": reserved, "budget": budget.to_dict()}
 

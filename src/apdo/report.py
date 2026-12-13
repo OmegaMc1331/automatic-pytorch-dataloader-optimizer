@@ -264,6 +264,7 @@ class OptimizationResult:
             planned_sessions=planned_sessions,
             scope="end_to_end_training" if training else "loader",
             paired_observations=paired_observations,
+            distributed=self.distributed is not None,
         )
 
     def summary(self) -> str:
@@ -313,16 +314,38 @@ class OptimizationResult:
             f"  selection metric: {selection_label} ({selected_value_text})",
         ]
         if self.distributed is not None:
+            dist_data = self.distributed
             lines.extend(
                 [
-                    f"  distributed: {self.distributed.get('backend')} "
-                    f"world_size={self.distributed.get('world_size')} "
-                    f"local_world_size={self.distributed.get('local_world_size')}",
-                    f"  local samples/rank: {self.distributed.get('local_samples')}; "
-                    f"local batches/rank: {self.distributed.get('expected_batches')}; "
+                    f"  distributed: {dist_data.get('backend')} "
+                    f"world_size={dist_data.get('world_size')} "
+                    f"local_world_size={dist_data.get('local_world_size')} "
+                    f"total_workers={dist_data.get('total_dataloader_workers')}",
+                    f"  local samples/rank: {dist_data.get('local_samples')}; "
+                    f"local batches/rank: {dist_data.get('expected_batches')}; "
                     f"global metrics: sum samples / coordinator collective wall time",
                 ]
             )
+            gm = dist_data.get("global_measurement")
+            if isinstance(gm, Mapping) and isinstance(gm.get("recommended"), Mapping):
+                rec_gm = gm["recommended"]
+                imb = rec_gm.get("rank_imbalance_ratio")
+                imb_text = f"{imb:.2f}x" if isinstance(imb, (int, float)) else "n/a"
+                lines.append(
+                    f"  critical path: fastest={rec_gm.get('fastest_rank_s', 0.0):.3f} s, "
+                    f"slowest={rec_gm.get('slowest_rank_s', 0.0):.3f} s, "
+                    f"imbalance={imb_text}"
+                )
+            econ_acc = dist_data.get("economic_accounting")
+            if isinstance(econ_acc, Mapping):
+                gpu_rt = econ_acc.get("gpu_resource_time")
+                if isinstance(gpu_rt, Mapping) and gpu_rt.get("available"):
+                    opt_gpu_s = gpu_rt.get("allocated_gpu_seconds_optimization")
+                    if isinstance(opt_gpu_s, (int, float)):
+                        lines.append(
+                            f"  allocated GPU-time (optimization): {opt_gpu_s:.2f} GPU-s "
+                            f"(reserved device time, not active compute)"
+                        )
         lines.extend(
             [
                 "",
@@ -1210,6 +1233,9 @@ requires no network access. Throughput is {escape(throughput_label)} in
             ("Local samples per rank", str(data.get("local_samples", "unknown"))),
             ("Local batches per rank", str(data.get("expected_batches", "unknown"))),
             ("Workers per rank limit", str(data.get("workers_per_rank_limit", "unknown"))),
+            ("Total DataLoader workers", str(data.get("total_dataloader_workers", "unknown"))),
+            ("Max total workers limit", str(data.get("max_total_workers", "unlimited"))),
+            ("Device identities by rank", str(data.get("device_identity_by_rank", "unknown"))),
             ("Comparability policy", str(data.get("comparability_policy", "off"))),
             ("Comparability status", comparability_status),
             ("Sample fingerprints", "yes" if data.get("sample_fingerprint") else "no"),
@@ -1219,6 +1245,63 @@ requires no network access. Throughput is {escape(throughput_label)} in
                 "yes" if data.get("validation_reserved") else "no",
             ),
         ]
+        gm = data.get("global_measurement")
+        if isinstance(gm, Mapping) and isinstance(gm.get("recommended"), Mapping):
+            rec = gm["recommended"]
+            imb = rec.get("rank_imbalance_ratio")
+            rows.extend(
+                [
+                    (
+                        "Fastest / slowest rank (recommended)",
+                        f"{rec.get('fastest_rank_s', 0.0):.4f} s / "
+                        f"{rec.get('slowest_rank_s', 0.0):.4f} s",
+                    ),
+                    (
+                        "Rank imbalance ratio",
+                        f"{imb:.3f}x" if isinstance(imb, (int, float)) else "n/a",
+                    ),
+                    (
+                        "Coordination overhead (recommended)",
+                        f"{rec.get('coordination_overhead_s', 0.0):.4f} s",
+                    ),
+                ]
+            )
+        ra = data.get("resource_accounting")
+        if isinstance(ra, Mapping) and isinstance(ra.get("recommended"), Mapping):
+            rec_res = ra["recommended"]
+            cpu_mem = rec_res.get("cpu_memory")
+            if isinstance(cpu_mem, Mapping):
+                agg_rss = cpu_mem.get("aggregate_rank_rss_upper_bound_bytes")
+                agg_pss = cpu_mem.get("aggregate_rank_pss_bytes")
+                if agg_rss is not None:
+                    rows.append(
+                        (
+                            "Aggregate rank RSS (upper bound)",
+                            f"{agg_rss / (1024**2):.1f} MiB (shared pages may double-count)",
+                        )
+                    )
+                if agg_pss is not None:
+                    rows.append(("Aggregate rank PSS", f"{agg_pss / (1024**2):.1f} MiB"))
+            gpu_mem = rec_res.get("gpu_memory")
+            if isinstance(gpu_mem, Mapping) and gpu_mem.get("max_peak_allocated_bytes") is not None:
+                rows.append(
+                    (
+                        "Max per-device peak GPU allocated",
+                        f"{gpu_mem['max_peak_allocated_bytes'] / (1024**2):.1f} MiB",
+                    )
+                )
+        econ = data.get("economic_accounting")
+        if isinstance(econ, Mapping):
+            gpu_rt = econ.get("gpu_resource_time")
+            if isinstance(gpu_rt, Mapping) and gpu_rt.get("available"):
+                opt_gpu = gpu_rt.get("allocated_gpu_seconds_optimization")
+                if isinstance(opt_gpu, (int, float)):
+                    rows.append(
+                        (
+                            "Allocated GPU-seconds (optimization)",
+                            f"{opt_gpu:.2f} GPU-s (reserved device time, not active compute)",
+                        )
+                    )
         rows_html = "\n".join(
             f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>" for label, value in rows
         )

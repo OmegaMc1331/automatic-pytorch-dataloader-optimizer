@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import torch
@@ -18,7 +18,7 @@ from apdo.comparability import ComparabilityResult, compare_measurements
 from apdo.config import LoaderConfig
 from apdo.errors import DistributedTrainingError, DistributedTrialSpecError
 from apdo.metrics import CycleMetrics, PassMetrics, summarize_passes
-from apdo.resources import MemorySnapshot
+from apdo.resources import MemorySnapshot, cuda_memory_snapshot, process_pss_bytes
 
 from .context import DistributedContext
 from .protocol import DISTRIBUTED_PROTOCOL_VERSION, TrialSpec
@@ -53,6 +53,11 @@ class LocalTrialResult:
     completed_epochs: int = 0
     expected_samples: int | None = None
     expected_total_samples: int | None = None
+    process_pss_bytes: int | None = None
+    gpu_memory: dict[str, Any] | None = None
+    device_identity: str | None = None
+    worker_pids_by_cycle: tuple[tuple[int, ...], ...] = ()
+    worker_pids_persisted: bool | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -63,9 +68,12 @@ class LocalTrialResult:
             "failure_class": self.failure_class,
             "pass": self.pass_metrics.to_dict() if self.pass_metrics is not None else None,
             "memory": self.memory.to_dict(),
+            "process_pss_bytes": self.process_pss_bytes,
             "cold_start_s": self.cold_start_s,
             "gpu_peak_bytes": self.gpu_peak_bytes,
+            "gpu_memory": dict(self.gpu_memory) if self.gpu_memory is not None else None,
             "gpu_transfer_active": self.gpu_transfer_active,
+            "device_identity": self.device_identity,
             "duration_s": self.duration_s,
             "sample_accounting": dict(self.sample_accounting),
             "trial_id": self.trial_id,
@@ -82,6 +90,8 @@ class LocalTrialResult:
             "completed_epochs": self.completed_epochs,
             "expected_samples": self.expected_samples,
             "expected_total_samples": self.expected_total_samples,
+            "worker_pids_by_cycle": [list(pids) for pids in self.worker_pids_by_cycle],
+            "worker_pids_persisted": self.worker_pids_persisted,
         }
 
 
@@ -90,6 +100,8 @@ class GlobalTrial:
     measurement: ConfigMeasurement
     rank_diagnostics: tuple[dict[str, Any], ...]
     local_results: tuple[LocalTrialResult, ...] = ()
+    global_timing: dict[str, Any] = field(default_factory=dict)
+    resource_summary: dict[str, Any] = field(default_factory=dict)
 
 
 def run_local_trial(
@@ -138,6 +150,18 @@ def run_local_trial(
         error_type, error_message = execution.error or (None, None)
         if error_message is not None:
             error_message = error_message[:4096]
+        worker_pids_by_cycle = (
+            tuple(tuple(cycle.worker_pids) for cycle in execution.pass_metrics.cycles)
+            if execution.pass_metrics is not None
+            else ()
+        )
+        pids_persisted = _check_worker_pids_persisted(config, worker_pids_by_cycle)
+        gpu_snapshot = cuda_memory_snapshot(device)
+        if gpu_snapshot is not None and execution.gpu_peak_bytes is not None:
+            gpu_snapshot["peak_allocated_bytes"] = max(
+                int(gpu_snapshot.get("peak_allocated_bytes") or 0),
+                int(execution.gpu_peak_bytes),
+            )
         return LocalTrialResult(
             rank=template.context.rank,
             ok=error_type is None and execution.pass_metrics is not None,
@@ -169,6 +193,11 @@ def run_local_trial(
             completed_epochs=(len(execution.pass_metrics.cycles) if execution.pass_metrics else 0),
             expected_samples=spec.expected_samples_per_rank if spec is not None else None,
             expected_total_samples=spec.expected_total_samples if spec is not None else None,
+            process_pss_bytes=process_pss_bytes(),
+            gpu_memory=gpu_snapshot,
+            device_identity=template.context.device_identity,
+            worker_pids_by_cycle=worker_pids_by_cycle,
+            worker_pids_persisted=pids_persisted,
         )
     except KeyboardInterrupt:
         raise
@@ -386,6 +415,19 @@ def aggregate_trial(
         peak_system_used_bytes=memory.peak_system_used_bytes,
         peak_gpu_memory_bytes=gpu_peak,
     )
+    global_timing = _compute_global_timing(
+        ordered,
+        passes,
+        config=config,
+        epochs=epochs,
+        global_elapsed_s=float(global_pass.total_elapsed_s or 0.0),
+    )
+    resource_summary = _compute_resource_summary(
+        ordered,
+        config=config,
+        context=context,
+        merged_memory=memory,
+    )
     return GlobalTrial(
         measurement=ConfigMeasurement(
             config=config,
@@ -403,6 +445,8 @@ def aggregate_trial(
         ),
         rank_diagnostics=diagnostics,
         local_results=tuple(ordered),
+        global_timing=global_timing,
+        resource_summary=resource_summary,
     )
 
 
@@ -857,3 +901,152 @@ def _max_optional(values: list[Any]) -> Any:
 def _min_optional(values: list[Any]) -> Any:
     present = [value for value in values if value is not None]
     return min(present) if present else None
+
+
+def _check_worker_pids_persisted(
+    config: LoaderConfig,
+    pids_by_cycle: tuple[tuple[int, ...], ...],
+) -> bool | None:
+    if not config.persistent_workers or config.num_workers <= 0 or len(pids_by_cycle) < 2:
+        return None
+    non_empty = [set(pids) for pids in pids_by_cycle if pids]
+    if len(non_empty) < 2:
+        return None
+    first = non_empty[0]
+    return all(current == first for current in non_empty[1:])
+
+
+def _compute_global_timing(
+    ordered: list[LocalTrialResult],
+    passes: list[PassMetrics],
+    *,
+    config: LoaderConfig,
+    epochs: int,
+    global_elapsed_s: float,
+) -> dict[str, Any]:
+    rank_durations = [
+        float(item.total_elapsed_s if item.total_elapsed_s is not None else item.steady_elapsed_s)
+        for item in passes
+    ]
+    fastest = min(rank_durations) if rank_durations else 0.0
+    slowest = max(rank_durations) if rank_durations else 0.0
+    mean_rank = sum(rank_durations) / len(rank_durations) if rank_durations else 0.0
+    variance = (
+        sum((d - mean_rank) ** 2 for d in rank_durations) / len(rank_durations)
+        if rank_durations
+        else 0.0
+    )
+    imbalance_ratio = (slowest / fastest) if fastest > 0.0 else None
+    coordination_overhead = max(0.0, global_elapsed_s - slowest)
+    per_rank_throughput = [
+        {
+            "rank": local.rank,
+            "local_elapsed_s": dur,
+            "samples": local.actual_samples,
+            "throughput_samples_s": (local.actual_samples / dur if dur > 0.0 else 0.0),
+            "data_wait_s": p.data_wait_s,
+            "startup_s": p.startup_s,
+            "worker_shutdown_s": p.worker_shutdown_s,
+            "worker_pids_persisted": local.worker_pids_persisted,
+        }
+        for local, p, dur in zip(ordered, passes, rank_durations, strict=True)
+    ]
+    persisted_flags = [local.worker_pids_persisted for local in ordered]
+    persistent_verified: bool | None = None
+    if config.persistent_workers and config.num_workers > 0 and epochs >= 2:
+        if all(flag is True for flag in persisted_flags):
+            persistent_verified = True
+        elif any(flag is False for flag in persisted_flags):
+            persistent_verified = False
+    return {
+        "global_elapsed_s": global_elapsed_s,
+        "fastest_rank_s": fastest,
+        "slowest_rank_s": slowest,
+        "mean_rank_s": mean_rank,
+        "rank_duration_variance_s2": variance,
+        "rank_imbalance_ratio": imbalance_ratio,
+        "coordination_overhead_s": coordination_overhead,
+        "exposed_data_wait_s": _max_optional([p.data_wait_s for p in passes]),
+        "persistent_workers_verified": persistent_verified,
+        "per_rank": per_rank_throughput,
+    }
+
+
+def _compute_resource_summary(
+    ordered: list[LocalTrialResult],
+    *,
+    config: LoaderConfig,
+    context: DistributedContext,
+    merged_memory: MemorySnapshot | None,
+) -> dict[str, Any]:
+    total_workers = int(config.num_workers) * int(context.world_size)
+    rss_by_rank = {str(local.rank): local.memory.peak_process_rss_bytes for local in ordered}
+    rss_values = [v for v in rss_by_rank.values() if v is not None]
+    pss_by_rank = {str(local.rank): local.process_pss_bytes for local in ordered}
+    pss_values = [v for v in pss_by_rank.values() if v is not None]
+    gpu_by_rank: dict[str, dict[str, Any]] = {}
+    for local in ordered:
+        if local.gpu_memory is not None:
+            entry = dict(local.gpu_memory)
+            entry["device_identity"] = local.device_identity
+            gpu_by_rank[str(local.rank)] = entry
+    gpu_summary: dict[str, Any] | None = None
+    if gpu_by_rank:
+        peak_allocs = [
+            int(v["peak_allocated_bytes"])
+            for v in gpu_by_rank.values()
+            if v.get("peak_allocated_bytes") is not None
+        ]
+        peak_res = [
+            int(v["peak_reserved_bytes"])
+            for v in gpu_by_rank.values()
+            if v.get("peak_reserved_bytes") is not None
+        ]
+        gpu_summary = {
+            "per_rank": gpu_by_rank,
+            "max_peak_allocated_bytes": max(peak_allocs) if peak_allocs else None,
+            "aggregate_peak_allocated_bytes": sum(peak_allocs) if peak_allocs else None,
+            "max_peak_reserved_bytes": max(peak_res) if peak_res else None,
+            "aggregate_peak_reserved_bytes": sum(peak_res) if peak_res else None,
+            "limitation": (
+                "PyTorch CUDA allocator metrics reflect tensor memory managed by the "
+                "caching allocator per device; max across ranks is reported so an average "
+                "cannot mask a rank near OOM."
+            ),
+        }
+    worker_pids_by_rank = {
+        str(local.rank): [list(pids) for pids in local.worker_pids_by_cycle] for local in ordered
+    }
+    return {
+        "workers_per_rank": int(config.num_workers),
+        "world_size": int(context.world_size),
+        "total_dataloader_workers": total_workers,
+        "cpu_memory": {
+            "per_rank_peak_rss_bytes": rss_by_rank,
+            "max_rank_peak_rss_bytes": max(rss_values) if rss_values else None,
+            "aggregate_rank_rss_upper_bound_bytes": (
+                sum(rss_values) if len(rss_values) == len(ordered) else None
+            ),
+            "per_rank_pss_bytes": pss_by_rank if pss_values else None,
+            "aggregate_rank_pss_bytes": (
+                sum(pss_values) if len(pss_values) == len(ordered) else None
+            ),
+            "pss_method": "/proc/self/smaps_rollup" if pss_values else None,
+            "peak_host_system_used_bytes": (
+                merged_memory.peak_system_used_bytes if merged_memory is not None else None
+            ),
+            "baseline_available_bytes": (
+                merged_memory.baseline_available_bytes if merged_memory is not None else None
+            ),
+            "limit_bytes": merged_memory.limit_bytes if merged_memory is not None else None,
+            "limit_exceeded": (
+                merged_memory.limit_exceeded if merged_memory is not None else False
+            ),
+            "rss_caveat": (
+                "Summing per-rank RSS is an upper bound because copy-on-write and shared "
+                "pages may be counted multiple times across processes."
+            ),
+        },
+        "gpu_memory": gpu_summary,
+        "worker_pids_by_rank": worker_pids_by_rank,
+    }

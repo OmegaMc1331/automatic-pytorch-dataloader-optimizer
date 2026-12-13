@@ -1,0 +1,253 @@
+{
+  "captured_at_utc": "2026-12-13T19:52:27.653070+00:00",
+  "backend": "gloo",
+  "world_size": 2,
+  "planned_runs": 20,
+  "completed_runs": 20,
+  "failures": 0,
+  "all_groups_usable_after": true,
+  "mean_duration_s": 17.592,
+  "max_duration_s": 23.8247,
+  "runs": [
+    {
+      "run_index": 0,
+      "duration_s": 20.5909,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 1,
+      "duration_s": 21.0414,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 2,
+      "duration_s": 20.82,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 3,
+      "duration_s": 17.8177,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 4,
+      "duration_s": 14.6175,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 5,
+      "duration_s": 15.0959,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 6,
+      "duration_s": 15.0206,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 7,
+      "duration_s": 17.8659,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 8,
+      "duration_s": 17.4307,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 9,
+      "duration_s": 15.7124,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 10,
+      "duration_s": 15.9595,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 11,
+      "duration_s": 15.878,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 12,
+      "duration_s": 14.683,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 13,
+      "duration_s": 14.5099,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 14,
+      "duration_s": 14.5613,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 15,
+      "duration_s": 17.905,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 16,
+      "duration_s": 19.6861,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 17,
+      "duration_s": 17.6236,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 18,
+      "duration_s": 23.8247,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    },
+    {
+      "run_index": 19,
+      "duration_s": 21.1964,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "protocol_version": "1.6",
+      "group_usable_after": true
+    }
+  ]
+}

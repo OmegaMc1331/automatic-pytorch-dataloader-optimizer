@@ -136,10 +136,18 @@ def resolve_context(
             raise DistributedTopologyError(
                 "NCCL is not supported on Windows; use the gloo backend with CPU devices"
             )
+        if hasattr(dist, "is_nccl_available") and not dist.is_nccl_available():
+            raise DistributedTopologyError("the nccl backend is unavailable in this PyTorch build")
         if resolved_device.type != "cuda":
             raise DistributedTopologyError("the nccl backend requires a CUDA device for each rank")
         if not torch.cuda.is_available():
             raise DistributedTopologyError("the nccl backend requires CUDA, which is unavailable")
+        device_count = torch.cuda.device_count()
+        if resolved_device.index is None or not 0 <= resolved_device.index < device_count:
+            raise DistributedTopologyError(
+                f"CUDA device index {resolved_device.index} is unavailable; "
+                f"device_count={device_count}"
+            )
 
     return DistributedContext(
         backend=resolved_backend,
@@ -180,9 +188,40 @@ def _device_identity(device: torch.device) -> str | None:
     except Exception:
         return None
     identifier = getattr(properties, "uuid", None)
-    if identifier is None:
-        return None
-    return str(identifier)
+    if identifier is not None:
+        return str(identifier)
+    pci_bus = getattr(properties, "pci_bus_id", None)
+    if pci_bus is not None:
+        pci_domain = getattr(properties, "pci_domain_id", 0)
+        pci_dev = getattr(properties, "pci_device_id", 0)
+        return f"pci:{pci_domain:04x}:{pci_bus:02x}:{pci_dev:02x}"
+    return None
+
+
+def device_metadata(device: torch.device) -> dict[str, Any]:
+    if device.type == "cpu":
+        return {"device": "cpu", "name": "cpu", "total_memory_bytes": None, "identity": "cpu"}
+    if device.type != "cuda" or device.index is None:
+        return {
+            "device": str(device),
+            "name": None,
+            "total_memory_bytes": None,
+            "identity": _device_identity(device),
+        }
+    name: str | None = None
+    total_memory: int | None = None
+    try:
+        props = torch.cuda.get_device_properties(device.index)
+        name = str(props.name)
+        total_memory = int(props.total_memory)
+    except Exception:
+        pass
+    return {
+        "device": str(device),
+        "name": name,
+        "total_memory_bytes": total_memory,
+        "identity": _device_identity(device),
+    }
 
 
 def _resolve_device(
@@ -191,22 +230,38 @@ def _resolve_device(
     local_rank: int,
 ) -> torch.device:
     if isinstance(device, str) and device.strip().lower() == "auto":
-        return torch.device(f"cuda:{local_rank}" if backend == "nccl" else "cpu")
+        if backend != "nccl":
+            return torch.device("cpu")
+        if not torch.cuda.is_available():
+            raise DistributedTopologyError("the nccl backend requires CUDA, which is unavailable")
+        device_count = torch.cuda.device_count()
+        if device_count <= 0:
+            raise DistributedTopologyError(
+                "the nccl backend requires at least one visible CUDA GPU"
+            )
+        if device_count == 1 and os.environ.get("CUDA_VISIBLE_DEVICES", "").strip():
+            return torch.device("cuda:0")
+        if local_rank < 0 or local_rank >= device_count:
+            raise DistributedTopologyError(
+                f"CUDA device index {local_rank} is unavailable; device_count={device_count}"
+            )
+        return torch.device(f"cuda:{local_rank}")
     try:
         resolved = torch.device(device)
     except (RuntimeError, TypeError, ValueError) as exc:
         raise DistributedTopologyError(f"invalid device {device!r}: {exc}") from exc
     if resolved.type == "cuda":
-        if resolved.index is None:
-            resolved = torch.device(f"cuda:{local_rank}")
         if not torch.cuda.is_available():
             raise DistributedTopologyError("CUDA was requested but is unavailable")
-        if resolved.index is not None and (
-            resolved.index < 0 or resolved.index >= torch.cuda.device_count()
-        ):
+        device_count = torch.cuda.device_count()
+        if resolved.index is None:
+            if device_count == 1 and os.environ.get("CUDA_VISIBLE_DEVICES", "").strip():
+                resolved = torch.device("cuda:0")
+            else:
+                resolved = torch.device(f"cuda:{local_rank}")
+        if resolved.index is not None and (resolved.index < 0 or resolved.index >= device_count):
             raise DistributedTopologyError(
-                f"CUDA device index {resolved.index} is unavailable; "
-                f"device_count={torch.cuda.device_count()}"
+                f"CUDA device index {resolved.index} is unavailable; device_count={device_count}"
             )
     elif resolved.type != "cpu":
         raise DistributedTopologyError(
@@ -267,7 +322,15 @@ def bootstrap_context(*, process_group: Any = None) -> DistributedContext:
     rank = dist.get_rank(group)
     local_world_size = _bootstrap_int("LOCAL_WORLD_SIZE", world_size)
     local_rank = _bootstrap_int("LOCAL_RANK", rank)
-    device = torch.device(f"cuda:{local_rank}") if backend == "nccl" else torch.device("cpu")
+    if backend == "nccl":
+        if torch.cuda.is_available() and torch.cuda.device_count() > 0:
+            count = torch.cuda.device_count()
+            cuda_index = local_rank if 0 <= local_rank < count else 0
+            device = torch.device(f"cuda:{cuda_index}")
+        else:
+            device = torch.device("cuda:0")
+    else:
+        device = torch.device("cpu")
     return DistributedContext(
         backend=backend,
         rank=rank,

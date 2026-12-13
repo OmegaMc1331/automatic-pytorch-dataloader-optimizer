@@ -282,7 +282,7 @@ def test_two_rank_optimization_uses_amortized_metric_and_collective_contract() -
     messages = _run(_optimize_worker)
     assert all(message[1] == "ok" for message in messages), messages
     assert {message[2] for message in messages} == {"amortized"}
-    assert {message[3] for message in messages} == {"1.5"}
+    assert {message[3] for message in messages} == {"1.6"}
     assert {message[4] for message in messages} == {2}
     assert {message[5] for message in messages} == {"insufficient_data"}
 
@@ -297,7 +297,7 @@ def test_collective_contract_mismatch_fails_every_rank_instead_of_hanging() -> N
 def test_two_rank_gloo_training_accepts_identical_nested_step_factory() -> None:
     messages = _run(_nested_training_worker)
     assert all(message[1] == "ok" for message in messages), messages
-    assert {message[2] for message in messages} == {"1.5"}
+    assert {message[2] for message in messages} == {"1.6"}
     assert messages[0][3] == messages[1][3]
     assert {message[4] for message in messages} == {8}
     assert {message[5] for message in messages} == {True}

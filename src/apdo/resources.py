@@ -205,6 +205,64 @@ def process_rss_bytes() -> int | None:
     return None
 
 
+def process_pss_bytes() -> int | None:
+    """Return proportional set size (PSS) in bytes on Linux when exposed by procfs."""
+    if not sys.platform.startswith("linux"):
+        return None
+    try:
+        with open("/proc/self/smaps_rollup", encoding="ascii") as handle:
+            for line in handle:
+                if line.startswith("Pss:"):
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        return int(parts[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def cuda_memory_snapshot(device: torch.device) -> dict[str, int | None] | None:
+    """Return per-device CUDA memory statistics without forcing global synchronization."""
+    if device.type != "cuda" or not torch.cuda.is_available():
+        return None
+    index = device.index
+    if index is None:
+        try:
+            index = int(torch.cuda.current_device())
+        except Exception:
+            return None
+    try:
+        allocated = int(torch.cuda.memory_allocated(index))
+        reserved = int(torch.cuda.memory_reserved(index))
+        peak_allocated = int(torch.cuda.max_memory_allocated(index))
+        peak_reserved = int(torch.cuda.max_memory_reserved(index))
+    except Exception:
+        return None
+    total_bytes: int | None = None
+    free_bytes: int | None = None
+    try:
+        props = torch.cuda.get_device_properties(index)
+        total_bytes = int(props.total_memory)
+    except Exception:
+        total_bytes = None
+    try:
+        free_val, mem_total = torch.cuda.mem_get_info(index)
+        free_bytes = int(free_val)
+        if total_bytes is None:
+            total_bytes = int(mem_total)
+    except Exception:
+        free_bytes = None
+    return {
+        "device_index": index,
+        "allocated_bytes": allocated,
+        "reserved_bytes": reserved,
+        "peak_allocated_bytes": peak_allocated,
+        "peak_reserved_bytes": peak_reserved,
+        "total_memory_bytes": total_bytes,
+        "free_memory_bytes": free_bytes,
+    }
+
+
 def _read_text(path: str) -> str | None:
     try:
         with open(path, encoding="ascii") as handle:

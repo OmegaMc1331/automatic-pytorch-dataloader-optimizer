@@ -271,7 +271,13 @@ class DistributedLoaderTemplate:
             "dataset_size": self.dataset_size,
             "local_samples": self.local_samples,
             "total_samples": self.total_samples,
+            "unique_dataset_samples": min(self.dataset_size, self.total_samples),
             "local_batches": self.expected_batches,
+            "batch_size": self.batch_size,
+            "effective_global_batch_size": self.batch_size * self.context.world_size,
+            "partial_batch_expected": (
+                not self.loader_drop_last and (self.local_samples % self.batch_size != 0)
+            ),
             "padding_samples": self.padding_samples,
             "dropped_samples": self.dropped_samples,
             "sampler_drop_last": self.sampler_drop_last,
