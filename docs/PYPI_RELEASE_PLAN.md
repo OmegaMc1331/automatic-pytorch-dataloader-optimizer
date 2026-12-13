@@ -5,10 +5,12 @@
 - `v1.1.1` is tagged (`932b87b8071a9c6e3315fa7a9d8e0da22051fe93` -> commit
   `efa766b02f238168330643dd772c8d1c88e7fc8b`), published as a stable GitHub
   Release (`https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer/releases/tag/v1.1.1`),
-  and verified via `publish.yml` (`target=verify`, run `49109437025`, `6/6`
-  executed jobs across wheel, sdist, integrations, lightning, and transformers).
-  TestPyPI and Production PyPI publication for `v1.1.1` await separate explicit
-  owner authorizations.
+  verified via `publish.yml` (`target=verify`, run `49109437025`, `6/6`
+  executed jobs, `0` `pip-audit` vulnerabilities), and published and verified
+  on TestPyPI (`target=testpypi`, run `49109845256`, Attempt 1, `8/8` executed
+  jobs, `https://test.pypi.org/project/apdo/1.1.1/`, verified SHA-256 digests
+  and subject-matched Fulcio/DSSE attestations). Production PyPI publication
+  for `v1.1.1` awaits separate explicit owner authorization.
 - `v1.1.0` is the current latest version published on PyPI (`49051328032`),
   tagged (`fdb7f213e90227137889b29402eb8c4308dd72b7` -> commit
   `0931c2a5994e718e537d7b859604cd0cd02578ce`), published as a stable GitHub
@@ -32,14 +34,14 @@
   GitHub Release SHA-256 digests and carry verified, subject-matched Sigstore
   provenance attestations on TestPyPI and PyPI.
 
-### `v1.1.1` Source of Truth (Immutable — GitHub Release Verified, Awaiting TestPyPI/PyPI Authorization)
+### `v1.1.1` Source of Truth (Immutable — TestPyPI Verified, Awaiting Production PyPI Authorization)
 
 - Release: `v1.1.1`
 - Release commit: `efa766b02f238168330643dd772c8d1c88e7fc8b`
 - Tag object: `932b87b8071a9c6e3315fa7a9d8e0da22051fe93`
 - Exact-commit CI: `49108375128` (`success`, `10/10` jobs)
-- Verify workflow: `49109437025` (`success`, `6/6` executed jobs)
-- TestPyPI workflow: pending explicit owner authorization
+- Verify workflow: `49109437025` (`success`, `6/6` executed jobs, `0` `pip-audit` findings)
+- TestPyPI workflow: `49109845256` (`success`, Attempt 1, `8/8` executed jobs; `https://test.pypi.org/project/apdo/1.1.1/`)
 - Production PyPI workflow: pending separate explicit owner authorization
 - Wheel:
   `apdo-1.1.1-py3-none-any.whl` (`169,351` bytes),
