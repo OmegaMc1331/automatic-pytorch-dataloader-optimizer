@@ -578,7 +578,13 @@ def test_fault_handling_and_pickling_diagnostics() -> None:
 
     with pytest.raises(BenchmarkError, match="pickling_failure|worker"):
         profile(
-            dataloader=DataLoader(ds, batch_size=8, num_workers=1, collate_fn=_local_collate),
+            dataloader=DataLoader(
+                ds,
+                batch_size=8,
+                num_workers=1,
+                collate_fn=_local_collate,
+                multiprocessing_context="spawn",
+            ),
             device="cpu",
             max_batches=4,
         )
