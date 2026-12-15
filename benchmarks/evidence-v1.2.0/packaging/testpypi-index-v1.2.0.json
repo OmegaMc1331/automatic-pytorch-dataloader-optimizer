@@ -1,0 +1,33 @@
+{
+  "files": {
+    "apdo-1.2.0-py3-none-any.whl": {
+      "attestation": {
+        "matching_subjects": 1,
+        "statements": 1,
+        "status": "present_subject_matched",
+        "url": "https://test.pypi.org/integrity/apdo/1.2.0/apdo-1.2.0-py3-none-any.whl/provenance"
+      },
+      "sha256": "6b5dc9a2ab6105540f33e12ebe8c7c429a787952faeb324829e534eec43e4862",
+      "size": 218102,
+      "upload_time": "2026-12-15T08:06:58.444265Z"
+    },
+    "apdo-1.2.0.tar.gz": {
+      "attestation": {
+        "matching_subjects": 1,
+        "statements": 1,
+        "status": "present_subject_matched",
+        "url": "https://test.pypi.org/integrity/apdo/1.2.0/apdo-1.2.0.tar.gz/provenance"
+      },
+      "sha256": "455de98c8223f9269c8e380884183fc560084e996a90d22220b0f6ffc740ec63",
+      "size": 525134,
+      "upload_time": "2026-12-15T08:07:00.119298Z"
+    }
+  },
+  "index_url": "https://test.pypi.org",
+  "license_expression": "MIT",
+  "project_url": "https://test.pypi.org/project/apdo/",
+  "requires_python": ">=3.10",
+  "status": "verified",
+  "version": "1.2.0",
+  "version_url": "https://test.pypi.org/project/apdo/1.2.0/"
+}

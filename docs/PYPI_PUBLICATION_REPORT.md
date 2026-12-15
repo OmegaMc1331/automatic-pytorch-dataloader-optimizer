@@ -1,6 +1,31 @@
 # APDO PyPI Publication Report
 
-## A00. Current Latest Release (`1.1.1`)
+## A000. Current Latest Release (`1.2.0`)
+
+Status: **`apdo==1.2.0` TestPyPI and production PyPI publication are complete and verified on Attempt 1.**
+
+| Item | Value |
+| --- | --- |
+| Package | `apdo` |
+| Version | `1.2.0` *(previous stable: `1.1.1`, `1.1.0`, `1.0.1`, `1.0.0`)* |
+| Source release | `v1.2.0` (tag `02979758cb1c60688776a0f121e4b76efe68806a`) |
+| Source commit | `d14b28654c532e9919f9770a58de3e539d946071` |
+| Exact-commit CI | `49451724797` (`success`, `10/10` jobs) |
+| Verify workflow | `49453447147` (`success`, `6/6` jobs, `0` `pip-audit` findings) |
+| TestPyPI status | `PUBLISHED_VERIFIED` (`49491374392`, Attempt 1, `8/8` jobs) |
+| PyPI status | `PUBLISHED_VERIFIED` (`49497261395`, Attempt 1, `15/15` jobs, `6/6` variants) |
+| Authorization status | `OWNER_AUTHORIZED_AND_APPROVED` |
+| Trusted publishers | `TESTPYPI_VERIFIED; PYPI_VERIFIED` |
+| Dependency audit | `PASS` (`0` vulnerabilities across all isolated qualification environments) |
+
+- PyPI release: `https://pypi.org/project/apdo/1.2.0/`
+- TestPyPI release: `https://test.pypi.org/project/apdo/1.2.0/`
+- Wheel (`218,102` B): `apdo-1.2.0-py3-none-any.whl` — SHA-256 `6b5dc9a2ab6105540f33e12ebe8c7c429a787952faeb324829e534eec43e4862` (TestPyPI `2026-12-15T08:06:58.444265Z`; PyPI `2026-12-15T08:30:24.405251Z`; attestation `present_subject_matched`)
+- Sdist (`525,134` B): `apdo-1.2.0.tar.gz` — SHA-256 `455de98c8223f9269c8e380884183fc560084e996a90d22220b0f6ffc740ec63` (TestPyPI `2026-12-15T08:07:00.119298Z`; PyPI `2026-12-15T08:30:25.724614Z`; attestation `present_subject_matched`)
+
+---
+
+## A00. Historical Summary (`1.1.1`)
 
 Status: **`apdo==1.1.1` TestPyPI and production PyPI publication are complete and verified on Attempt 1.**
 
