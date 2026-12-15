@@ -1,0 +1,189 @@
+{
+  "cpu_transform_workload": {
+    "baseline_median_s": 0.218541,
+    "modes": {
+      "detailed_stages": {
+        "abs_overhead_s": -0.002078,
+        "mean_s": 0.217873,
+        "median_s": 0.216463,
+        "rel_overhead_percent": -0.95
+      },
+      "standard": {
+        "abs_overhead_s": -0.00473,
+        "mean_s": 0.215152,
+        "median_s": 0.213811,
+        "rel_overhead_percent": -2.16
+      },
+      "torch_profiler": {
+        "abs_overhead_s": 12.052424,
+        "mean_s": 12.305499,
+        "median_s": 12.270965,
+        "rel_overhead_percent": 5514.95
+      },
+      "unprofiled": {
+        "abs_overhead_s": 0.0,
+        "mean_s": 0.22964,
+        "median_s": 0.218541,
+        "rel_overhead_percent": 0.0
+      }
+    },
+    "raw_runs_s": {
+      "detailed_stages": [
+        0.223837,
+        0.205359,
+        0.216463,
+        0.211834,
+        0.231872
+      ],
+      "standard": [
+        0.213773,
+        0.214042,
+        0.213811,
+        0.221217,
+        0.212919
+      ],
+      "torch_profiler": [
+        12.49414,
+        12.361127,
+        12.21099,
+        12.190271,
+        12.270965
+      ],
+      "unprofiled": [
+        0.274193,
+        0.224046,
+        0.217807,
+        0.218541,
+        0.213611
+      ]
+    },
+    "repetitions": 5
+  },
+  "cuda_representative_training_workload": {
+    "baseline_median_s": 1.625856,
+    "modes": {
+      "detailed_cuda_events": {
+        "abs_overhead_s": 0.039868,
+        "mean_s": 1.781259,
+        "median_s": 1.665724,
+        "rel_overhead_percent": 2.45
+      },
+      "standard": {
+        "abs_overhead_s": 0.03508,
+        "mean_s": 1.815665,
+        "median_s": 1.660936,
+        "rel_overhead_percent": 2.16
+      },
+      "sync_per_batch": {
+        "abs_overhead_s": 0.116815,
+        "mean_s": 1.921651,
+        "median_s": 1.742671,
+        "rel_overhead_percent": 7.18
+      },
+      "unprofiled": {
+        "abs_overhead_s": 0.0,
+        "mean_s": 1.732896,
+        "median_s": 1.625856,
+        "rel_overhead_percent": 0.0
+      }
+    },
+    "raw_runs_s": {
+      "detailed_cuda_events": [
+        1.506544,
+        2.377348,
+        1.73554,
+        1.621137,
+        1.665724
+      ],
+      "standard": [
+        1.660936,
+        2.548014,
+        1.537365,
+        1.602648,
+        1.729362
+      ],
+      "sync_per_batch": [
+        2.298361,
+        2.393154,
+        1.602745,
+        1.571325,
+        1.742671
+      ],
+      "unprofiled": [
+        1.660911,
+        2.337444,
+        1.574883,
+        1.465388,
+        1.625856
+      ]
+    },
+    "repetitions": 5
+  },
+  "cuda_short_training_workload": {
+    "baseline_median_s": 0.263491,
+    "modes": {
+      "detailed_cuda_events": {
+        "abs_overhead_s": 0.000971,
+        "mean_s": 0.259998,
+        "median_s": 0.264462,
+        "rel_overhead_percent": 0.37
+      },
+      "standard": {
+        "abs_overhead_s": 0.003569,
+        "mean_s": 0.260272,
+        "median_s": 0.26706,
+        "rel_overhead_percent": 1.35
+      },
+      "sync_per_batch": {
+        "abs_overhead_s": 0.002288,
+        "mean_s": 0.2702,
+        "median_s": 0.265779,
+        "rel_overhead_percent": 0.87
+      },
+      "unprofiled": {
+        "abs_overhead_s": 0.0,
+        "mean_s": 0.25826,
+        "median_s": 0.263491,
+        "rel_overhead_percent": 0.0
+      }
+    },
+    "raw_runs_s": {
+      "detailed_cuda_events": [
+        0.26647,
+        0.264462,
+        0.279962,
+        0.248636,
+        0.240461
+      ],
+      "standard": [
+        0.256478,
+        0.276625,
+        0.26706,
+        0.271744,
+        0.229452
+      ],
+      "sync_per_batch": [
+        0.280948,
+        0.265779,
+        0.259701,
+        0.283222,
+        0.261351
+      ],
+      "unprofiled": [
+        0.276778,
+        0.262604,
+        0.212812,
+        0.263491,
+        0.275617
+      ]
+    },
+    "repetitions": 5
+  },
+  "report_generation_costs_s": [
+    {
+      "html_s": 0.002093,
+      "json_s": 0.000979,
+      "trace_s": 0.00087
+    }
+  ]
+}

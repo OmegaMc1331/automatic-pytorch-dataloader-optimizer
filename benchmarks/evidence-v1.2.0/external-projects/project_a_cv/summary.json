@@ -1,0 +1,325 @@
+{
+  "apdo_version": "1.1.1",
+  "commit": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+  "dataset": "uoft-cs/cifar10 train.parquet (50,000 PNG images)",
+  "dataset_sha256": "8428b53a88a11ac374111006708df51469e315a22ac6d66470afd9c78d2ae883",
+  "device": "cuda",
+  "independent_full_epoch_pairs": [
+    {
+      "nw0_intervention": {
+        "duration_s": 37.4553,
+        "final_loss": 1.595748,
+        "num_workers": 0,
+        "parent_rss_mib": 1710.57,
+        "samples": 50000,
+        "seed": 1000,
+        "steps": 391
+      },
+      "nw2_baseline": {
+        "duration_s": 34.8184,
+        "final_loss": 1.549465,
+        "num_workers": 2,
+        "parent_rss_mib": 1750.25,
+        "samples": 50000,
+        "seed": 1000,
+        "steps": 391
+      },
+      "pair": 1
+    },
+    {
+      "nw0_intervention": {
+        "duration_s": 38.1623,
+        "final_loss": 1.805895,
+        "num_workers": 0,
+        "parent_rss_mib": 1710.55,
+        "samples": 50000,
+        "seed": 1001,
+        "steps": 391
+      },
+      "nw2_baseline": {
+        "duration_s": 36.3046,
+        "final_loss": 1.854866,
+        "num_workers": 2,
+        "parent_rss_mib": 1751.71,
+        "samples": 50000,
+        "seed": 1001,
+        "steps": 391
+      },
+      "pair": 2
+    },
+    {
+      "nw0_intervention": {
+        "duration_s": 38.7718,
+        "final_loss": 1.509213,
+        "num_workers": 0,
+        "parent_rss_mib": 1711.18,
+        "samples": 50000,
+        "seed": 1002,
+        "steps": 391
+      },
+      "nw2_baseline": {
+        "duration_s": 36.3789,
+        "final_loss": 1.598054,
+        "num_workers": 2,
+        "parent_rss_mib": 1736.17,
+        "samples": 50000,
+        "seed": 1002,
+        "steps": 391
+      },
+      "pair": 3
+    }
+  ],
+  "independent_paired_stats_nw2_vs_nw0": {
+    "baseline_mean_s": 35.834,
+    "baseline_median_s": 36.3046,
+    "candidate_mean_s": 38.1298,
+    "candidate_median_s": 38.1623,
+    "mean_paired_diff_s": -2.2958,
+    "median_paired_diff_s": -2.3929,
+    "median_relative_speedup_percent": -6.17,
+    "pair_count": 3
+  },
+  "license": "MIT",
+  "profile_loader_inst_nw2": {
+    "aggregate_rss_mib": 2494.11,
+    "all_bottlenecks": [
+      "worker_startup_bound",
+      "memory_constrained",
+      "decode_bound",
+      "transform_bound"
+    ],
+    "amortized_throughput": 1518.6,
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 0.2557544757033248,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 8.4629,
+    "first_batch_ms": 154.705,
+    "full_epoch": false,
+    "median_batch_ms": 15.341,
+    "mode": "loader",
+    "p95_batch_ms": 30.424,
+    "parent_peak_rss_mib": 1109.43,
+    "primary_bottleneck": "worker_startup_bound",
+    "primary_confidence": "medium",
+    "recommendations": [
+      "evaluate_persistent_workers",
+      "evaluate_fewer_workers",
+      "investigate_expensive_transforms",
+      "investigate_decoding_pipeline"
+    ],
+    "scope": "loader",
+    "stages": {
+      "instrumented": true,
+      "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+      "stages": {
+        "collate": {
+          "batch_count": 100,
+          "call_count": 100,
+          "cumulative_worker_time_s": 0.11933859990676865,
+          "max_per_call_s": 0.005563000013353303,
+          "mean_per_call_s": 0.0011933859990676866,
+          "median_per_batch_s": 0.0010819500021170825,
+          "p95_per_batch_s": 0.0014765249914489684,
+          "share_of_instrumented_work": 0.035975052761243284,
+          "stage": "collate",
+          "worker_ids": [
+            0,
+            1
+          ],
+          "worker_pids": [
+            40368,
+            40892
+          ]
+        },
+        "dataset_getitem": {
+          "batch_count": 100,
+          "call_count": 12800,
+          "cumulative_worker_time_s": 3.1979212995793205,
+          "max_per_call_s": 0.09228660000371747,
+          "mean_per_call_s": 0.0002498376015296344,
+          "median_per_batch_s": 0.029071950004436076,
+          "p95_per_batch_s": 0.0352771799894981,
+          "share_of_instrumented_work": 0.9640249472387568,
+          "stage": "dataset_getitem",
+          "worker_ids": [
+            0,
+            1
+          ],
+          "worker_pids": [
+            40368,
+            40892
+          ]
+        },
+        "decode": {
+          "batch_count": 100,
+          "call_count": 12800,
+          "cumulative_worker_time_s": 1.5706184000591747,
+          "max_per_call_s": 0.08576390001690015,
+          "mean_per_call_s": 0.00012270456250462302,
+          "median_per_batch_s": 0.013702549913432449,
+          "p95_per_batch_s": 0.0165426751729683,
+          "share_of_instrumented_work": 0.4734685998834446,
+          "stage": "decode",
+          "worker_ids": [
+            0,
+            1
+          ],
+          "worker_pids": [
+            40368,
+            40892
+          ]
+        },
+        "transform": {
+          "batch_count": 100,
+          "call_count": 12800,
+          "cumulative_worker_time_s": 1.569978400832042,
+          "max_per_call_s": 0.006471800006693229,
+          "mean_per_call_s": 0.0001226545625650033,
+          "median_per_batch_s": 0.014925049923476763,
+          "p95_per_batch_s": 0.01824321018211776,
+          "share_of_instrumented_work": 0.4732756698006278,
+          "stage": "transform",
+          "worker_ids": [
+            0,
+            1
+          ],
+          "worker_pids": [
+            40368,
+            40892
+          ]
+        }
+      },
+      "total_cumulative_worker_time_s": 3.317259899486089,
+      "worker_ids_observed": [
+        0,
+        1
+      ],
+      "worker_pids_observed": [
+        40368,
+        40892
+      ]
+    },
+    "startup_fraction": 0.8071423879266123,
+    "sustained_throughput": 8178.61,
+    "total_batches": 100,
+    "total_samples": 12800,
+    "transfer_fraction": 0.10971893712154211,
+    "trial_elapsed_s": 8.4288,
+    "worker_pids_persisted": null
+  },
+  "profile_train_nw0": {
+    "aggregate_rss_mib": 1721.39,
+    "all_bottlenecks": [
+      "data_loading_bound"
+    ],
+    "amortized_throughput": 1777.22,
+    "config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "coverage_ratio": 0.2557544757033248,
+    "data_wait_fraction": 0.38487778511739584,
+    "device": "cuda:0",
+    "duration_s": 7.2038,
+    "first_batch_ms": 58.617,
+    "full_epoch": false,
+    "median_batch_ms": 70.521,
+    "mode": "training",
+    "p95_batch_ms": 73.121,
+    "parent_peak_rss_mib": 1721.39,
+    "primary_bottleneck": "data_loading_bound",
+    "primary_confidence": "high",
+    "recommendations": [
+      "evaluate_additional_workers",
+      "enable_stage_instrumentation"
+    ],
+    "scope": "end_to_end_training",
+    "stages": null,
+    "startup_fraction": 0.008155534005100445,
+    "sustained_throughput": 1809.86,
+    "total_batches": 100,
+    "total_samples": 12800,
+    "transfer_fraction": 0.005504144943777068,
+    "trial_elapsed_s": 7.2023,
+    "worker_pids_persisted": null
+  },
+  "profile_train_nw2": {
+    "aggregate_rss_mib": 3089.99,
+    "all_bottlenecks": [
+      "memory_constrained"
+    ],
+    "amortized_throughput": 763.77,
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 0.2557544757033248,
+    "data_wait_fraction": 0.00722331586978308,
+    "device": "cuda:0",
+    "duration_s": 16.7605,
+    "first_batch_ms": 83.666,
+    "full_epoch": false,
+    "median_batch_ms": 72.456,
+    "mode": "training",
+    "p95_batch_ms": 77.076,
+    "parent_peak_rss_mib": 1705.87,
+    "primary_bottleneck": "memory_constrained",
+    "primary_confidence": "medium",
+    "recommendations": [
+      "evaluate_fewer_workers"
+    ],
+    "scope": "end_to_end_training",
+    "stages": null,
+    "startup_fraction": 0.4018568910836747,
+    "sustained_throughput": 1563.14,
+    "total_batches": 100,
+    "total_samples": 12800,
+    "transfer_fraction": 0.005513313735609628,
+    "trial_elapsed_s": 16.7589,
+    "worker_pids_persisted": null
+  },
+  "project": "Project A - kuangliu/pytorch-cifar (CIFAR-10, ResNet18)",
+  "repository": "https://github.com/kuangliu/pytorch-cifar",
+  "train_profile_comparison_nw2_to_nw0": {
+    "after_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "after_primary_bottleneck": "data_loading_bound",
+    "aggregate_rss_delta_bytes": -1435078656,
+    "amortized_throughput_delta_percent": 132.68897890377647,
+    "before_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "before_primary_bottleneck": "memory_constrained",
+    "bottleneck_changed": true,
+    "comparable": true,
+    "first_batch_latency_delta_percent": -29.939175056083737,
+    "incompatibility_reasons": [],
+    "median_batch_latency_delta_percent": -2.6711346742110464,
+    "mode": "training",
+    "note": "Descriptive single-profile comparison only; not a statistically confirmed improvement. Use apdo.optimize() paired validation or repeated alternating runs to confirm gains.",
+    "p95_batch_latency_delta_percent": -5.131356536574595,
+    "parent_peak_rss_delta_bytes": 16277504,
+    "scope": "end_to_end_training",
+    "statistically_validated": false,
+    "sustained_throughput_delta_percent": 15.783729012760428,
+    "trial_duration_delta_percent": -57.02417859620552,
+    "trial_duration_delta_s": -9.556609099992784
+  }
+}

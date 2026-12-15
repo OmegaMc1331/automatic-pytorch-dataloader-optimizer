@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-APDO is a measurement-driven PyTorch `DataLoader` configuration optimizer that benchmarks candidate settings for `num_workers`, `pin_memory`, `prefetch_factor`, and `persistent_workers` on the machine where it runs, evaluates lifecycle and resource costs, and uses independent paired statistical validation before recommending a change.
+APDO is a measurement-driven PyTorch `DataLoader` profiler, bottleneck analyzer, and configuration optimizer. It diagnoses where a data pipeline loses time (`apdo.profile`), benchmarks candidate settings for `num_workers`, `pin_memory`, `prefetch_factor`, and `persistent_workers` (`apdo.optimize`), evaluates lifecycle and resource costs, and uses independent paired statistical validation before recommending a change.
 
 It does not replace `torch.utils.data.DataLoader`, does not rely on hardware heuristics, and retains your original configuration whenever a gain is not statistically confirmed.
 
@@ -74,13 +74,33 @@ if __name__ == "__main__":
 CLI usage:
 
 ```bash
+apdo profile \
+  --dataset my_project.data:build_loader \
+  --device auto \
+  --json profile.json \
+  --html profile.html \
+  --trace trace.json
+
 apdo benchmark \
   --dataset my_project.data:build_loader \
   --device auto \
-  --search-strategy adaptive \
+  --search-strategy efficient \
   --selection-metric amortized \
   --json report.json \
   --html report.html
+```
+
+Standalone profiling and before/after comparison (`v1.2.0`):
+
+```python
+from apdo import compare_profiles, optimize, profile
+
+before = profile(dataloader=original_loader, device="auto", max_batches=100)
+print(before.summary())
+
+opt = optimize(dataloader=original_loader, device="auto", search_strategy="efficient")
+after = profile(dataloader=opt.build_dataloader(), device="auto", max_batches=100)
+print(compare_profiles(before, after).summary())
 ```
 
 See [`docs/adoption/INTEGRATION_GUIDE.md`](docs/adoption/INTEGRATION_GUIDE.md) for end-to-end training mode, `dataloader_factory`, `OptimizationResult` attributes, and CLI options.
@@ -107,7 +127,8 @@ Published `num_workers` rules of thumb frequently degrade performance across mac
 - **Independent statistical validation**: Never treats search scores as proof; runs fresh balanced paired rounds (minimum `8` valid pairs, paired bootstrap 95% CI, exact one-sided paired sign test at `alpha = 0.05`) and falls back to the initial configuration on `inconclusive`, `regression`, or `not_possible`.
 - **Search, budgets, cache, and economics**: Grid (default), adaptive, and `v1.1.0` `efficient` search (baseline diagnostics, conservative multi-worker pruning, dynamic worker-tier validation budget reservation, and training-aware compute-bound early stopping), opt-in local JSON cache (`off`, `hint`, `revalidate`), full-epoch lifecycle projections, and profitability-aware recommendations (`recommendation_policy="performance"` default or `"profitable"`).
 - **Stability analysis**: `evaluate_stability` and `apdo stability` measure recommendation agreement across independent seeds while separating confirmed gains from fallbacks.
-- **Self-contained reports**: Schema-v5 JSON and offline HTML reports with zero remote assets.
+- **Standalone DataLoader Profiler & Bottleneck Analyzer (`v1.2.0`)**: `apdo.profile()` and `apdo profile` diagnose bottlenecks across 12 conservative classes (`compute_bound`, `data_loading_bound`, `worker_startup_bound`, `transfer_bound`, `storage_bound`, `decode_bound`, `transform_bound`, `collate_bound`, `memory_constrained`, `latency_instability`, `mixed`, `unknown`) with explicit `unobserved_phases`, spawn-safe opt-in stage wrappers (`instrument_dataset`, `instrument_transform`, `instrument_collate`), bounded latency/timeline storage, parent + owned worker RSS/PSS and non-destructive CUDA memory snapshots, explainable recommendations, `compare_profiles()`, offline interactive HTML dashboards, and Perfetto/Chrome Trace Event export.
+- **Self-contained reports**: Schema-v5 JSON (optimization), schema-1.0 JSON (profiling), Chrome/Perfetto traces, and offline HTML reports with zero remote assets.
 
 ## Verified Benchmarks
 
@@ -133,11 +154,21 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 | [`Lightning-AI/pytorch-lightning`](https://github.com/Lightning-AI/pytorch-lightning) (`backbone_image_classifier`, MNIST, 2 ep) | `nw=0` -> `nw=0` (retained) | `inconclusive` (`762.2 s`) | `35.59 s` *(while `sustained` confirmed `nw=2`, which regressed `Trainer.fit` to `53.93 s`)* | `INCONCLUSIVE` (`net -762.2 s`) |
 | [`kuangliu/pytorch-cifar`](https://github.com/kuangliu/pytorch-cifar) (`CIFAR-10`, `ResNet18`, 3 ep) | `nw=2` -> `nw=0` | `confirmed` (`793.2 s`, loader-only `max_batches=64`) | `188.05 s -> 356.14 s` (med `182.12 -> 190.04 s`, GPU util dropped `95% -> 57–72%`) | `REGRESSION` (capped loader-only `amortized` missed full-epoch GPU overlap) |
 
+### v1.2.0 DataLoader Profiler Qualification (`docs/V1.2.0_REAL_WORLD_QUALIFICATION.md`)
+
+- **Controlled diagnostics (`11/11` passed)**: Verified positive controls (`transform_bound`, `storage_bound`, `decode_bound`, `collate_bound`, `worker_startup_bound`, `latency_instability`, `compute_bound`, `data_loading_bound`, `transfer_bound`, persistent worker PID reuse) and negative controls (uninstrumented slow transforms never fabricate stage bottlenecks; missing signals and tail stalls block `compute_bound`).
+- **Measured overhead (5 alternating reps)**: CPU transforms `-2.16%` (within noise), short CUDA training `+1.35%`, representative CUDA training `+2.16%` standard / `+2.45%` detailed CUDA events (vs `+7.18%` for opt-in `sync_per_batch=True`), all meeting the `<= 5%` experimental standard target.
+- **Four external ML projects (`12` independent alternating paired full-training runs on RTX 4060 Laptop GPU)**:
+  - **Time-Series-Library (`ETTm1`, `DLinear`)**: Initial profile (`7.80 s`) flagged `worker_startup_bound` (`83.0%`); `optimize()` validated `nw=0` (`10/10`, `p=0.00098`); independent 3-epoch training improved `27.97 s -> 8.43 s` (`+229.5%`, `-61.4%` aggregate RSS).
+  - **Hugging Face Accelerate (real GLUE MRPC, `bert-base-cased`)**: Training-aware profile diagnosed `compute_bound` (`data_wait=0.59%`) -> `retain_current_configuration` in **`7.61 s`** (`-98.8%` vs `614.74 s` optimization); independent 1-epoch training confirmed `nw=0` (`39.84 s`) outperforms `nw=2` (`52.56 s`, `-24.3%`).
+  - **`kuangliu/pytorch-cifar` (real CIFAR-10, `ResNet18`)**: Instrumented worker telemetry isolated `47.3%` PNG `decode` + `47.3%` CPU `transform`; training-aware profile exposed `data_wait_fraction` rising from `0.72%` (`nw=2`) to `38.5%` (`nw=0`, `data_loading_bound`), explaining the `-6.17%` full-epoch regression (`35.83 s -> 38.13 s`).
+  - **PyTorch Lightning (`MNIST`, `profile_datamodule`)**: Flagged `nw=2` `worker_startup_bound` (`83.8%`, `4.11 GiB` aggregate RSS) vs `nw=0` (`0.96 s`, `-69.1%` RSS); independent 2-epoch `Trainer.fit` confirmed `4.31 s` (`nw=0`) vs `11.76 s` (`nw=2`).
+
 ## Framework Integrations
 
-- **PyTorch Lightning**: `apdo.integrations.optimize_datamodule(datamodule, ...)` measures `train_dataloader()` without calling `Trainer.fit()` or mutating the `LightningDataModule`.
-- **Hugging Face Transformers**: `apdo.integrations.optimize_training_arguments(training_args, train_loader, ...)` returns a fresh `TrainingArguments` copy updating only supported `dataloader_*` fields.
-- **Single-node DDP (Gloo CPU)**: `apdo.distributed.optimize_distributed(loader, device="cpu", ...)` coordinates search and validation across ranks on a caller-owned process group using standard `DistributedSampler`. Distributed training requires explicit `allow_experimental_training=True`.
+- **PyTorch Lightning**: `apdo.integrations.optimize_datamodule(datamodule, ...)` and `apdo.integrations.profile_datamodule(datamodule, ...)` measure `train_dataloader()` without calling `Trainer.fit()` or mutating the `LightningDataModule`.
+- **Hugging Face Transformers**: `apdo.integrations.optimize_training_arguments(training_args, train_loader, ...)` and `apdo.integrations.profile_training_arguments(training_args, train_loader, ...)` operate in loader-only scope without modifying model/optimizer/scheduler settings.
+- **Single-node DDP (Gloo CPU)**: `apdo.distributed.optimize_distributed(loader, device="cpu", ...)` coordinates search and validation across ranks on a caller-owned process group using standard `DistributedSampler`. Distributed training requires explicit `allow_experimental_training=True`. Multi-GPU NCCL qualification is deferred on branch `feat/v1.2.0-multi-gpu-distributed` pending multi-GPU Linux hardware.
 
 ## Limitations
 
@@ -157,6 +188,7 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - Real-World Performance & Economics Report: [`docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md`](docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md)
 - Post-v1.0 Roadmap: [`docs/adoption/POST_V1_ROADMAP.md`](docs/adoption/POST_V1_ROADMAP.md)
 - API Stability & Migration: [`docs/API_STABILITY.md`](docs/API_STABILITY.md), [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- v1.2.0 DataLoader Profiler & Bottleneck Analyzer: [`docs/V1.2.0_DELIVERY.md`](docs/V1.2.0_DELIVERY.md), [`docs/V1.2.0_PROFILER_AUDIT.md`](docs/V1.2.0_PROFILER_AUDIT.md), [`docs/V1.2.0_PROFILER_ARCHITECTURE.md`](docs/V1.2.0_PROFILER_ARCHITECTURE.md), [`docs/V1.2.0_TIMING_MODEL.md`](docs/V1.2.0_TIMING_MODEL.md), [`docs/V1.2.0_BOTTLENECK_ANALYSIS.md`](docs/V1.2.0_BOTTLENECK_ANALYSIS.md), [`docs/V1.2.0_PROFILING_OVERHEAD.md`](docs/V1.2.0_PROFILING_OVERHEAD.md), [`docs/V1.2.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.2.0_REAL_WORLD_QUALIFICATION.md), [`docs/V1.2.0_COMPATIBILITY_AND_SECURITY.md`](docs/V1.2.0_COMPATIBILITY_AND_SECURITY.md)
 - v1.1.1 Reliability & External Qualification: [`docs/V1.1.1_DELIVERY.md`](docs/V1.1.1_DELIVERY.md), [`docs/V1.1.1_ROOT_CAUSE_AUDIT.md`](docs/V1.1.1_ROOT_CAUSE_AUDIT.md), [`docs/V1.1.1_LIFECYCLE_CORRECTNESS.md`](docs/V1.1.1_LIFECYCLE_CORRECTNESS.md), [`docs/V1.1.1_ECONOMIC_RELIABILITY.md`](docs/V1.1.1_ECONOMIC_RELIABILITY.md), [`docs/V1.1.1_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.1_REAL_WORLD_QUALIFICATION.md), [`docs/V1.1.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.1.1_COMPATIBILITY_AND_SECURITY.md)
 - v1.1.0 Architecture & Real-World Qualification: [`docs/V1.1.0_DELIVERY.md`](docs/V1.1.0_DELIVERY.md), [`docs/V1.1.0_SEARCH_ARCHITECTURE.md`](docs/V1.1.0_SEARCH_ARCHITECTURE.md), [`docs/V1.1.0_BUDGET_CONTROL.md`](docs/V1.1.0_BUDGET_CONTROL.md), [`docs/V1.1.0_LIFECYCLE_MODEL.md`](docs/V1.1.0_LIFECYCLE_MODEL.md), [`docs/V1.1.0_PROFITABILITY_MODEL.md`](docs/V1.1.0_PROFITABILITY_MODEL.md), [`docs/V1.1.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.0_REAL_WORLD_QUALIFICATION.md)
 - v1.0.1 Patch Notes & Delivery: [`docs/V1.0.1_DELIVERY.md`](docs/V1.0.1_DELIVERY.md), [`docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md`](docs/V1.0.1_DISTRIBUTED_CONTRACT_FIX.md), [`docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md`](docs/V1.0.1_DEVELOPER_EXPERIENCE_FIXES.md), [`docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.0.1_COMPATIBILITY_AND_SECURITY.md)

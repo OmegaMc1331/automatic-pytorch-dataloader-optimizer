@@ -19,6 +19,8 @@ __all__ = [
     "UnsupportedIntegrationError",
     "optimize_datamodule",
     "optimize_training_arguments",
+    "profile_datamodule",
+    "profile_training_arguments",
 ]
 
 
@@ -31,4 +33,12 @@ def __getattr__(name: str) -> Any:
         from .transformers import optimize_training_arguments
 
         return optimize_training_arguments
+    if name == "profile_datamodule":
+        from .lightning import profile_datamodule
+
+        return profile_datamodule
+    if name == "profile_training_arguments":
+        from .transformers import profile_training_arguments
+
+        return profile_training_arguments
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

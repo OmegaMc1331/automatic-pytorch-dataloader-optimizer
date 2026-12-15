@@ -1,0 +1,211 @@
+{
+  "collate": {
+    "instrumented": true,
+    "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+    "stages": {
+      "collate": {
+        "batch_count": 6,
+        "call_count": 6,
+        "cumulative_worker_time_s": 0.09307500001159497,
+        "max_per_call_s": 0.015788499993504956,
+        "mean_per_call_s": 0.015512500001932494,
+        "median_per_batch_s": 0.015547600007266738,
+        "p95_per_batch_s": 0.015754499996546656,
+        "share_of_instrumented_work": 0.9963571271630983,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 6,
+        "call_count": 96,
+        "cumulative_worker_time_s": 0.0003403000591788441,
+        "max_per_call_s": 2.5199988158419728e-05,
+        "mean_per_call_s": 3.5447922831129595e-06,
+        "median_per_batch_s": 5.429997690953314e-05,
+        "p95_per_batch_s": 6.95500202709809e-05,
+        "share_of_instrumented_work": 0.0036428728369017078,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      }
+    },
+    "total_cumulative_worker_time_s": 0.09341530007077381,
+    "worker_ids_observed": [],
+    "worker_pids_observed": [
+      620
+    ]
+  },
+  "decode": {
+    "instrumented": true,
+    "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+    "stages": {
+      "collate": {
+        "batch_count": 6,
+        "call_count": 6,
+        "cumulative_worker_time_s": 0.0004602000117301941,
+        "max_per_call_s": 8.830000297166407e-05,
+        "mean_per_call_s": 7.670000195503235e-05,
+        "median_per_batch_s": 7.574999472126365e-05,
+        "p95_per_batch_s": 8.617500134278089e-05,
+        "share_of_instrumented_work": 0.0016080316737804865,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 6,
+        "call_count": 96,
+        "cumulative_worker_time_s": 0.2857281999022234,
+        "max_per_call_s": 0.0034586999972816557,
+        "mean_per_call_s": 0.0029763354156481605,
+        "median_per_batch_s": 0.047632300018449314,
+        "p95_per_batch_s": 0.04898429998138454,
+        "share_of_instrumented_work": 0.9983919683262195,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "decode": {
+        "batch_count": 6,
+        "call_count": 96,
+        "cumulative_worker_time_s": 0.2835085002006963,
+        "max_per_call_s": 0.003422799985855818,
+        "mean_per_call_s": 0.002953213543757253,
+        "median_per_batch_s": 0.04729950001637917,
+        "p95_per_batch_s": 0.048486475010577124,
+        "share_of_instrumented_work": 0.9906358898052364,
+        "stage": "decode",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      }
+    },
+    "total_cumulative_worker_time_s": 0.2861883999139536,
+    "worker_ids_observed": [],
+    "worker_pids_observed": [
+      620
+    ]
+  },
+  "storage": {
+    "instrumented": true,
+    "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+    "stages": {
+      "collate": {
+        "batch_count": 6,
+        "call_count": 6,
+        "cumulative_worker_time_s": 0.0005790999857708812,
+        "max_per_call_s": 0.00010470001143403351,
+        "mean_per_call_s": 9.651666429514687e-05,
+        "median_per_batch_s": 0.00010024999210145324,
+        "p95_per_batch_s": 0.00010452501010149717,
+        "share_of_instrumented_work": 0.0020350880901167344,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 6,
+        "call_count": 96,
+        "cumulative_worker_time_s": 0.28397859979304485,
+        "max_per_call_s": 0.0033392999903298914,
+        "mean_per_call_s": 0.002958110414510884,
+        "median_per_batch_s": 0.047520099935354665,
+        "p95_per_batch_s": 0.04834155000571627,
+        "share_of_instrumented_work": 0.9979649119098832,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "storage": {
+        "batch_count": 6,
+        "call_count": 96,
+        "cumulative_worker_time_s": 0.2807282001595013,
+        "max_per_call_s": 0.0033087000192608684,
+        "mean_per_call_s": 0.002924252084994805,
+        "median_per_batch_s": 0.046917049985495396,
+        "p95_per_batch_s": 0.0477406250211061,
+        "share_of_instrumented_work": 0.9865422737733294,
+        "stage": "storage",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      }
+    },
+    "total_cumulative_worker_time_s": 0.28455769977881573,
+    "worker_ids_observed": [],
+    "worker_pids_observed": [
+      620
+    ]
+  },
+  "transform": {
+    "instrumented": true,
+    "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+    "stages": {
+      "collate": {
+        "batch_count": 8,
+        "call_count": 8,
+        "cumulative_worker_time_s": 0.0005780000356025994,
+        "max_per_call_s": 0.0001860000193119049,
+        "mean_per_call_s": 7.225000445032492e-05,
+        "median_per_batch_s": 5.565001629292965e-05,
+        "p95_per_batch_s": 0.00015940001030685376,
+        "share_of_instrumented_work": 0.02662294161524758,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 8,
+        "call_count": 128,
+        "cumulative_worker_time_s": 0.021132599940756336,
+        "max_per_call_s": 0.000901999999769032,
+        "mean_per_call_s": 0.00016509843703715887,
+        "median_per_batch_s": 0.002677049982594326,
+        "p95_per_batch_s": 0.0029965799680212513,
+        "share_of_instrumented_work": 0.9733770583847524,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "transform": {
+        "batch_count": 8,
+        "call_count": 128,
+        "cumulative_worker_time_s": 0.02033609975478612,
+        "max_per_call_s": 0.0008224000048357993,
+        "mean_per_call_s": 0.00015887577933426655,
+        "median_per_batch_s": 0.002582899935077876,
+        "p95_per_batch_s": 0.002853374957339838,
+        "share_of_instrumented_work": 0.9366899015656162,
+        "stage": "transform",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      }
+    },
+    "total_cumulative_worker_time_s": 0.021710599976358935,
+    "worker_ids_observed": [],
+    "worker_pids_observed": [
+      620
+    ]
+  }
+}

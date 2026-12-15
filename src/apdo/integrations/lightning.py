@@ -6,6 +6,7 @@ from typing import Any
 from apdo.errors import ConfigurationError, UnsupportedIntegrationError
 from apdo.loader import initial_loader_config
 from apdo.optimizer import optimize
+from apdo.profiler import ProfileResult, profile
 
 from ._compat import (
     IntegrationResult,
@@ -209,6 +210,73 @@ def optimize_datamodule(
         recommended_loader_config=recommended,
         compatibility_status=str(payload["compatibility_status"]),
         application_status=application_status,
+    )
+
+
+def profile_datamodule(
+    datamodule: Any,
+    *,
+    sample_count_fn: Any = None,
+    datamodule_prepared: bool = False,
+    **profile_kwargs: Any,
+) -> ProfileResult:
+    optional_import("lightning", extra="lightning", feature="Lightning integration")
+    framework_version = require_version(
+        "lightning",
+        minimum=LIGHTNING_MINIMUM,
+        maximum_exclusive=LIGHTNING_MAXIMUM_EXCLUSIVE,
+        feature="Lightning integration",
+    )
+    if not hasattr(datamodule, "train_dataloader") or not callable(datamodule.train_dataloader):
+        raise UnsupportedIntegrationError(
+            "profile_datamodule requires a LightningDataModule-like object with a callable "
+            "train_dataloader()"
+        )
+    for reserved in ("dataset", "dataloader", "dataloader_factory"):
+        if reserved in profile_kwargs:
+            raise ConfigurationError(
+                f"{reserved} is controlled by the Lightning adapter and must not be supplied"
+            )
+    _reject_training_scope(profile_kwargs)
+    trainer = getattr(datamodule, "trainer", None)
+    if _trainer_active(trainer):
+        raise UnsupportedIntegrationError(
+            "Lightning integration cannot profile a DataModule while Trainer.fit, validate, "
+            "test, or predict is active"
+        )
+    if trainer is None and not datamodule_prepared and "setup" in type(datamodule).__dict__:
+        raise UnsupportedIntegrationError(
+            "The DataModule defines setup() but is not attached to a Trainer and was not "
+            "declared prepared. Call datamodule.setup('fit') yourself or pass "
+            "datamodule_prepared=True after explicit preparation."
+        )
+    distributed = detect_distributed(trainer=trainer)
+    if distributed is not None:
+        raise UnsupportedIntegrationError(
+            f"Lightning integration supports one process and one device only: {distributed}"
+        )
+    try:
+        loader = datamodule.train_dataloader()
+    except Exception as exc:
+        raise UnsupportedIntegrationError(
+            f"datamodule.train_dataloader() failed: {type(exc).__name__}: {exc}"
+        ) from exc
+    validate_standard_loader(loader, framework="Lightning", sample_count_fn=sample_count_fn)
+    meta = {
+        "framework": "lightning",
+        "framework_version": framework_version,
+        "measurement_scope": "loader_only",
+        "unmodified_settings": list(LIGHTNING_UNMODIFIED_SETTINGS),
+        "note": (
+            "Loader-only DataModule profile; does not execute LightningModule.training_step "
+            "or measure Trainer.fit end-to-end training."
+        ),
+    }
+    return profile(
+        dataloader=loader,
+        sample_count_fn=sample_count_fn,
+        integration=meta,
+        **profile_kwargs,
     )
 
 

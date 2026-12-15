@@ -2,6 +2,36 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0] - 2026-12-15
+
+### Added
+
+- **Standalone DataLoader Profiler & Bottleneck Analyzer (`src/apdo/profiler/`)**:
+  - Top-level additive API: `apdo.profile()`, `apdo.compare_profiles()`, `ProfileResult`, `ProfileMetrics`, `BatchLatencyStats`, `LifecycleBreakdown`, `ResourceSummary`, `PipelineTimeline`, `StageBreakdown`, `BottleneckFinding`, `BottleneckReport`, `ProfileRecommendation`, `ProfileComparison`, `BOTTLENECK_CLASSES`, and `PROFILER_SCHEMA_VERSION = "1.0"`.
+  - Supports both `mode="loader"` and explicit `mode="training"` (via `training_step_factory`) without modifying DataLoader configuration or duplicating optimizer search logic.
+  - Non-overlapping lifecycle accounting reusing `v1.1.1` `project_pass_lifecycle()` and `assess_representativeness()`, plus multi-epoch first-vs-subsequent deltas and worker PID persistence verification.
+  - Exact running statistics (Welford mean/stdev/min/max) combined with bounded reservoir percentiles (`P50`, `P90`, `P95`, `P99`, CV, tail ratios, slow-batch counts, small-sample caveats) and bounded timeline storage.
+  - Explicit, optional, spawn-safe pipeline stage instrumentation (`instrument_dataset`, `instrument_transform`, `instrument_collate`, `instrument_stages=True`) with bounded inline worker telemetry envelopes (`worker_id`, `worker_pid`, cumulative worker CPU time). Zero global monkey-patching of PyTorch classes.
+  - Extended resource monitoring (`ProfilerResourceMonitor`, additive `src/apdo/resources.py` helpers): parent + owned worker RSS/PSS, memory retained across epochs, CPU utilization ratio, external vs APDO-owned memory pressure separation, non-destructive CUDA memory snapshots (never resetting global peak counters), and optional sampled GPU utilization.
+  - Conservative 12-class bottleneck engine (`data_loading_bound`, `storage_bound`, `decode_bound`, `transform_bound`, `collate_bound`, `worker_startup_bound`, `transfer_bound`, `compute_bound`, `memory_constrained`, `latency_instability`, `mixed`, `unknown`) with primary/secondary/uncertain separation, `unobserved_phases`, negative-control resilience, and non-fabricated explainable recommendations.
+  - Offline interactive HTML dashboard (XSS-escaped, timeline zoom, epoch/metric filters, batch inspection, histogram, JSON summary export, optional before/after comparison, zero CDN) and Perfetto/Chrome Trace Event export (`to_chrome_trace()`).
+  - Optional PyTorch Profiler integration (`torch_profiler=True`) and `ProfileResult.suggest_optimize_kwargs()`.
+- **CLI & Framework Integrations**:
+  - Added `apdo profile` subcommand (`--dataset`/`--factory`, `--mode`, `--epochs`, `--timing-profile`, `--instrument-stages`, `--torch-profiler`, `--json`, `--html`, `--trace`).
+  - Added loader-only `apdo.integrations.profile_datamodule()` and `apdo.integrations.profile_training_arguments()` preserving Integration Protocol `2`.
+- **Examples**: Added `examples/profile_quickstart.py`, `examples/profile_training.py`, `examples/profile_transforms.py`, `examples/profile_persistent_workers.py`, and `examples/profile_before_after.py`.
+
+### Roadmap Note
+
+- Multi-GPU NCCL qualification remains deferred on branch `feat/v1.2.0-multi-gpu-distributed` (commit `faaecc6836a16c18be5489916bad1a73da16d832`, Draft PR #2) pending access to a Linux host with at least two distinct physical NVIDIA GPUs. Stable `v1.2.0` preserves Distributed Protocol `1.5`, Benchmark Protocol `6.0`, Optimization JSON Schema `5`, and Integration Protocol `2` unchanged.
+
+### Verified highlights
+
+- **Controlled diagnostics (`11/11` passed)** and **20-run stress suite (`20/20` passed, `0` lingering worker processes)**.
+- **Overhead (5 alternating reps)**: CPU transforms `-2.16%`, short CUDA training `+1.35%`, representative CUDA training `+2.16%` standard / `+2.45%` detailed CUDA events (vs `+7.18%` opt-in `sync_per_batch=True`).
+- **Four external ML projects (`12` alternating paired full-training runs on RTX 4060 Laptop GPU)**: Time-Series-Library (`ETTm1`/`DLinear`, `27.97 s -> 8.43 s`, `-61.4%` aggregate RSS), Hugging Face Accelerate (real GLUE MRPC/`bert-base-cased`, `compute_bound` diagnosed in `7.61 s`, retaining `nw=0` `39.84 s` vs `nw=2` `52.56 s`), `kuangliu/pytorch-cifar` (real CIFAR-10/`ResNet18`, isolated `47.3%` PNG decode + `47.3%` transform and `0.72% -> 38.5%` training data-wait jump explaining `-6.17%` `nw=0` regression), and PyTorch Lightning (`MNIST`, `profile_datamodule` + `Trainer.fit` `4.31 s` vs `11.76 s`).
+- **Security**: `pip-audit` reported `0` known vulnerabilities; zero new mandatory dependencies.
+
 ## [1.1.1] - 2026-12-13
 
 ### Fixed

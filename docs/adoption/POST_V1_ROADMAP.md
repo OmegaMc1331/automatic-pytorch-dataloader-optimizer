@@ -55,9 +55,11 @@ External testing proved that **optimization cost (`718–1,409 s`) and loader-vs
 
 ---
 
-## 4. `v1.2.0` Proposal (Multi-GPU Distributed & NCCL Qualification)
+## 4. `v1.2.0` Delivery & Deferred Multi-GPU Track
 
-Distributed multi-GPU work should remain cleanly separated into `v1.2.0` and **must not be promised until real multi-GPU hardware is available for qualification**:
+> **Roadmap Update (2026-12-15):** Because a Linux host with at least two distinct physical NVIDIA CUDA GPUs is not currently available to execute Mandatory NCCL Qualification, the multi-GPU distributed candidate (`feat/v1.2.0-multi-gpu-distributed`, commit `faaecc6836a16c18be5489916bad1a73da16d832`, Draft PR #2) is **preserved and deferred** to a future minor release (`v1.3.0+`). The `v1.2.0` release is assigned to the **DataLoader Profiler & Bottleneck Analyzer** (`apdo.profile`, `apdo.compare_profiles`, `apdo profile` CLI, spawn-safe stage instrumentation, 12-class bottleneck diagnostics, offline HTML dashboard, and Chrome/Perfetto trace export).
+
+Deferred Multi-GPU Distributed & NCCL Qualification track (preserved on `feat/v1.2.0-multi-gpu-distributed`):
 
 1. **Real multi-GPU NCCL qualification**: Execute multi-rank NCCL CUDA distributed loader and DDP training benchmarks on a genuine `>= 2` GPU Linux host (not emulated on single-GPU or CPU Gloo).
 2. **Distributed resource accounting**: Extend memory and process tracking to per-rank GPU memory and per-rank worker RSS without inflating collective payload bounds.

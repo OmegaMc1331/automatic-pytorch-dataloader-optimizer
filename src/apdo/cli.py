@@ -11,6 +11,7 @@ from apdo._version import __version__
 from apdo.cache import ConfigCache
 from apdo.errors import ApdoError
 from apdo.optimizer import optimize
+from apdo.profiler import profile
 from apdo.stability import evaluate_stability
 
 
@@ -435,6 +436,155 @@ def build_parser() -> argparse.ArgumentParser:
         help="confirm deletion of all cached recommendations",
     )
     cache_clear.set_defaults(handler=_run_cache)
+
+    prof = subparsers.add_parser(
+        "profile",
+        help="profile a DataLoader configuration and diagnose bottlenecks",
+        description=(
+            "Measure a single DataLoader configuration in loader-only or training-aware mode, "
+            "report latency, lifecycle, resources, and bottleneck findings, and export JSON, "
+            "offline HTML, or Chrome/Perfetto trace files."
+        ),
+        epilog=(
+            "Examples:\n"
+            "  apdo profile --dataset my_project.data:build_loader "
+            "--device auto --json profile.json --html profile.html\n"
+            "  apdo profile --dataset my_project.data:build_loader --mode training "
+            "--training-step-factory my_project.train:make_step --trace trace.json"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    prof_input = prof.add_mutually_exclusive_group(required=True)
+    prof_input.add_argument(
+        "--dataset",
+        metavar="MODULE:FACTORY",
+        help="import path of a zero-argument dataset or DataLoader factory",
+    )
+    prof_input.add_argument(
+        "--factory",
+        metavar="MODULE:FACTORY",
+        help=(
+            "import path of a callable accepting LoaderConfig and returning an "
+            "independent DataLoader"
+        ),
+    )
+    prof.add_argument(
+        "--mode",
+        choices=("loader", "training"),
+        default="loader",
+        help="profile DataLoader only or end-to-end training (default: loader)",
+    )
+    prof.add_argument(
+        "--epochs",
+        type=_positive_int,
+        default=1,
+        help="number of epochs to profile (default: 1)",
+    )
+    prof.add_argument(
+        "--training-step-factory",
+        metavar="MODULE:FACTORY",
+        default=None,
+        help="import path of a zero-argument training step factory",
+    )
+    prof.add_argument(
+        "--batch-size",
+        type=_positive_int,
+        default=None,
+        help="batch size for dataset factories (default: 32); DataLoader batch size is preserved",
+    )
+    prof.add_argument(
+        "--device",
+        default="auto",
+        help="'auto', 'cpu', 'cuda', or 'cuda:N' (default: auto)",
+    )
+    prof_batch = prof.add_mutually_exclusive_group()
+    prof_batch.add_argument(
+        "--max-batches",
+        type=_at_least_two,
+        default=100,
+        help="maximum batches per epoch (default: 100)",
+    )
+    prof_batch.add_argument(
+        "--full-dataset",
+        action="store_true",
+        help="iterate every batch in each epoch instead of limiting max_batches",
+    )
+    prof.add_argument(
+        "--timing-profile",
+        choices=("standard", "detailed"),
+        default="standard",
+        help="standard: whole-cycle CUDA events; detailed: per-batch transfer/step events",
+    )
+    prof.add_argument(
+        "--sync-per-batch",
+        action="store_true",
+        help="opt-in per-batch CUDA synchronization (destroys async overlap; adds warning)",
+    )
+    prof.add_argument(
+        "--instrument-stages",
+        action="store_true",
+        help="wrap dataset __getitem__ and collate_fn on the isolated profiling loader",
+    )
+    prof.add_argument(
+        "--torch-profiler",
+        action="store_true",
+        help="collect an optional PyTorch Profiler top-operator summary",
+    )
+    prof.add_argument(
+        "--max-timeline-batches",
+        type=_positive_int,
+        default=2000,
+        help="maximum per-batch timeline entries kept in memory (default: 2000)",
+    )
+    prof.add_argument(
+        "--max-ram-gb",
+        type=_positive_float,
+        default=None,
+        help="soft limit on observed profiling memory growth",
+    )
+    prof.add_argument(
+        "--seed",
+        type=_nonnegative_int,
+        default=42,
+        help="seed for isolated RNG state (default: 42)",
+    )
+    prof.add_argument(
+        "--planned-epochs",
+        type=_positive_int,
+        default=None,
+        help="optional planned epoch horizon for lifecycle projection",
+    )
+    prof.add_argument(
+        "--sample-count-fn",
+        metavar="MODULE:FACTORY",
+        default=None,
+        help="optional factory returning a callable that counts samples in a batch",
+    )
+    prof.add_argument(
+        "--json",
+        dest="json_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="write the structured profiler JSON report to PATH",
+    )
+    prof.add_argument(
+        "--html",
+        dest="html_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="write the offline HTML profiler dashboard to PATH",
+    )
+    prof.add_argument(
+        "--trace",
+        dest="trace_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="write a Perfetto / Chrome Trace Event JSON file of observed host spans to PATH",
+    )
+    prof.set_defaults(handler=_run_profile)
     return parser
 
 
@@ -662,6 +812,70 @@ def _run_cache(args: argparse.Namespace) -> int:
         print(f"apdo: could not clear cache: {exc}", file=sys.stderr)
         return 1
     print(f"Removed {removed} cached recommendation(s) from {cache.directory}")
+    return 0
+
+
+def _run_profile(args: argparse.Namespace) -> int:
+    try:
+        data = _load_dataset(args.dataset) if args.dataset is not None else None
+        dataloader_factory = (
+            _load_attribute(args.factory, "loader factory") if args.factory is not None else None
+        )
+        training_step_factory = (
+            _load_attribute(args.training_step_factory, "training step factory")
+            if args.training_step_factory is not None
+            else None
+        )
+        sample_count_fn = (
+            _load_factory(args.sample_count_fn, "sample-count")
+            if args.sample_count_fn is not None
+            else None
+        )
+    except _CliError as exc:
+        print(f"apdo: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        result = profile(
+            data,
+            batch_size=args.batch_size,
+            device=args.device,
+            dataloader_factory=dataloader_factory,
+            mode=args.mode,
+            epochs=args.epochs,
+            training_step_factory=training_step_factory,
+            max_batches=None if args.full_dataset else args.max_batches,
+            timing_profile=args.timing_profile,
+            sync_per_batch=args.sync_per_batch,
+            instrument_stages=args.instrument_stages,
+            max_timeline_batches=args.max_timeline_batches,
+            max_ram_gb=args.max_ram_gb,
+            seed=args.seed,
+            sample_count_fn=sample_count_fn,
+            planned_epochs=args.planned_epochs,
+            torch_profiler=args.torch_profiler,
+        )
+    except (ApdoError, OSError) as exc:
+        print(f"apdo: {exc}", file=sys.stderr)
+        return 1
+
+    print(result.summary())
+    for warning in result.warnings:
+        print(f"warning: {warning}", file=sys.stderr)
+
+    try:
+        if args.json_path is not None:
+            result.to_json(args.json_path)
+            print(f"JSON profile report written to {args.json_path}")
+        if args.html_path is not None:
+            result.to_html(args.html_path)
+            print(f"HTML profile report written to {args.html_path}")
+        if args.trace_path is not None:
+            result.to_chrome_trace(args.trace_path)
+            print(f"Chrome trace written to {args.trace_path}")
+    except OSError as exc:
+        print(f"apdo: could not write profile report: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

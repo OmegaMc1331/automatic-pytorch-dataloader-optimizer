@@ -54,6 +54,25 @@ V111_DOCUMENTS = (
     "external-projects/project_d_lightning/apdo_efficient_profitable.json",
     "stress/stress20.json",
 )
+V120_DOCUMENTS = (
+    "controlled-workloads/cpu_heavy_transform_instrumented.json",
+    "controlled-workloads/cpu_heavy_transform_uninstrumented_negative.json",
+    "controlled-workloads/compute_heavy_training.json",
+    "controlled-workloads/transfer_heavy_cuda.json",
+    "diagnostics/controlled_summary.json",
+    "latency/latency_distributions.json",
+    "lifecycle/persistent_comparison.json",
+    "instrumentation/stage_breakdown_samples.json",
+    "resources/resource_snapshots.json",
+    "overhead/overhead_summary.json",
+    "external-projects/project_c_timeseries/summary.json",
+    "external-projects/project_b_nlp/summary.json",
+    "external-projects/project_a_cv/summary.json",
+    "external-projects/project_d_lightning/summary.json",
+    "stress/profiler_stress20.json",
+    "compatibility/hardware_inventory.json",
+    "compatibility/pip-audit-project.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -291,6 +310,81 @@ def _check_v111_aux(path: Path, relative: str, payload: dict[str, Any], errors: 
                 errors.append(f"{path}: signed_bias_s mismatch in {row.get('scenario')}")
 
 
+def _check_v120_document(
+    path: Path, relative: str, payload: dict[str, Any], errors: list[str]
+) -> None:
+    import statistics
+
+    if relative.startswith("controlled-workloads/"):
+        if payload.get("report_type") != "apdo_profile":
+            errors.append(f"{path}: report_type is not 'apdo_profile'")
+        if payload.get("schema_version") != "1.0":
+            errors.append(f"{path}: schema_version is not '1.0'")
+        metrics = payload.get("metrics") or {}
+        bl = metrics.get("batch_latency") or {}
+        if bl.get("count", 0) < 1:
+            errors.append(f"{path}: batch_latency.count < 1")
+        p50, p95, p99 = bl.get("p50_s"), bl.get("p95_s"), bl.get("p99_s")
+        if all(isinstance(v, (int, float)) for v in (p50, p95, p99)) and not (
+            p50 <= p95 <= p99 + 1e-12
+        ):
+            errors.append(f"{path}: percentile ordering violated ({p50}, {p95}, {p99})")
+        if (
+            payload.get("mode") == "loader"
+            and (payload.get("bottlenecks") or {}).get("classification") == "compute_bound"
+        ):
+            errors.append(f"{path}: loader-only profile must never classify as compute_bound")
+    elif relative == "diagnostics/controlled_summary.json":
+        if not payload or any(not item.get("passed") for item in payload.values()):
+            errors.append(f"{path}: one or more controlled diagnostic cases failed")
+    elif relative == "overhead/overhead_summary.json":
+        for key in ("cpu_transform_workload", "cuda_representative_training_workload"):
+            block = payload.get(key)
+            if not isinstance(block, dict):
+                continue
+            raw = block.get("raw_runs_s") or {}
+            base_vals = raw.get("unprofiled") or []
+            if len(base_vals) < 3:
+                errors.append(f"{path}: {key} has fewer than 3 unprofiled repetitions")
+                continue
+            calc_base = statistics.median(base_vals)
+            if abs(calc_base - float(block.get("baseline_median_s", -1.0))) > 1e-4:
+                errors.append(f"{path}: {key} baseline_median_s mismatch")
+            modes = block.get("modes") or {}
+            for m_name, vals in raw.items():
+                if m_name not in modes:
+                    continue
+                calc_med = statistics.median(vals)
+                if abs(calc_med - float(modes[m_name]["median_s"])) > 1e-4:
+                    errors.append(f"{path}: {key}.{m_name} median_s mismatch")
+                calc_rel = ((calc_med - calc_base) / calc_base) * 100.0 if calc_base > 0 else 0.0
+                if abs(calc_rel - float(modes[m_name]["rel_overhead_percent"])) > 0.05:
+                    errors.append(f"{path}: {key}.{m_name} rel_overhead_percent mismatch")
+    elif relative == "stress/profiler_stress20.json":
+        if payload.get("runs_passed") != 20 or payload.get("failures") != 0:
+            errors.append(f"{path}: expected 20/20 passed stress runs with 0 failures")
+        if payload.get("max_lingering_children", 1) != 0:
+            errors.append(f"{path}: lingering worker child processes detected")
+        runs = payload.get("runs") or []
+        if len(runs) != 20:
+            errors.append(f"{path}: expected 20 individual run records")
+    elif relative.startswith("external-projects/") and relative.endswith("/summary.json"):
+        stats_key = next((k for k in payload if k.startswith("independent_paired_stats")), None)
+        pairs_key = next((k for k in payload if k.endswith("_pairs")), None)
+        if stats_key is None or pairs_key is None:
+            errors.append(f"{path}: missing independent paired training records")
+            return
+        pairs = payload[pairs_key]
+        stats = payload[stats_key]
+        if len(pairs) < 3 or stats.get("pair_count") != len(pairs):
+            errors.append(f"{path}: expected >= 3 independent pairs")
+    elif relative == "compatibility/pip-audit-project.json":
+        deps = payload.get("dependencies") or []
+        vulns = [d["name"] for d in deps if d.get("vulns")]
+        if vulns:
+            errors.append(f"{path}: pip-audit reported vulnerabilities in {vulns}")
+
+
 def verify_evidence(
     root: Path,
     required: Sequence[str] = REQUIRED_DOCUMENTS,
@@ -306,7 +400,9 @@ def verify_evidence(
         payload = _load(path, errors)
         if payload is None:
             continue
-        if relative.endswith("stress20.json"):
+        if release == "v1.2.0" and isinstance(payload, dict):
+            _check_v120_document(path, relative, payload, errors)
+        elif relative.endswith("stress20.json"):
             _check_stress(path, payload, errors)
         elif release == "v1.1.1" and relative in {
             "root-cause/v110_reproductions.json",
@@ -343,7 +439,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1"),
+        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0"),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -355,6 +451,8 @@ def main() -> int:
         required = V110_DOCUMENTS
     elif args.release == "v1.1.1":
         required = V111_DOCUMENTS
+    elif args.release == "v1.2.0":
+        required = V120_DOCUMENTS
     else:
         required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required, release=args.release)

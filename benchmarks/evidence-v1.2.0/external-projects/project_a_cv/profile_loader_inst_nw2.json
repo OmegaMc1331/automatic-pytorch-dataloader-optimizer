@@ -1,0 +1,2795 @@
+{
+  "report_type": "apdo_profile",
+  "schema_version": "1.0",
+  "apdo_version": "1.1.1",
+  "started_at_utc": "2026-12-15T02:19:02.364275+00:00",
+  "duration_s": 8.462947000021813,
+  "mode": "loader",
+  "scope": "loader",
+  "device": "cuda:0",
+  "timing_profile": "standard",
+  "batch_size": 128,
+  "dataset_size": 50000,
+  "config": {
+    "num_workers": 2,
+    "pin_memory": false,
+    "prefetch_factor": 2,
+    "persistent_workers": false
+  },
+  "environment": {
+    "python_version": "3.14.5",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 16,
+    "cpu_affinity_count": null,
+    "effective_cpu_count": 16,
+    "multiprocessing_start_method": "default",
+    "torch_version": "2.14.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cuda_devices": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000,
+        "capability": [
+          8,
+          9
+        ]
+      }
+    ],
+    "total_memory_bytes": 16802754560,
+    "available_memory_bytes": 2332356608,
+    "torch_num_threads": 12,
+    "cgroup_memory_limit_bytes": null,
+    "cgroup_cpu_limit": null
+  },
+  "metrics": {
+    "total_batches": 100,
+    "total_samples": 12800,
+    "steady_samples": 12672,
+    "measured_epochs": 1,
+    "expected_batches": 391,
+    "full_epoch": false,
+    "coverage_ratio": 0.2557544757033248,
+    "sustained_throughput_samples_per_s": 8178.612322020552,
+    "amortized_throughput_samples_per_s": 1518.5998405055086,
+    "batch_latency": {
+      "count": 99,
+      "samples_processed": 12672,
+      "mean_s": 0.015458144445085161,
+      "median_s": 0.01534050001646392,
+      "min_s": 0.0017097000090871006,
+      "max_s": 0.03345619997708127,
+      "stdev_s": 0.009604847209324337,
+      "cv": 0.6213454171970911,
+      "p50_s": 0.01534050001646392,
+      "p90_s": 0.02834819999407046,
+      "p95_s": 0.030423520001932044,
+      "p99_s": 0.03295238201972097,
+      "throughput_samples_per_s": 8178.612322020552,
+      "tail_ratio_p95_p50": 1.9832156689339029,
+      "tail_ratio_p99_p50": 2.1480644036605985,
+      "slow_batch_threshold_s": 0.04602150004939176,
+      "slow_batch_count": 0,
+      "slow_batch_fraction": 0.0,
+      "exact_percentiles": true,
+      "stored_sample_count": 99,
+      "non_finite_excluded": 0,
+      "small_sample_caveat": null
+    },
+    "fetch_latency": {
+      "count": 99,
+      "samples_processed": 12800,
+      "mean_s": 0.013805836363874299,
+      "median_s": 0.010344200010877103,
+      "min_s": 0.0006168000109028071,
+      "max_s": 0.032052099995780736,
+      "stdev_s": 0.009521929192154076,
+      "cv": 0.6897031763370807,
+      "p50_s": 0.010344200010877103,
+      "p90_s": 0.026724700001068413,
+      "p95_s": 0.028176990000065412,
+      "p99_s": 0.03065510999702382,
+      "throughput_samples_per_s": 9365.092116494281,
+      "tail_ratio_p95_p50": 2.7239409495598332,
+      "tail_ratio_p99_p50": 2.9635070826926637,
+      "slow_batch_threshold_s": 0.03284969474818245,
+      "slow_batch_count": 0,
+      "slow_batch_fraction": 0.0,
+      "exact_percentiles": true,
+      "stored_sample_count": 99,
+      "non_finite_excluded": 0,
+      "small_sample_caveat": null
+    },
+    "transfer_latency": {
+      "count": 100,
+      "samples_processed": 12800,
+      "mean_s": 0.001699993001820985,
+      "median_s": 0.0014013500040164217,
+      "min_s": 0.0009603999787941575,
+      "max_s": 0.01543979998677969,
+      "stdev_s": 0.0015489599720705485,
+      "cv": 0.9111566755929853,
+      "p50_s": 0.0014013500040164217,
+      "p90_s": 0.0020283799880417065,
+      "p95_s": 0.0027137199911521745,
+      "p99_s": 0.0054793110067840245,
+      "throughput_samples_per_s": 75294.42760228422,
+      "tail_ratio_p95_p50": 1.9365040734822545,
+      "tail_ratio_p99_p50": 3.9100231855565863,
+      "slow_batch_threshold_s": 0.004797912945962083,
+      "slow_batch_count": 3,
+      "slow_batch_fraction": 0.03,
+      "exact_percentiles": true,
+      "stored_sample_count": 100,
+      "non_finite_excluded": 0,
+      "small_sample_caveat": null
+    },
+    "step_latency": null,
+    "step_device_latency": null,
+    "data_wait_s": null,
+    "data_wait_fraction": null,
+    "transfer_s": 0.16999930018209852,
+    "transfer_fraction": 0.10971893712154211,
+    "transfer_device_s": null,
+    "transfer_bytes": 157388800,
+    "transfer_active": true,
+    "cuda_execution_s": 1.5484149169921875,
+    "step_wall_s": null,
+    "trial_elapsed_s": 8.428816900006495,
+    "profiling_duration_s": 8.462947000021813,
+    "epochs": [
+      {
+        "epoch_index": 0,
+        "iterator_init_s": 6.133423500024946,
+        "first_batch_s": 0.15470480002113618,
+        "startup_s": 6.288128300046083,
+        "steady_elapsed_s": 1.549407100013923,
+        "cycle_wall_s": 8.354022499988787,
+        "shutdown_s": 0.5148195000074338,
+        "batches": 100,
+        "samples": 12800,
+        "steady_samples": 12672,
+        "sustained_throughput_samples_per_s": 8178.612322020552,
+        "amortized_throughput_samples_per_s": 1532.196016950778,
+        "full_epoch": false,
+        "worker_pids": [
+          40892,
+          40368
+        ],
+        "worker_pids_persisted": null,
+        "data_wait_s": 1.3667778000235558,
+        "transfer_s": 0.16999930018209852,
+        "transfer_device_s": null,
+        "transfer_bytes": 157388800,
+        "cuda_execution_s": 1.5484149169921875,
+        "step_wall_s": null,
+        "end_rss_bytes": 1163317248,
+        "batch_latency": {
+          "count": 99,
+          "samples_processed": 12672,
+          "mean_s": 0.015458144445085161,
+          "median_s": 0.01534050001646392,
+          "min_s": 0.0017097000090871006,
+          "max_s": 0.03345619997708127,
+          "stdev_s": 0.009604847209324337,
+          "cv": 0.6213454171970911,
+          "p50_s": 0.01534050001646392,
+          "p90_s": 0.02834819999407046,
+          "p95_s": 0.030423520001932044,
+          "p99_s": 0.03295238201972097,
+          "throughput_samples_per_s": 8178.612322020552,
+          "tail_ratio_p95_p50": 1.9832156689339029,
+          "tail_ratio_p99_p50": 2.1480644036605985,
+          "slow_batch_threshold_s": 0.04602150004939176,
+          "slow_batch_count": 0,
+          "slow_batch_fraction": 0.0,
+          "exact_percentiles": true,
+          "stored_sample_count": 99,
+          "non_finite_excluded": 0,
+          "small_sample_caveat": null
+        },
+        "fetch_latency": {
+          "count": 99,
+          "samples_processed": 12672,
+          "mean_s": 0.013805836363874299,
+          "median_s": 0.010344200010877103,
+          "min_s": 0.0006168000109028071,
+          "max_s": 0.032052099995780736,
+          "stdev_s": 0.009521929192154076,
+          "cv": 0.6897031763370807,
+          "p50_s": 0.010344200010877103,
+          "p90_s": 0.026724700001068413,
+          "p95_s": 0.028176990000065412,
+          "p99_s": 0.03065510999702382,
+          "throughput_samples_per_s": 9271.441195329338,
+          "tail_ratio_p95_p50": 2.7239409495598332,
+          "tail_ratio_p99_p50": 2.9635070826926637,
+          "slow_batch_threshold_s": 0.03284969474818245,
+          "slow_batch_count": 0,
+          "slow_batch_fraction": 0.0,
+          "exact_percentiles": true,
+          "stored_sample_count": 99,
+          "non_finite_excluded": 0,
+          "small_sample_caveat": null
+        }
+      }
+    ],
+    "lifecycle": {
+      "construction_s": 0.0003037000133190304,
+      "training_setup_s": null,
+      "first_epoch_iterator_init_s": 6.133423500024946,
+      "first_epoch_first_batch_s": 0.15470480002113618,
+      "first_epoch_startup_s": 6.288128300046083,
+      "first_epoch_wall_s": 8.354022499988787,
+      "subsequent_epoch_mean_wall_s": null,
+      "subsequent_epoch_transition_mean_s": null,
+      "first_vs_subsequent_delta_s": null,
+      "total_iterator_init_s": 6.133423500024946,
+      "total_first_batch_s": 0.15470480002113618,
+      "total_steady_elapsed_s": 1.549407100013923,
+      "total_worker_shutdown_s": 0.5148195000074338,
+      "loader_cleanup_s": 3.9000005926936865e-06,
+      "total_trial_wall_s": 8.428816900006495,
+      "startup_and_teardown_fraction": 0.8071423879266123,
+      "worker_pids_persisted": null,
+      "persistent_workers_configured": false
+    },
+    "lifecycle_projection": {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "is_projected": true,
+      "measured_batches": 100,
+      "expected_batches": 391,
+      "coverage_ratio": 0.2557544757033248,
+      "measured_epochs": 1,
+      "fixed_setup_s": 0.07479440001770854,
+      "worker_startup_s": 6.288128300046083,
+      "steady_batch_s": 0.015650576767817403,
+      "shutdown_s": 0.5148195000074338,
+      "projected_first_epoch_s": 12.906672739502303,
+      "projected_subsequent_epoch_s": 12.906672739502303,
+      "projected_full_epoch_throughput": 3877.6841258880413,
+      "projected_horizon_duration_s": null,
+      "planned_epochs": null,
+      "planned_sessions": 1,
+      "worker_pids_persisted": null,
+      "memory_retained_bytes": 1163317248,
+      "evidence": "projected_from_capped_window",
+      "assumptions": [
+        "Projected full-epoch duration scales steady per-batch time from 100 measured batches to 391 epoch batches (25.6% window coverage); this is a model projection, not an empirical full-epoch measurement."
+      ]
+    },
+    "representativeness": {
+      "window_type": "capped_known_length",
+      "coverage_ratio": 0.2557544757033248,
+      "low_coverage": true,
+      "startup_dominated": true,
+      "ranking_inversion": false,
+      "latency_drift_ratio": null,
+      "worker_reuse_unmeasured": false,
+      "representative_for_economics": false,
+      "issues": [
+        "low_epoch_coverage",
+        "startup_dominated_window"
+      ]
+    },
+    "torch_profiler_summary": null
+  },
+  "stages": {
+    "instrumented": true,
+    "stages": {
+      "collate": {
+        "stage": "collate",
+        "call_count": 100,
+        "batch_count": 100,
+        "cumulative_worker_time_s": 0.11933859990676865,
+        "mean_per_call_s": 0.0011933859990676866,
+        "median_per_batch_s": 0.0010819500021170825,
+        "p95_per_batch_s": 0.0014765249914489684,
+        "max_per_call_s": 0.005563000013353303,
+        "share_of_instrumented_work": 0.035975052761243284,
+        "worker_ids": [
+          0,
+          1
+        ],
+        "worker_pids": [
+          40368,
+          40892
+        ]
+      },
+      "dataset_getitem": {
+        "stage": "dataset_getitem",
+        "call_count": 12800,
+        "batch_count": 100,
+        "cumulative_worker_time_s": 3.1979212995793205,
+        "mean_per_call_s": 0.0002498376015296344,
+        "median_per_batch_s": 0.029071950004436076,
+        "p95_per_batch_s": 0.0352771799894981,
+        "max_per_call_s": 0.09228660000371747,
+        "share_of_instrumented_work": 0.9640249472387568,
+        "worker_ids": [
+          0,
+          1
+        ],
+        "worker_pids": [
+          40368,
+          40892
+        ]
+      },
+      "decode": {
+        "stage": "decode",
+        "call_count": 12800,
+        "batch_count": 100,
+        "cumulative_worker_time_s": 1.5706184000591747,
+        "mean_per_call_s": 0.00012270456250462302,
+        "median_per_batch_s": 0.013702549913432449,
+        "p95_per_batch_s": 0.0165426751729683,
+        "max_per_call_s": 0.08576390001690015,
+        "share_of_instrumented_work": 0.4734685998834446,
+        "worker_ids": [
+          0,
+          1
+        ],
+        "worker_pids": [
+          40368,
+          40892
+        ]
+      },
+      "transform": {
+        "stage": "transform",
+        "call_count": 12800,
+        "batch_count": 100,
+        "cumulative_worker_time_s": 1.569978400832042,
+        "mean_per_call_s": 0.0001226545625650033,
+        "median_per_batch_s": 0.014925049923476763,
+        "p95_per_batch_s": 0.01824321018211776,
+        "max_per_call_s": 0.006471800006693229,
+        "share_of_instrumented_work": 0.4732756698006278,
+        "worker_ids": [
+          0,
+          1
+        ],
+        "worker_pids": [
+          40368,
+          40892
+        ]
+      }
+    },
+    "total_cumulative_worker_time_s": 3.317259899486089,
+    "worker_ids_observed": [
+      0,
+      1
+    ],
+    "worker_pids_observed": [
+      40368,
+      40892
+    ],
+    "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time."
+  },
+  "resource_usage": {
+    "parent_pid": 36724,
+    "parent_start_rss_bytes": 1062961152,
+    "parent_end_rss_bytes": 1160093696,
+    "parent_peak_rss_bytes": 1163317248,
+    "parent_pss_bytes": null,
+    "owned_worker_pids": [
+      40368,
+      40892
+    ],
+    "worker_count_configured": 2,
+    "worker_count_observed": 2,
+    "worker_rss_by_pid": {
+      "40368": 726835200,
+      "40892": 725114880
+    },
+    "worker_pss_by_pid": {
+      "40368": null,
+      "40892": null
+    },
+    "worker_peak_rss_sum_bytes": 1451950080,
+    "aggregate_rss_upper_bound_bytes": 2615267328,
+    "aggregate_pss_bytes": null,
+    "rss_shared_pages_caveat": "Summed parent + worker RSS is an upper bound because copy-on-write and shared library pages can be counted across multiple processes. Linux PSS (when available) apportions shared pages.",
+    "epoch_end_rss_bytes": [
+      1163317248
+    ],
+    "memory_retained_between_epochs_bytes": null,
+    "system_total_bytes": 16802754560,
+    "system_start_available_bytes": 2332217344,
+    "system_min_available_bytes": 813793280,
+    "peak_system_used_delta_bytes": 1518424064,
+    "system_memory_pressure_fraction": 0.9515678648346572,
+    "process_cpu_time_s": 2.484375,
+    "process_cpu_utilization_ratio": 0.2949052060860628,
+    "effective_cpu_count": 16,
+    "cuda_memory": {
+      "available": true,
+      "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "device_total_bytes": 8585216000,
+      "start_allocated_bytes": 0,
+      "end_allocated_bytes": 0,
+      "peak_allocated_observed_bytes": 1573888,
+      "start_reserved_bytes": 0,
+      "end_reserved_bytes": 23068672,
+      "peak_reserved_observed_bytes": 23068672,
+      "delta_allocated_bytes": 0,
+      "global_max_allocated_bytes": 1573888,
+      "global_max_reserved_bytes": 23068672,
+      "note": "CUDA memory was sampled without resetting global PyTorch peak memory counters; peak_allocated_observed_bytes reflects sampled allocations during profiling."
+    },
+    "sampled_gpu_utilization_percent": null,
+    "gpu_utilization_sample_count": 0,
+    "gpu_utilization_note": "Sampled GPU utilization was unavailable on this environment (not reported as zero).",
+    "pressure_signals": [
+      "memory_pressure"
+    ],
+    "limit_bytes": null,
+    "limit_exceeded": false
+  },
+  "bottlenecks": {
+    "classification": "worker_startup_bound",
+    "confidence": "medium",
+    "primary": {
+      "classification": "worker_startup_bound",
+      "role": "primary",
+      "confidence": "medium",
+      "scope": "loader",
+      "evidence": {
+        "startup_fraction": 0.8071,
+        "num_workers": 2,
+        "persistent_workers": false,
+        "measured_epochs": 1,
+        "full_epoch": false,
+        "coverage_ratio": 0.2557544757033248
+      },
+      "contradictory_observations": [
+        "Measured window is shorter than a full epoch, which amplifies fixed startup share."
+      ],
+      "alternative_explanations": [
+        "Cold OS filesystem or library import caches on the first epoch can inflate initial startup."
+      ],
+      "limitations": [
+        "Startup share measured on a capped window overstates full-epoch startup overhead."
+      ]
+    },
+    "secondary": [
+      {
+        "classification": "memory_constrained",
+        "role": "secondary",
+        "confidence": "medium",
+        "scope": "loader",
+        "evidence": {
+          "pressure_signals": [
+            "memory_pressure"
+          ],
+          "limit_exceeded": false,
+          "parent_peak_rss_bytes": 1163317248,
+          "aggregate_rss_upper_bound_bytes": 2615267328,
+          "system_memory_pressure_fraction": 0.9515678648346572,
+          "cuda_peak_reserved_bytes": 23068672,
+          "cuda_device_total_bytes": 8585216000
+        },
+        "contradictory_observations": [],
+        "alternative_explanations": [
+          "External host processes may have contributed to system-wide memory pressure."
+        ],
+        "limitations": [
+          "Sampled RSS/memory pressure cannot guarantee absence or certainty of OOM."
+        ]
+      },
+      {
+        "classification": "decode_bound",
+        "role": "secondary",
+        "confidence": "medium",
+        "scope": "loader",
+        "evidence": {
+          "stage": "decode",
+          "share_of_instrumented_work": 0.4735,
+          "cumulative_worker_time_s": 1.570618,
+          "mean_per_call_s": 0.000123,
+          "median_per_batch_s": 0.013703,
+          "call_count": 12800
+        },
+        "contradictory_observations": [],
+        "alternative_explanations": [
+          "Instrumented stage time reflects cumulative CPU work across workers rather than exclusive critical-path wall time."
+        ],
+        "limitations": [
+          "Uninstrumented operations outside the wrapped callable are excluded from stage shares."
+        ]
+      },
+      {
+        "classification": "transform_bound",
+        "role": "secondary",
+        "confidence": "medium",
+        "scope": "loader",
+        "evidence": {
+          "stage": "transform",
+          "share_of_instrumented_work": 0.4733,
+          "cumulative_worker_time_s": 1.569978,
+          "mean_per_call_s": 0.000123,
+          "median_per_batch_s": 0.014925,
+          "call_count": 12800
+        },
+        "contradictory_observations": [],
+        "alternative_explanations": [
+          "Instrumented stage time reflects cumulative CPU work across workers rather than exclusive critical-path wall time."
+        ],
+        "limitations": [
+          "Uninstrumented operations outside the wrapped callable are excluded from stage shares."
+        ]
+      }
+    ],
+    "uncertain_contributors": [],
+    "unobserved_phases": [
+      "model_forward_compute",
+      "model_backward_compute",
+      "optimizer_step",
+      "cpu_gpu_overlap",
+      "storage_read",
+      "sampled_gpu_utilization"
+    ],
+    "limitations": [
+      "Loader-only profiling does not execute model compute or observe end-to-end GPU saturation; compute-bound diagnosis is unavailable in this mode.",
+      "Profiling covered a capped window (25.6% of an epoch); startup fractions and steady-state latency can differ over complete epochs."
+    ],
+    "confidence_note": "Confidence levels ('high', 'medium', 'low', 'unavailable') reflect heuristic evidence strength within the measured scope, not statistically calibrated probabilities."
+  },
+  "recommendations": [
+    {
+      "action": "evaluate_persistent_workers",
+      "reason": "Multi-worker startup and teardown represent a large share of elapsed time; persistent_workers=True avoids respawning workers between epochs.",
+      "evidence": {
+        "startup_fraction": 0.8071,
+        "num_workers": 2,
+        "persistent_workers": false
+      },
+      "expected_benefit_category": "multi_epoch_startup_amortization",
+      "tradeoffs": [
+        "Worker processes remain resident in RAM across epochs and between training/validation phases; no benefit for single-epoch runs."
+      ],
+      "confidence": "low",
+      "validation_requirement": "Validate across at least 2 full epochs with apdo.optimize(..., epochs>=2) and verify memory retention."
+    },
+    {
+      "action": "evaluate_fewer_workers",
+      "reason": "Worker startup overhead is high with num_workers=2; evaluating fewer workers (including num_workers=0 for fast in-memory datasets) can eliminate process spawn and IPC costs.",
+      "evidence": {
+        "num_workers": 2,
+        "full_epoch": false
+      },
+      "expected_benefit_category": "lifecycle_and_memory_efficiency",
+      "tradeoffs": [
+        "Fewer workers can reduce steady-state throughput on CPU-heavy datasets over long epochs."
+      ],
+      "confidence": "medium",
+      "validation_requirement": "Run apdo.optimize() on a representative full-epoch or training-aware window with independent paired validation."
+    },
+    {
+      "action": "investigate_expensive_transforms",
+      "reason": "Explicit stage instrumentation shows CPU transforms dominate pipeline work.",
+      "evidence": {
+        "transform": {
+          "stage": "transform",
+          "call_count": 12800,
+          "batch_count": 100,
+          "cumulative_worker_time_s": 1.569978400832042,
+          "mean_per_call_s": 0.0001226545625650033,
+          "median_per_batch_s": 0.014925049923476763,
+          "p95_per_batch_s": 0.01824321018211776,
+          "max_per_call_s": 0.006471800006693229,
+          "share_of_instrumented_work": 0.4732756698006278,
+          "worker_ids": [
+            0,
+            1
+          ],
+          "worker_pids": [
+            40368,
+            40892
+          ]
+        }
+      },
+      "expected_benefit_category": "cpu_preprocessing_efficiency",
+      "tradeoffs": [
+        "Moving transforms to GPU or vectorizing batches changes execution semantics and must preserve training equivalence."
+      ],
+      "confidence": "high",
+      "validation_requirement": "Verify sample/training equivalence and re-profile or run apdo.optimize()."
+    },
+    {
+      "action": "investigate_decoding_pipeline",
+      "reason": "Explicit stage instrumentation shows sample decoding dominates pipeline work.",
+      "evidence": {
+        "decode": {
+          "stage": "decode",
+          "call_count": 12800,
+          "batch_count": 100,
+          "cumulative_worker_time_s": 1.5706184000591747,
+          "mean_per_call_s": 0.00012270456250462302,
+          "median_per_batch_s": 0.013702549913432449,
+          "p95_per_batch_s": 0.0165426751729683,
+          "max_per_call_s": 0.08576390001690015,
+          "share_of_instrumented_work": 0.4734685998834446,
+          "worker_ids": [
+            0,
+            1
+          ],
+          "worker_pids": [
+            40368,
+            40892
+          ]
+        }
+      },
+      "expected_benefit_category": "decode_efficiency",
+      "tradeoffs": [
+        "Pre-decoding or faster codecs trade storage space or library dependencies."
+      ],
+      "confidence": "high",
+      "validation_requirement": "Re-profile after decoder changes to measure actual impact."
+    }
+  ],
+  "timeline": {
+    "clock_domain": "time.perf_counter_relative_s",
+    "clock_units": "seconds",
+    "total_batches_observed": 100,
+    "stored_batches": 100,
+    "truncated": false,
+    "max_timeline_batches": 2000,
+    "lifecycle_spans": [
+      {
+        "name": "loader_construction",
+        "epoch_index": null,
+        "start_offset_s": 0.004742399993119761,
+        "duration_s": 0.0003037000133190304,
+        "category": "lifecycle"
+      },
+      {
+        "name": "epoch_0_iterator_init",
+        "epoch_index": 0,
+        "start_offset_s": 0.07193629999528639,
+        "duration_s": 6.133423500024946,
+        "category": "lifecycle"
+      },
+      {
+        "name": "epoch_0_first_batch",
+        "epoch_index": 0,
+        "start_offset_s": 6.205371899995953,
+        "duration_s": 0.15470480002113618,
+        "category": "lifecycle"
+      },
+      {
+        "name": "epoch_0_shutdown",
+        "epoch_index": 0,
+        "start_offset_s": 7.9106153000029735,
+        "duration_s": 0.5148195000074338,
+        "category": "lifecycle"
+      },
+      {
+        "name": "loader_cleanup",
+        "epoch_index": null,
+        "start_offset_s": 8.427439699997194,
+        "duration_s": 3.9000005926936865e-06,
+        "category": "lifecycle"
+      }
+    ],
+    "batch_events": [
+      {
+        "epoch_index": 0,
+        "batch_index": 0,
+        "samples": 128,
+        "start_offset_s": 6.205371899995953,
+        "fetch_s": 0.15470480002113618,
+        "transfer_s": 0.01543979998677969,
+        "step_s": null,
+        "total_s": 0.17014460000791587,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": true,
+        "stages": {
+          "decode": 0.108933,
+          "transform": 0.036215,
+          "dataset_getitem": 0.146281,
+          "collate": 0.005563
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 1,
+        "samples": 128,
+        "start_offset_s": 6.3773924999986775,
+        "fetch_s": 0.0007331999950110912,
+        "transfer_s": 0.0012697999773081392,
+        "step_s": null,
+        "total_s": 0.0021400999976322055,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.100342,
+          "transform": 0.03674,
+          "dataset_getitem": 0.13822,
+          "collate": 0.0049
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 2,
+        "samples": 128,
+        "start_offset_s": 6.379568400006974,
+        "fetch_s": 0.030465499992715195,
+        "transfer_s": 0.001375799998641014,
+        "step_s": null,
+        "total_s": 0.03192420001141727,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.021186,
+          "transform": 0.025615,
+          "dataset_getitem": 0.047805,
+          "collate": 0.000971
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 3,
+        "samples": 128,
+        "start_offset_s": 6.411536800005706,
+        "fetch_s": 0.0006262999959290028,
+        "transfer_s": 0.001196400000480935,
+        "step_s": null,
+        "total_s": 0.0019523999944794923,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.021046,
+          "transform": 0.026591,
+          "dataset_getitem": 0.04862,
+          "collate": 0.001153
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 4,
+        "samples": 128,
+        "start_offset_s": 6.413516700005857,
+        "fetch_s": 0.029207399988081306,
+        "transfer_s": 0.0010923999943770468,
+        "step_s": null,
+        "total_s": 0.03037120000226423,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014138,
+          "transform": 0.016201,
+          "dataset_getitem": 0.030953,
+          "collate": 0.001139
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 5,
+        "samples": 128,
+        "start_offset_s": 6.443912799993996,
+        "fetch_s": 0.0006168000109028071,
+        "transfer_s": 0.0009603999787941575,
+        "step_s": null,
+        "total_s": 0.0017097000090871006,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014377,
+          "transform": 0.016108,
+          "dataset_getitem": 0.031147,
+          "collate": 0.001203
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 6,
+        "samples": 128,
+        "start_offset_s": 6.445643600018229,
+        "fetch_s": 0.032052099995780736,
+        "transfer_s": 0.0013347000058274716,
+        "step_s": null,
+        "total_s": 0.03345619997708127,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.015247,
+          "transform": 0.017104,
+          "dataset_getitem": 0.032984,
+          "collate": 0.001005
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 7,
+        "samples": 128,
+        "start_offset_s": 6.479139600007329,
+        "fetch_s": 0.00315579999005422,
+        "transfer_s": 0.0016054000006988645,
+        "step_s": null,
+        "total_s": 0.004876099992543459,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.017509,
+          "transform": 0.018806,
+          "dataset_getitem": 0.036983,
+          "collate": 0.001046
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 8,
+        "samples": 128,
+        "start_offset_s": 6.484040800016373,
+        "fetch_s": 0.027817499998491257,
+        "transfer_s": 0.0016927999968174845,
+        "step_s": null,
+        "total_s": 0.029583600000478327,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.015133,
+          "transform": 0.016668,
+          "dataset_getitem": 0.032415,
+          "collate": 0.00102
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 9,
+        "samples": 128,
+        "start_offset_s": 6.513652699999511,
+        "fetch_s": 0.0014599999994970858,
+        "transfer_s": 0.0010009999969042838,
+        "step_s": null,
+        "total_s": 0.002529300021706149,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014413,
+          "transform": 0.016166,
+          "dataset_getitem": 0.031176,
+          "collate": 0.000983
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 10,
+        "samples": 128,
+        "start_offset_s": 6.516207000007853,
+        "fetch_s": 0.02676949999295175,
+        "transfer_s": 0.001029900013236329,
+        "step_s": null,
+        "total_s": 0.02786890001152642,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013433,
+          "transform": 0.014978,
+          "dataset_getitem": 0.028981,
+          "collate": 0.000972
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 11,
+        "samples": 128,
+        "start_offset_s": 6.54409890001989,
+        "fetch_s": 0.003664599993498996,
+        "transfer_s": 0.001108099997509271,
+        "step_s": null,
+        "total_s": 0.00483890000032261,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014954,
+          "transform": 0.015804,
+          "dataset_getitem": 0.031353,
+          "collate": 0.000908
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 12,
+        "samples": 128,
+        "start_offset_s": 6.548962600005325,
+        "fetch_s": 0.023779500013915822,
+        "transfer_s": 0.0010575999913271517,
+        "step_s": null,
+        "total_s": 0.024907899991376325,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012939,
+          "transform": 0.014274,
+          "dataset_getitem": 0.027743,
+          "collate": 0.001019
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 13,
+        "samples": 128,
+        "start_offset_s": 6.573895200010156,
+        "fetch_s": 0.004812500003026798,
+        "transfer_s": 0.0013847000082023442,
+        "step_s": null,
+        "total_s": 0.0062671999912709,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013617,
+          "transform": 0.014681,
+          "dataset_getitem": 0.028813,
+          "collate": 0.001014
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 14,
+        "samples": 128,
+        "start_offset_s": 6.5801885999972,
+        "fetch_s": 0.025941400002921,
+        "transfer_s": 0.0013011000119149685,
+        "step_s": null,
+        "total_s": 0.02735350001603365,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014676,
+          "transform": 0.016126,
+          "dataset_getitem": 0.031461,
+          "collate": 0.001112
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 15,
+        "samples": 128,
+        "start_offset_s": 6.607568600011291,
+        "fetch_s": 0.005052699998486787,
+        "transfer_s": 0.001269000000320375,
+        "step_s": null,
+        "total_s": 0.006407200009562075,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014798,
+          "transform": 0.016632,
+          "dataset_getitem": 0.032034,
+          "collate": 0.001251
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 16,
+        "samples": 128,
+        "start_offset_s": 6.614002799993614,
+        "fetch_s": 0.022380600014002994,
+        "transfer_s": 0.0011125000019092113,
+        "step_s": null,
+        "total_s": 0.023563900002045557,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013392,
+          "transform": 0.014782,
+          "dataset_getitem": 0.028716,
+          "collate": 0.000905
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 17,
+        "samples": 128,
+        "start_offset_s": 6.637587600009283,
+        "fetch_s": 0.0020416000043042004,
+        "transfer_s": 0.0011393000022508204,
+        "step_s": null,
+        "total_s": 0.0032470999867655337,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012006,
+          "transform": 0.012859,
+          "dataset_getitem": 0.025329,
+          "collate": 0.00092
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 18,
+        "samples": 128,
+        "start_offset_s": 6.640857000020333,
+        "fetch_s": 0.025758799980394542,
+        "transfer_s": 0.0010990999871864915,
+        "step_s": null,
+        "total_s": 0.026929099985864013,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013165,
+          "transform": 0.014318,
+          "dataset_getitem": 0.027979,
+          "collate": 0.001033
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 19,
+        "samples": 128,
+        "start_offset_s": 6.667809000005946,
+        "fetch_s": 0.0021940000005997717,
+        "transfer_s": 0.001288100000238046,
+        "step_s": null,
+        "total_s": 0.0035466999979689717,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013428,
+          "transform": 0.01431,
+          "dataset_getitem": 0.02823,
+          "collate": 0.001058
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 20,
+        "samples": 128,
+        "start_offset_s": 6.671378200000618,
+        "fetch_s": 0.027938300016103312,
+        "transfer_s": 0.0012580000038724393,
+        "step_s": null,
+        "total_s": 0.029281399998581037,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014768,
+          "transform": 0.015864,
+          "dataset_getitem": 0.031198,
+          "collate": 0.00124
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 21,
+        "samples": 128,
+        "start_offset_s": 6.700685499992687,
+        "fetch_s": 0.007073700020555407,
+        "transfer_s": 0.0011875000200234354,
+        "step_s": null,
+        "total_s": 0.00850290001835674,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.015959,
+          "transform": 0.018192,
+          "dataset_getitem": 0.03477,
+          "collate": 0.00146
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 22,
+        "samples": 128,
+        "start_offset_s": 6.70921410000301,
+        "fetch_s": 0.022719400003552437,
+        "transfer_s": 0.0013766999763902277,
+        "step_s": null,
+        "total_s": 0.024170599994249642,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014349,
+          "transform": 0.01577,
+          "dataset_getitem": 0.03071,
+          "collate": 0.001036
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 23,
+        "samples": 128,
+        "start_offset_s": 6.733410000015283,
+        "fetch_s": 0.005052099993918091,
+        "transfer_s": 0.0012413999938871711,
+        "step_s": null,
+        "total_s": 0.00636800000211224,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013324,
+          "transform": 0.014842,
+          "dataset_getitem": 0.02871,
+          "collate": 0.001088
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 24,
+        "samples": 128,
+        "start_offset_s": 6.739807200006908,
+        "fetch_s": 0.023946700006490573,
+        "transfer_s": 0.0012106999929528683,
+        "step_s": null,
+        "total_s": 0.02522859998862259,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014385,
+          "transform": 0.015312,
+          "dataset_getitem": 0.030276,
+          "collate": 0.001121
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 25,
+        "samples": 128,
+        "start_offset_s": 6.765060500008985,
+        "fetch_s": 0.005269899993436411,
+        "transfer_s": 0.0011232999968342483,
+        "step_s": null,
+        "total_s": 0.006473299989011139,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.01416,
+          "transform": 0.015324,
+          "dataset_getitem": 0.030035,
+          "collate": 0.001102
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 26,
+        "samples": 128,
+        "start_offset_s": 6.77155910001602,
+        "fetch_s": 0.023170300002675503,
+        "transfer_s": 0.001132400007918477,
+        "step_s": null,
+        "total_s": 0.024378000001888722,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013966,
+          "transform": 0.015362,
+          "dataset_getitem": 0.029884,
+          "collate": 0.001059
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 27,
+        "samples": 128,
+        "start_offset_s": 6.795959800016135,
+        "fetch_s": 0.0038406999956350774,
+        "transfer_s": 0.001041900017298758,
+        "step_s": null,
+        "total_s": 0.004947299981722608,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012864,
+          "transform": 0.01367,
+          "dataset_getitem": 0.027033,
+          "collate": 0.001523
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 28,
+        "samples": 128,
+        "start_offset_s": 6.800929699995322,
+        "fetch_s": 0.022233900002902374,
+        "transfer_s": 0.0010800000163726509,
+        "step_s": null,
+        "total_s": 0.023383599997032434,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012281,
+          "transform": 0.013432,
+          "dataset_getitem": 0.026216,
+          "collate": 0.001014
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 29,
+        "samples": 128,
+        "start_offset_s": 6.82433800000581,
+        "fetch_s": 0.0063455000054091215,
+        "transfer_s": 0.001059500005794689,
+        "step_s": null,
+        "total_s": 0.007469400006812066,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013312,
+          "transform": 0.014696,
+          "dataset_getitem": 0.02849,
+          "collate": 0.001034
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 30,
+        "samples": 128,
+        "start_offset_s": 6.831829800008563,
+        "fetch_s": 0.019586200010962784,
+        "transfer_s": 0.0011682999902404845,
+        "step_s": null,
+        "total_s": 0.02082119998522103,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012666,
+          "transform": 0.013782,
+          "dataset_getitem": 0.026966,
+          "collate": 0.001149
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 31,
+        "samples": 128,
+        "start_offset_s": 6.852675700007239,
+        "fetch_s": 0.007138699991628528,
+        "transfer_s": 0.0011992000218015164,
+        "step_s": null,
+        "total_s": 0.008417800010647625,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012625,
+          "transform": 0.014659,
+          "dataset_getitem": 0.027814,
+          "collate": 0.001081
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 32,
+        "samples": 128,
+        "start_offset_s": 6.861122100002831,
+        "fetch_s": 0.01980040001217276,
+        "transfer_s": 0.0016803000180516392,
+        "step_s": null,
+        "total_s": 0.021605499990982935,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013325,
+          "transform": 0.014143,
+          "dataset_getitem": 0.027991,
+          "collate": 0.001268
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 33,
+        "samples": 128,
+        "start_offset_s": 6.882764300011331,
+        "fetch_s": 0.006341000000247732,
+        "transfer_s": 0.0012011000071652234,
+        "step_s": null,
+        "total_s": 0.007644800003618002,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012934,
+          "transform": 0.01435,
+          "dataset_getitem": 0.027811,
+          "collate": 0.000908
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 34,
+        "samples": 128,
+        "start_offset_s": 6.890438100002939,
+        "fetch_s": 0.02280350000364706,
+        "transfer_s": 0.001689699973212555,
+        "step_s": null,
+        "total_s": 0.02457239999785088,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013911,
+          "transform": 0.015311,
+          "dataset_getitem": 0.029846,
+          "collate": 0.001294
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 35,
+        "samples": 128,
+        "start_offset_s": 6.9150391000148375,
+        "fetch_s": 0.009091999992961064,
+        "transfer_s": 0.0012696999765466899,
+        "step_s": null,
+        "total_s": 0.01043059999938123,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.015249,
+          "transform": 0.017265,
+          "dataset_getitem": 0.033214,
+          "collate": 0.001474
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 36,
+        "samples": 128,
+        "start_offset_s": 6.925495500006946,
+        "fetch_s": 0.022481599997263402,
+        "transfer_s": 0.0012885000032838434,
+        "step_s": null,
+        "total_s": 0.023837999993702397,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.015511,
+          "transform": 0.017351,
+          "dataset_getitem": 0.03354,
+          "collate": 0.001082
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 37,
+        "samples": 128,
+        "start_offset_s": 6.94935730000725,
+        "fetch_s": 0.006295700004557148,
+        "transfer_s": 0.001250800007255748,
+        "step_s": null,
+        "total_s": 0.0076182000047992915,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013843,
+          "transform": 0.014979,
+          "dataset_getitem": 0.029425,
+          "collate": 0.001072
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 38,
+        "samples": 128,
+        "start_offset_s": 6.956999699992593,
+        "fetch_s": 0.022407300013583153,
+        "transfer_s": 0.002195900015067309,
+        "step_s": null,
+        "total_s": 0.02467150002485141,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013334,
+          "transform": 0.014789,
+          "dataset_getitem": 0.028669,
+          "collate": 0.001278
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 39,
+        "samples": 128,
+        "start_offset_s": 6.9816958000010345,
+        "fetch_s": 0.006129699992015958,
+        "transfer_s": 0.0009957000147551298,
+        "step_s": null,
+        "total_s": 0.007241899991640821,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014783,
+          "transform": 0.015071,
+          "dataset_getitem": 0.03043,
+          "collate": 0.001155
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 40,
+        "samples": 128,
+        "start_offset_s": 6.988963600015268,
+        "fetch_s": 0.017163599986815825,
+        "transfer_s": 0.001438500010408461,
+        "step_s": null,
+        "total_s": 0.01867570000467822,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.011895,
+          "transform": 0.013541,
+          "dataset_getitem": 0.025935,
+          "collate": 0.000945
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 41,
+        "samples": 128,
+        "start_offset_s": 7.00766490001115,
+        "fetch_s": 0.010309300007065758,
+        "transfer_s": 0.0013932999863754958,
+        "step_s": null,
+        "total_s": 0.01176829999894835,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012754,
+          "transform": 0.014508,
+          "dataset_getitem": 0.027841,
+          "collate": 0.001033
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 42,
+        "samples": 128,
+        "start_offset_s": 7.019456000009086,
+        "fetch_s": 0.018889900005888194,
+        "transfer_s": 0.0011579999991226941,
+        "step_s": null,
+        "total_s": 0.02011549999588169,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014177,
+          "transform": 0.015628,
+          "dataset_getitem": 0.030361,
+          "collate": 0.001056
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 43,
+        "samples": 128,
+        "start_offset_s": 7.039595700014615,
+        "fetch_s": 0.00897100000292994,
+        "transfer_s": 0.0011540999985300004,
+        "step_s": null,
+        "total_s": 0.010229099978459999,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013437,
+          "transform": 0.01493,
+          "dataset_getitem": 0.028908,
+          "collate": 0.001078
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 44,
+        "samples": 128,
+        "start_offset_s": 7.049847500020405,
+        "fetch_s": 0.020151799981249496,
+        "transfer_s": 0.001140100008342415,
+        "step_s": null,
+        "total_s": 0.021363999985624105,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013905,
+          "transform": 0.015324,
+          "dataset_getitem": 0.029765,
+          "collate": 0.001084
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 45,
+        "samples": 128,
+        "start_offset_s": 7.071236599993426,
+        "fetch_s": 0.008373600023332983,
+        "transfer_s": 0.0013358000142034143,
+        "step_s": null,
+        "total_s": 0.009781300002941862,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013776,
+          "transform": 0.014989,
+          "dataset_getitem": 0.029295,
+          "collate": 0.001169
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 46,
+        "samples": 128,
+        "start_offset_s": 7.081042900012108,
+        "fetch_s": 0.022023800003807992,
+        "transfer_s": 0.00129640000523068,
+        "step_s": null,
+        "total_s": 0.02338420000160113,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014409,
+          "transform": 0.01607,
+          "dataset_getitem": 0.031034,
+          "collate": 0.00108
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 47,
+        "samples": 128,
+        "start_offset_s": 7.104448600002797,
+        "fetch_s": 0.004931600007694215,
+        "transfer_s": 0.0011968000035267323,
+        "step_s": null,
+        "total_s": 0.006186699989484623,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013125,
+          "transform": 0.014373,
+          "dataset_getitem": 0.028035,
+          "collate": 0.000949
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 48,
+        "samples": 128,
+        "start_offset_s": 7.110657400015043,
+        "fetch_s": 0.020267399988370016,
+        "transfer_s": 0.0012238000053912401,
+        "step_s": null,
+        "total_s": 0.021696299983887002,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012646,
+          "transform": 0.013322,
+          "dataset_getitem": 0.026457,
+          "collate": 0.001021
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 49,
+        "samples": 128,
+        "start_offset_s": 7.1323787000146694,
+        "fetch_s": 0.005943099997239187,
+        "transfer_s": 0.0011520000116433948,
+        "step_s": null,
+        "total_s": 0.007216099998913705,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013024,
+          "transform": 0.014135,
+          "dataset_getitem": 0.027659,
+          "collate": 0.000988
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 50,
+        "samples": 128,
+        "start_offset_s": 7.139620000001742,
+        "fetch_s": 0.0197825999930501,
+        "transfer_s": 0.001127800001995638,
+        "step_s": null,
+        "total_s": 0.020996400009607896,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012795,
+          "transform": 0.01407,
+          "dataset_getitem": 0.027357,
+          "collate": 0.000852
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 51,
+        "samples": 128,
+        "start_offset_s": 7.1606358000135515,
+        "fetch_s": 0.00567899999441579,
+        "transfer_s": 0.0010885999945458025,
+        "step_s": null,
+        "total_s": 0.006820499984314665,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012401,
+          "transform": 0.013378,
+          "dataset_getitem": 0.026326,
+          "collate": 0.000892
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 52,
+        "samples": 128,
+        "start_offset_s": 7.167477300012251,
+        "fetch_s": 0.018901600007666275,
+        "transfer_s": 0.001948200020706281,
+        "step_s": null,
+        "total_s": 0.020918299996992573,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.011951,
+          "transform": 0.012984,
+          "dataset_getitem": 0.025395,
+          "collate": 0.001052
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 53,
+        "samples": 128,
+        "start_offset_s": 7.188418600009754,
+        "fetch_s": 0.008251699997344986,
+        "transfer_s": 0.0013692000065930188,
+        "step_s": null,
+        "total_s": 0.00968369998736307,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013704,
+          "transform": 0.014937,
+          "dataset_getitem": 0.029163,
+          "collate": 0.001026
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 54,
+        "samples": 128,
+        "start_offset_s": 7.1981235000130255,
+        "fetch_s": 0.019085399981122464,
+        "transfer_s": 0.0020274999842513353,
+        "step_s": null,
+        "total_s": 0.02118079998763278,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013179,
+          "transform": 0.01492,
+          "dataset_getitem": 0.028597,
+          "collate": 0.000976
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 55,
+        "samples": 128,
+        "start_offset_s": 7.2193265999958385,
+        "fetch_s": 0.005770400020992383,
+        "transfer_s": 0.001433600002201274,
+        "step_s": null,
+        "total_s": 0.007265000022016466,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012372,
+          "transform": 0.013565,
+          "dataset_getitem": 0.026431,
+          "collate": 0.001012
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 56,
+        "samples": 128,
+        "start_offset_s": 7.226613100006944,
+        "fetch_s": 0.01955430000089109,
+        "transfer_s": 0.001513900002464652,
+        "step_s": null,
+        "total_s": 0.02115300000878051,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013432,
+          "transform": 0.014468,
+          "dataset_getitem": 0.028403,
+          "collate": 0.001072
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 57,
+        "samples": 128,
+        "start_offset_s": 7.24778880001395,
+        "fetch_s": 0.00817689998075366,
+        "transfer_s": 0.0014646000054199249,
+        "step_s": null,
+        "total_s": 0.00970160000724718,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014156,
+          "transform": 0.014899,
+          "dataset_getitem": 0.029575,
+          "collate": 0.000934
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 58,
+        "samples": 128,
+        "start_offset_s": 7.2575184000015724,
+        "fetch_s": 0.018215699994470924,
+        "transfer_s": 0.0016204999992623925,
+        "step_s": null,
+        "total_s": 0.019902800006093457,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012718,
+          "transform": 0.014863,
+          "dataset_getitem": 0.028061,
+          "collate": 0.001013
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 59,
+        "samples": 128,
+        "start_offset_s": 7.2774430999998,
+        "fetch_s": 0.00659460001043044,
+        "transfer_s": 0.001640000002225861,
+        "step_s": null,
+        "total_s": 0.008303800015710294,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012758,
+          "transform": 0.013307,
+          "dataset_getitem": 0.02653,
+          "collate": 0.001064
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 60,
+        "samples": 128,
+        "start_offset_s": 7.2857710999960545,
+        "fetch_s": 0.019818300002953038,
+        "transfer_s": 0.0016776999982539564,
+        "step_s": null,
+        "total_s": 0.02156790002482012,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013199,
+          "transform": 0.014481,
+          "dataset_getitem": 0.028184,
+          "collate": 0.001226
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 61,
+        "samples": 128,
+        "start_offset_s": 7.307362699997611,
+        "fetch_s": 0.007301500008907169,
+        "transfer_s": 0.0017817000043578446,
+        "step_s": null,
+        "total_s": 0.009144300012849271,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013701,
+          "transform": 0.01451,
+          "dataset_getitem": 0.028717,
+          "collate": 0.001027
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 62,
+        "samples": 128,
+        "start_offset_s": 7.316528399998788,
+        "fetch_s": 0.01784889999544248,
+        "transfer_s": 0.0014018999936524779,
+        "step_s": null,
+        "total_s": 0.019312400021590292,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013368,
+          "transform": 0.013741,
+          "dataset_getitem": 0.027591,
+          "collate": 0.001104
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 63,
+        "samples": 128,
+        "start_offset_s": 7.33586250001099,
+        "fetch_s": 0.007058799994410947,
+        "transfer_s": 0.0014605000033043325,
+        "step_s": null,
+        "total_s": 0.008582000009482726,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012856,
+          "transform": 0.013829,
+          "dataset_getitem": 0.027162,
+          "collate": 0.000979
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 64,
+        "samples": 128,
+        "start_offset_s": 7.3444650000019465,
+        "fetch_s": 0.019991000008303672,
+        "transfer_s": 0.001808900007745251,
+        "step_s": null,
+        "total_s": 0.02186390000861138,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013352,
+          "transform": 0.014348,
+          "dataset_getitem": 0.028172,
+          "collate": 0.000951
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 65,
+        "samples": 128,
+        "start_offset_s": 7.36634830001276,
+        "fetch_s": 0.00456919998396188,
+        "transfer_s": 0.002708799991523847,
+        "step_s": null,
+        "total_s": 0.007390999991912395,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012426,
+          "transform": 0.013492,
+          "dataset_getitem": 0.026402,
+          "collate": 0.000984
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 66,
+        "samples": 128,
+        "start_offset_s": 7.373763000010513,
+        "fetch_s": 0.014541299984557554,
+        "transfer_s": 0.005091600003652275,
+        "step_s": null,
+        "total_s": 0.01969670000835322,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.010582,
+          "transform": 0.011376,
+          "dataset_getitem": 0.022358,
+          "collate": 0.001035
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 67,
+        "samples": 128,
+        "start_offset_s": 7.3934891000099014,
+        "fetch_s": 0.0034029000089503825,
+        "transfer_s": 0.001441300002625212,
+        "step_s": null,
+        "total_s": 0.00492340000346303,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.011428,
+          "transform": 0.011861,
+          "dataset_getitem": 0.023723,
+          "collate": 0.001089
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 68,
+        "samples": 128,
+        "start_offset_s": 7.398432999994839,
+        "fetch_s": 0.017401800025254488,
+        "transfer_s": 0.0015278000209946185,
+        "step_s": null,
+        "total_s": 0.019003900000825524,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.011899,
+          "transform": 0.013012,
+          "dataset_getitem": 0.025384,
+          "collate": 0.001183
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 69,
+        "samples": 128,
+        "start_offset_s": 7.417460399999982,
+        "fetch_s": 0.010344200010877103,
+        "transfer_s": 0.0014723000058438629,
+        "step_s": null,
+        "total_s": 0.011899600009201095,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013959,
+          "transform": 0.015225,
+          "dataset_getitem": 0.029711,
+          "collate": 0.001143
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 70,
+        "samples": 128,
+        "start_offset_s": 7.429382500005886,
+        "fetch_s": 0.016517300013219938,
+        "transfer_s": 0.0015248000272549689,
+        "step_s": null,
+        "total_s": 0.018115899991244078,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013293,
+          "transform": 0.014483,
+          "dataset_getitem": 0.028278,
+          "collate": 0.001143
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 71,
+        "samples": 128,
+        "start_offset_s": 7.447520300018368,
+        "fetch_s": 0.010214399982942268,
+        "transfer_s": 0.0014425000117626041,
+        "step_s": null,
+        "total_s": 0.011730199999874458,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013314,
+          "transform": 0.014072,
+          "dataset_getitem": 0.02786,
+          "collate": 0.001096
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 72,
+        "samples": 128,
+        "start_offset_s": 7.459285200020531,
+        "fetch_s": 0.018926499993540347,
+        "transfer_s": 0.0020539999823085964,
+        "step_s": null,
+        "total_s": 0.021053099975688383,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013998,
+          "transform": 0.015562,
+          "dataset_getitem": 0.030128,
+          "collate": 0.001204
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 73,
+        "samples": 128,
+        "start_offset_s": 7.480368499993347,
+        "fetch_s": 0.00976530002662912,
+        "transfer_s": 0.005378700006986037,
+        "step_s": null,
+        "total_s": 0.01534050001646392,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014011,
+          "transform": 0.01533,
+          "dataset_getitem": 0.029879,
+          "collate": 0.001196
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 74,
+        "samples": 128,
+        "start_offset_s": 7.495736800017767,
+        "fetch_s": 0.016609899990726262,
+        "transfer_s": 0.001736600010190159,
+        "step_s": null,
+        "total_s": 0.018563999998150393,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014936,
+          "transform": 0.016652,
+          "dataset_getitem": 0.03216,
+          "collate": 0.001216
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 75,
+        "samples": 128,
+        "start_offset_s": 7.514325900003314,
+        "fetch_s": 0.008530499995686114,
+        "transfer_s": 0.0018514999828767031,
+        "step_s": null,
+        "total_s": 0.0104468000063207,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.015104,
+          "transform": 0.015826,
+          "dataset_getitem": 0.031491,
+          "collate": 0.001006
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 76,
+        "samples": 128,
+        "start_offset_s": 7.524796100013191,
+        "fetch_s": 0.022600700001930818,
+        "transfer_s": 0.0016084999951999635,
+        "step_s": null,
+        "total_s": 0.02429380000103265,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.015371,
+          "transform": 0.017116,
+          "dataset_getitem": 0.033065,
+          "collate": 0.001053
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 77,
+        "samples": 128,
+        "start_offset_s": 7.549125499994261,
+        "fetch_s": 0.00424330000532791,
+        "transfer_s": 0.0015428999904543161,
+        "step_s": null,
+        "total_s": 0.005864300008397549,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013295,
+          "transform": 0.014635,
+          "dataset_getitem": 0.028446,
+          "collate": 0.001092
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 78,
+        "samples": 128,
+        "start_offset_s": 7.5550442000094336,
+        "fetch_s": 0.020385699986945838,
+        "transfer_s": 0.001806400017812848,
+        "step_s": null,
+        "total_s": 0.02225350000662729,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012183,
+          "transform": 0.013574,
+          "dataset_getitem": 0.026251,
+          "collate": 0.001
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 79,
+        "samples": 128,
+        "start_offset_s": 7.577317899995251,
+        "fetch_s": 0.004482900025323033,
+        "transfer_s": 0.0014008000143803656,
+        "step_s": null,
+        "total_s": 0.005943600001046434,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012389,
+          "transform": 0.013809,
+          "dataset_getitem": 0.026703,
+          "collate": 0.001051
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 80,
+        "samples": 128,
+        "start_offset_s": 7.58328910000273,
+        "fetch_s": 0.02052150000235997,
+        "transfer_s": 0.0019608000002335757,
+        "step_s": null,
+        "total_s": 0.022562900005141273,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012118,
+          "transform": 0.013493,
+          "dataset_getitem": 0.026104,
+          "collate": 0.001252
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 81,
+        "samples": 128,
+        "start_offset_s": 7.6058833000133745,
+        "fetch_s": 0.007028599997283891,
+        "transfer_s": 0.001561500015668571,
+        "step_s": null,
+        "total_s": 0.008663599990541115,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014258,
+          "transform": 0.0149,
+          "dataset_getitem": 0.02972,
+          "collate": 0.001124
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 82,
+        "samples": 128,
+        "start_offset_s": 7.6145721999928355,
+        "fetch_s": 0.022429100004956126,
+        "transfer_s": 0.0013380000018514693,
+        "step_s": null,
+        "total_s": 0.023838200024329126,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.01457,
+          "transform": 0.016575,
+          "dataset_getitem": 0.031734,
+          "collate": 0.001123
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 83,
+        "samples": 128,
+        "start_offset_s": 7.638433300016914,
+        "fetch_s": 0.004665099986596033,
+        "transfer_s": 0.00178829999640584,
+        "step_s": null,
+        "total_s": 0.006511499988846481,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013399,
+          "transform": 0.014563,
+          "dataset_getitem": 0.028498,
+          "collate": 0.000992
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 84,
+        "samples": 128,
+        "start_offset_s": 7.644966799998656,
+        "fetch_s": 0.022227700013900176,
+        "transfer_s": 0.0018681999936234206,
+        "step_s": null,
+        "total_s": 0.024190800002543256,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.013114,
+          "transform": 0.014396,
+          "dataset_getitem": 0.02804,
+          "collate": 0.001402
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 85,
+        "samples": 128,
+        "start_offset_s": 7.669183799996972,
+        "fetch_s": 0.0023668000067118555,
+        "transfer_s": 0.0015399999974761158,
+        "step_s": null,
+        "total_s": 0.003972700011217967,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.012813,
+          "transform": 0.013714,
+          "dataset_getitem": 0.027035,
+          "collate": 0.00107
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 86,
+        "samples": 128,
+        "start_offset_s": 7.673178900004132,
+        "fetch_s": 0.030626599997049198,
+        "transfer_s": 0.001590899977600202,
+        "step_s": null,
+        "total_s": 0.03230449999682605,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.016261,
+          "transform": 0.018214,
+          "dataset_getitem": 0.035187,
+          "collate": 0.001222
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 87,
+        "samples": 128,
+        "start_offset_s": 7.705515500012552,
+        "fetch_s": 0.0030992999963928014,
+        "transfer_s": 0.0016897000023163855,
+        "step_s": null,
+        "total_s": 0.004867599986027926,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.016492,
+          "transform": 0.017159,
+          "dataset_getitem": 0.034322,
+          "collate": 0.001713
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 88,
+        "samples": 128,
+        "start_offset_s": 7.710411400010344,
+        "fetch_s": 0.02671350000309758,
+        "transfer_s": 0.0013291000213939697,
+        "step_s": null,
+        "total_s": 0.02811489999294281,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014488,
+          "transform": 0.016329,
+          "dataset_getitem": 0.031461,
+          "collate": 0.001154
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 89,
+        "samples": 128,
+        "start_offset_s": 7.738553100003628,
+        "fetch_s": 0.004134399991016835,
+        "transfer_s": 0.001876599999377504,
+        "step_s": null,
+        "total_s": 0.006085500004701316,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014622,
+          "transform": 0.016509,
+          "dataset_getitem": 0.031808,
+          "collate": 0.001106
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 90,
+        "samples": 128,
+        "start_offset_s": 7.744665500009432,
+        "fetch_s": 0.02655469998717308,
+        "transfer_s": 0.004258800006937236,
+        "step_s": null,
+        "total_s": 0.03089439999894239,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014416,
+          "transform": 0.016344,
+          "dataset_getitem": 0.031479,
+          "collate": 0.001429
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 91,
+        "samples": 128,
+        "start_offset_s": 7.775599899992812,
+        "fetch_s": 0.0013303000014275312,
+        "transfer_s": 0.0020363000221550465,
+        "step_s": null,
+        "total_s": 0.0034605000109877437,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014123,
+          "transform": 0.015341,
+          "dataset_getitem": 0.030068,
+          "collate": 0.001259
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 92,
+        "samples": 128,
+        "start_offset_s": 7.779088500014041,
+        "fetch_s": 0.027986899978714064,
+        "transfer_s": 0.0016305999888572842,
+        "step_s": null,
+        "total_s": 0.029693199991015717,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.015799,
+          "transform": 0.017323,
+          "dataset_getitem": 0.033817,
+          "collate": 0.00121
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 93,
+        "samples": 128,
+        "start_offset_s": 7.808893300010823,
+        "fetch_s": 0.0006824999873060733,
+        "transfer_s": 0.001501599996117875,
+        "step_s": null,
+        "total_s": 0.0022443000052589923,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014999,
+          "transform": 0.016152,
+          "dataset_getitem": 0.031742,
+          "collate": 0.0011
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 94,
+        "samples": 128,
+        "start_offset_s": 7.811159700009739,
+        "fetch_s": 0.02550709998467937,
+        "transfer_s": 0.0013482999929692596,
+        "step_s": null,
+        "total_s": 0.027635899983579293,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.012626,
+          "transform": 0.013823,
+          "dataset_getitem": 0.026968,
+          "collate": 0.001298
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 95,
+        "samples": 128,
+        "start_offset_s": 7.838819500000682,
+        "fetch_s": 0.0007562999962829053,
+        "transfer_s": 0.0017708000086713582,
+        "step_s": null,
+        "total_s": 0.0025941000203602016,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.013564,
+          "transform": 0.014576,
+          "dataset_getitem": 0.028664,
+          "collate": 0.001686
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 96,
+        "samples": 128,
+        "start_offset_s": 7.841439400013769,
+        "fetch_s": 0.028062500001396984,
+        "transfer_s": 0.0016200000245589763,
+        "step_s": null,
+        "total_s": 0.02975669997977093,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014524,
+          "transform": 0.016049,
+          "dataset_getitem": 0.031204,
+          "collate": 0.001138
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 97,
+        "samples": 128,
+        "start_offset_s": 7.87124040001072,
+        "fetch_s": 0.0015300000086426735,
+        "transfer_s": 0.0014712999982293695,
+        "step_s": null,
+        "total_s": 0.0030804999987594783,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.015339,
+          "transform": 0.016672,
+          "dataset_getitem": 0.032602,
+          "collate": 0.001209
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 98,
+        "samples": 128,
+        "start_offset_s": 7.874345399992308,
+        "fetch_s": 0.02993870002683252,
+        "transfer_s": 0.0028071999840904027,
+        "step_s": null,
+        "total_s": 0.03294210002059117,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 0,
+        "worker_pid": 40892,
+        "slow": false,
+        "stages": {
+          "decode": 0.014919,
+          "transform": 0.017037,
+          "dataset_getitem": 0.032649,
+          "collate": 0.001122
+        }
+      },
+      {
+        "epoch_index": 0,
+        "batch_index": 99,
+        "samples": 128,
+        "start_offset_s": 7.907317900011549,
+        "fetch_s": 0.0008280999900307506,
+        "transfer_s": 0.0021609000104945153,
+        "step_s": null,
+        "total_s": 0.0030703000084031373,
+        "transfer_device_s": null,
+        "step_device_s": null,
+        "worker_id": 1,
+        "worker_pid": 40368,
+        "slow": false,
+        "stages": {
+          "decode": 0.014608,
+          "transform": 0.016518,
+          "dataset_getitem": 0.031774,
+          "collate": 0.001038
+        }
+      }
+    ],
+    "note": "Timeline stored 100 of 100 observed batch(es) (truncated=False). Host timestamps use time.perf_counter() relative to trial start; CUDA device event durations are recorded separately and never merged onto host clocks."
+  },
+  "integration": null,
+  "warnings": [],
+  "limitations": [
+    "Loader-only profiling does not execute model compute or observe end-to-end GPU saturation; compute-bound diagnosis is unavailable in this mode.",
+    "Profiling covered a capped window (25.6% of an epoch); startup fractions and steady-state latency can differ over complete epochs.",
+    "Profiling iterates the dataset and can advance mutable dataset/sampler state or OS caches; it is a single-configuration observation, not an independent statistical comparison.",
+    "CUDA event timings cover the active PyTorch CUDA stream only and do not capture unrelated background streams or full-device hardware counters."
+  ]
+}

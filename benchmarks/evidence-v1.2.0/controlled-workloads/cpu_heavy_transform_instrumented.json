@@ -1,0 +1,644 @@
+{
+  "apdo_version": "1.1.1",
+  "batch_size": 16,
+  "bottlenecks": {
+    "classification": "transform_bound",
+    "confidence": "high",
+    "confidence_note": "Confidence levels ('high', 'medium', 'low', 'unavailable') reflect heuristic evidence strength within the measured scope, not statistically calibrated probabilities.",
+    "limitations": [
+      "Loader-only profiling does not execute model compute or observe end-to-end GPU saturation; compute-bound diagnosis is unavailable in this mode."
+    ],
+    "primary": {
+      "alternative_explanations": [
+        "Instrumented stage time reflects cumulative CPU work across workers rather than exclusive critical-path wall time."
+      ],
+      "classification": "transform_bound",
+      "confidence": "high",
+      "contradictory_observations": [],
+      "evidence": {
+        "call_count": 128,
+        "cumulative_worker_time_s": 0.020336,
+        "mean_per_call_s": 0.000159,
+        "median_per_batch_s": 0.002583,
+        "share_of_instrumented_work": 0.9367,
+        "stage": "transform"
+      },
+      "limitations": [
+        "Uninstrumented operations outside the wrapped callable are excluded from stage shares."
+      ],
+      "role": "primary",
+      "scope": "loader"
+    },
+    "secondary": [],
+    "uncertain_contributors": [],
+    "unobserved_phases": [
+      "model_forward_compute",
+      "model_backward_compute",
+      "optimizer_step",
+      "cpu_gpu_overlap",
+      "storage_read",
+      "image_or_audio_decode",
+      "cuda_execution",
+      "host_to_device_transfer"
+    ]
+  },
+  "config": {
+    "num_workers": 0,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "prefetch_factor": null
+  },
+  "dataset_size": 128,
+  "device": "cpu",
+  "duration_s": 0.039891499996883795,
+  "environment": {
+    "available_memory_bytes": 3249434624,
+    "cgroup_cpu_limit": null,
+    "cgroup_memory_limit_bytes": null,
+    "cpu_affinity_count": null,
+    "cpu_count": 16,
+    "cuda_available": true,
+    "cuda_devices": [
+      {
+        "capability": [
+          8,
+          9
+        ],
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000
+      }
+    ],
+    "cuda_version": "13.0",
+    "effective_cpu_count": 16,
+    "machine": "AMD64",
+    "multiprocessing_start_method": "default",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "python_implementation": "CPython",
+    "python_version": "3.14.5",
+    "torch_num_threads": 12,
+    "torch_version": "2.14.0+cu130",
+    "total_memory_bytes": 16802754560
+  },
+  "integration": null,
+  "limitations": [
+    "Loader-only profiling does not execute model compute or observe end-to-end GPU saturation; compute-bound diagnosis is unavailable in this mode.",
+    "Profiling iterates the dataset and can advance mutable dataset/sampler state or OS caches; it is a single-configuration observation, not an independent statistical comparison."
+  ],
+  "metrics": {
+    "amortized_throughput_samples_per_s": 3297.1420477085067,
+    "batch_latency": {
+      "count": 7,
+      "cv": 0.08888928507674321,
+      "exact_percentiles": true,
+      "max_s": 0.002963400009321049,
+      "mean_s": 0.002738828575404893,
+      "median_s": 0.0028411000093910843,
+      "min_s": 0.002389400004176423,
+      "non_finite_excluded": 0,
+      "p50_s": 0.0028411000093910843,
+      "p90_s": 0.002944380004191771,
+      "p95_s": 0.00295389000675641,
+      "p99_s": 0.002961498008808121,
+      "samples_processed": 112,
+      "slow_batch_count": 0,
+      "slow_batch_fraction": 0.0,
+      "slow_batch_threshold_s": 0.008523300028173253,
+      "small_sample_caveat": "Only 7 batch observation(s) recorded; upper percentiles (P90/P95/P99) have high discretization uncertainty on samples under 20 batches.",
+      "stdev_s": 0.00024345251401549603,
+      "stored_sample_count": 7,
+      "tail_ratio_p95_p50": 1.0396994111409332,
+      "tail_ratio_p99_p50": 1.0423772479036528,
+      "throughput_samples_per_s": 5811.660681449647
+    },
+    "coverage_ratio": 1.0,
+    "cuda_execution_s": null,
+    "data_wait_fraction": null,
+    "data_wait_s": null,
+    "epochs": [
+      {
+        "amortized_throughput_samples_per_s": 5516.385382909345,
+        "batch_latency": {
+          "count": 7,
+          "cv": 0.08888928507674321,
+          "exact_percentiles": true,
+          "max_s": 0.002963400009321049,
+          "mean_s": 0.002738828575404893,
+          "median_s": 0.0028411000093910843,
+          "min_s": 0.002389400004176423,
+          "non_finite_excluded": 0,
+          "p50_s": 0.0028411000093910843,
+          "p90_s": 0.002944380004191771,
+          "p95_s": 0.00295389000675641,
+          "p99_s": 0.002961498008808121,
+          "samples_processed": 112,
+          "slow_batch_count": 0,
+          "slow_batch_fraction": 0.0,
+          "slow_batch_threshold_s": 0.008523300028173253,
+          "small_sample_caveat": "Only 7 batch observation(s) recorded; upper percentiles (P90/P95/P99) have high discretization uncertainty on samples under 20 batches.",
+          "stdev_s": 0.00024345251401549603,
+          "stored_sample_count": 7,
+          "tail_ratio_p95_p50": 1.0396994111409332,
+          "tail_ratio_p99_p50": 1.0423772479036528,
+          "throughput_samples_per_s": 5811.660681449647
+        },
+        "batches": 8,
+        "cuda_execution_s": null,
+        "cycle_wall_s": 0.02320360002340749,
+        "data_wait_s": 0.01902820001123473,
+        "end_rss_bytes": 579895296,
+        "epoch_index": 0,
+        "fetch_latency": {
+          "count": 7,
+          "cv": 0.08795478708418583,
+          "exact_percentiles": true,
+          "max_s": 0.0029405000095721334,
+          "mean_s": 0.0027183142873192473,
+          "median_s": 0.002823100017849356,
+          "min_s": 0.002374600007897243,
+          "non_finite_excluded": 0,
+          "p50_s": 0.002823100017849356,
+          "p90_s": 0.002921000000787899,
+          "p95_s": 0.0029307500051800163,
+          "p99_s": 0.0029385500086937097,
+          "samples_processed": 112,
+          "slow_batch_count": 0,
+          "slow_batch_fraction": 0.0,
+          "slow_batch_threshold_s": 0.008469300053548068,
+          "small_sample_caveat": "Only 7 batch observation(s) recorded; upper percentiles (P90/P95/P99) have high discretization uncertainty on samples under 20 batches.",
+          "stdev_s": 0.00023908875436906473,
+          "stored_sample_count": 7,
+          "tail_ratio_p95_p50": 1.0381318361553016,
+          "tail_ratio_p99_p50": 1.040894757576568,
+          "throughput_samples_per_s": 5886.000774317717
+        },
+        "first_batch_s": 0.0035721999884117395,
+        "full_epoch": true,
+        "iterator_init_s": 0.00019180000526830554,
+        "samples": 128,
+        "shutdown_s": 2.600019797682762e-06,
+        "startup_s": 0.003763999993680045,
+        "steady_elapsed_s": 0.019271600001957268,
+        "steady_samples": 112,
+        "step_wall_s": null,
+        "sustained_throughput_samples_per_s": 5811.660681449647,
+        "transfer_bytes": null,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_pids": [],
+        "worker_pids_persisted": null
+      }
+    ],
+    "expected_batches": 8,
+    "fetch_latency": {
+      "count": 7,
+      "cv": 0.08795478708418583,
+      "exact_percentiles": true,
+      "max_s": 0.0029405000095721334,
+      "mean_s": 0.0027183142873192473,
+      "median_s": 0.002823100017849356,
+      "min_s": 0.002374600007897243,
+      "non_finite_excluded": 0,
+      "p50_s": 0.002823100017849356,
+      "p90_s": 0.002921000000787899,
+      "p95_s": 0.0029307500051800163,
+      "p99_s": 0.0029385500086937097,
+      "samples_processed": 128,
+      "slow_batch_count": 0,
+      "slow_batch_fraction": 0.0,
+      "slow_batch_threshold_s": 0.008469300053548068,
+      "small_sample_caveat": "Only 7 batch observation(s) recorded; upper percentiles (P90/P95/P99) have high discretization uncertainty on samples under 20 batches.",
+      "stdev_s": 0.00023908875436906473,
+      "stored_sample_count": 7,
+      "tail_ratio_p95_p50": 1.0381318361553016,
+      "tail_ratio_p99_p50": 1.040894757576568,
+      "throughput_samples_per_s": 6726.858027791675
+    },
+    "full_epoch": true,
+    "lifecycle": {
+      "construction_s": 0.00018129998352378607,
+      "first_epoch_first_batch_s": 0.0035721999884117395,
+      "first_epoch_iterator_init_s": 0.00019180000526830554,
+      "first_epoch_startup_s": 0.003763999993680045,
+      "first_epoch_wall_s": 0.02320360002340749,
+      "first_vs_subsequent_delta_s": null,
+      "loader_cleanup_s": 1.400010660290718e-06,
+      "persistent_workers_configured": false,
+      "startup_and_teardown_fraction": 0.10172971183029111,
+      "subsequent_epoch_mean_wall_s": null,
+      "subsequent_epoch_transition_mean_s": null,
+      "total_first_batch_s": 0.0035721999884117395,
+      "total_iterator_init_s": 0.00019180000526830554,
+      "total_steady_elapsed_s": 0.019271600001957268,
+      "total_trial_wall_s": 0.03882149999844842,
+      "total_worker_shutdown_s": 2.600019797682762e-06,
+      "training_setup_s": null,
+      "worker_pids_persisted": null
+    },
+    "lifecycle_projection": {
+      "assumptions": [],
+      "config": {
+        "num_workers": 0,
+        "persistent_workers": false,
+        "pin_memory": false,
+        "prefetch_factor": null
+      },
+      "coverage_ratio": 1.0,
+      "evidence": "measured_full_epoch",
+      "expected_batches": 8,
+      "fixed_setup_s": 0.015617899975040928,
+      "is_projected": false,
+      "measured_batches": 8,
+      "measured_epochs": 1,
+      "memory_retained_bytes": 579895296,
+      "planned_epochs": null,
+      "planned_sessions": 1,
+      "projected_first_epoch_s": 0.02320360002340749,
+      "projected_full_epoch_throughput": 5516.385382909345,
+      "projected_horizon_duration_s": null,
+      "projected_subsequent_epoch_s": 0.02320360002340749,
+      "shutdown_s": 2.600019797682762e-06,
+      "steady_batch_s": 0.0027530857145653237,
+      "worker_pids_persisted": null,
+      "worker_startup_s": 0.003763999993680045
+    },
+    "measured_epochs": 1,
+    "profiling_duration_s": 0.039891499996883795,
+    "representativeness": {
+      "coverage_ratio": 1.0,
+      "issues": [],
+      "latency_drift_ratio": null,
+      "low_coverage": false,
+      "ranking_inversion": false,
+      "representative_for_economics": true,
+      "startup_dominated": false,
+      "window_type": "full_epoch",
+      "worker_reuse_unmeasured": false
+    },
+    "steady_samples": 112,
+    "step_device_latency": null,
+    "step_latency": null,
+    "step_wall_s": null,
+    "sustained_throughput_samples_per_s": 5811.660681449647,
+    "torch_profiler_summary": null,
+    "total_batches": 8,
+    "total_samples": 128,
+    "transfer_active": false,
+    "transfer_bytes": null,
+    "transfer_device_s": null,
+    "transfer_fraction": null,
+    "transfer_latency": null,
+    "transfer_s": null,
+    "trial_elapsed_s": 0.03882149999844842
+  },
+  "mode": "loader",
+  "recommendations": [
+    {
+      "action": "investigate_expensive_transforms",
+      "confidence": "high",
+      "evidence": {
+        "transform": {
+          "batch_count": 8,
+          "call_count": 128,
+          "cumulative_worker_time_s": 0.02033609975478612,
+          "max_per_call_s": 0.0008224000048357993,
+          "mean_per_call_s": 0.00015887577933426655,
+          "median_per_batch_s": 0.002582899935077876,
+          "p95_per_batch_s": 0.002853374957339838,
+          "share_of_instrumented_work": 0.9366899015656162,
+          "stage": "transform",
+          "worker_ids": [],
+          "worker_pids": [
+            620
+          ]
+        }
+      },
+      "expected_benefit_category": "cpu_preprocessing_efficiency",
+      "reason": "Explicit stage instrumentation shows CPU transforms dominate pipeline work.",
+      "tradeoffs": [
+        "Moving transforms to GPU or vectorizing batches changes execution semantics and must preserve training equivalence."
+      ],
+      "validation_requirement": "Verify sample/training equivalence and re-profile or run apdo.optimize()."
+    },
+    {
+      "action": "evaluate_additional_workers",
+      "confidence": "medium",
+      "evidence": {
+        "effective_cpu_count": 16,
+        "num_workers": 0
+      },
+      "expected_benefit_category": "cpu_parallelism",
+      "reason": "CPU transforms dominate instrumented work and current num_workers is below available CPU cores; parallel workers may overlap transform work.",
+      "tradeoffs": [
+        "Additional workers increase process spawn cost, RAM usage, and IPC overhead."
+      ],
+      "validation_requirement": "Run apdo.optimize() over full epochs or training mode to validate net speedup."
+    }
+  ],
+  "report_type": "apdo_profile",
+  "resource_usage": {
+    "aggregate_pss_bytes": null,
+    "aggregate_rss_upper_bound_bytes": 579895296,
+    "cuda_memory": null,
+    "effective_cpu_count": 16,
+    "epoch_end_rss_bytes": [
+      579895296
+    ],
+    "gpu_utilization_note": "Sampled GPU utilization was unavailable on this environment (not reported as zero).",
+    "gpu_utilization_sample_count": 0,
+    "limit_bytes": null,
+    "limit_exceeded": false,
+    "memory_retained_between_epochs_bytes": null,
+    "owned_worker_pids": [],
+    "parent_end_rss_bytes": 579870720,
+    "parent_peak_rss_bytes": 579895296,
+    "parent_pid": 620,
+    "parent_pss_bytes": null,
+    "parent_start_rss_bytes": 575967232,
+    "peak_system_used_delta_bytes": 3280896,
+    "pressure_signals": [],
+    "process_cpu_time_s": 0.03125,
+    "process_cpu_utilization_ratio": 1.2656279741747174,
+    "rss_shared_pages_caveat": "Summed parent + worker RSS is an upper bound because copy-on-write and shared library pages can be counted across multiple processes. Linux PSS (when available) apportions shared pages.",
+    "sampled_gpu_utilization_percent": null,
+    "system_memory_pressure_fraction": 0.8068082398984944,
+    "system_min_available_bytes": 3246153728,
+    "system_start_available_bytes": 3249434624,
+    "system_total_bytes": 16802754560,
+    "worker_count_configured": 0,
+    "worker_count_observed": 0,
+    "worker_peak_rss_sum_bytes": null,
+    "worker_pss_by_pid": {},
+    "worker_rss_by_pid": {}
+  },
+  "schema_version": "1.0",
+  "scope": "loader",
+  "stages": {
+    "instrumented": true,
+    "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+    "stages": {
+      "collate": {
+        "batch_count": 8,
+        "call_count": 8,
+        "cumulative_worker_time_s": 0.0005780000356025994,
+        "max_per_call_s": 0.0001860000193119049,
+        "mean_per_call_s": 7.225000445032492e-05,
+        "median_per_batch_s": 5.565001629292965e-05,
+        "p95_per_batch_s": 0.00015940001030685376,
+        "share_of_instrumented_work": 0.02662294161524758,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 8,
+        "call_count": 128,
+        "cumulative_worker_time_s": 0.021132599940756336,
+        "max_per_call_s": 0.000901999999769032,
+        "mean_per_call_s": 0.00016509843703715887,
+        "median_per_batch_s": 0.002677049982594326,
+        "p95_per_batch_s": 0.0029965799680212513,
+        "share_of_instrumented_work": 0.9733770583847524,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      },
+      "transform": {
+        "batch_count": 8,
+        "call_count": 128,
+        "cumulative_worker_time_s": 0.02033609975478612,
+        "max_per_call_s": 0.0008224000048357993,
+        "mean_per_call_s": 0.00015887577933426655,
+        "median_per_batch_s": 0.002582899935077876,
+        "p95_per_batch_s": 0.002853374957339838,
+        "share_of_instrumented_work": 0.9366899015656162,
+        "stage": "transform",
+        "worker_ids": [],
+        "worker_pids": [
+          620
+        ]
+      }
+    },
+    "total_cumulative_worker_time_s": 0.021710599976358935,
+    "worker_ids_observed": [],
+    "worker_pids_observed": [
+      620
+    ]
+  },
+  "started_at_utc": "2026-12-15T01:45:10.534582+00:00",
+  "timeline": {
+    "batch_events": [
+      {
+        "batch_index": 0,
+        "epoch_index": 0,
+        "fetch_s": 0.0035721999884117395,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 0.000186,
+          "dataset_getitem": 0.00312,
+          "transform": 0.00296
+        },
+        "start_offset_s": 0.014870699989842251,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.0035721999884117395,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 1,
+        "epoch_index": 0,
+        "fetch_s": 0.0028981000068597496,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 6e-05,
+          "dataset_getitem": 0.002708,
+          "transform": 0.002603
+        },
+        "start_offset_s": 0.01855409998097457,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.0029285000055097044,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 2,
+        "epoch_index": 0,
+        "fetch_s": 0.0029079999949317425,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 6.1e-05,
+          "dataset_getitem": 0.002767,
+          "transform": 0.002655
+        },
+        "start_offset_s": 0.02149939999799244,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.0029317000007722527,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 3,
+        "epoch_index": 0,
+        "fetch_s": 0.002823100017849356,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 0.00011,
+          "dataset_getitem": 0.002646,
+          "transform": 0.002563
+        },
+        "start_offset_s": 0.024444699985906482,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.0028411000093910843,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 4,
+        "epoch_index": 0,
+        "fetch_s": 0.002411599998595193,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 3.5e-05,
+          "dataset_getitem": 0.002324,
+          "transform": 0.002241
+        },
+        "start_offset_s": 0.02729689999250695,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.0024272000009659678,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 5,
+        "epoch_index": 0,
+        "fetch_s": 0.002672299975529313,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 5.1e-05,
+          "dataset_getitem": 0.002559,
+          "transform": 0.002468
+        },
+        "start_offset_s": 0.0297327000007499,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.0026904999976977706,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 6,
+        "epoch_index": 0,
+        "fetch_s": 0.002374600007897243,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 3.5e-05,
+          "dataset_getitem": 0.002285,
+          "transform": 0.002208
+        },
+        "start_offset_s": 0.03243249998195097,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.002389400004176423,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      },
+      {
+        "batch_index": 7,
+        "epoch_index": 0,
+        "fetch_s": 0.0029405000095721334,
+        "samples": 16,
+        "slow": false,
+        "stages": {
+          "collate": 4e-05,
+          "dataset_getitem": 0.002723,
+          "transform": 0.002638
+        },
+        "start_offset_s": 0.03482959998655133,
+        "step_device_s": null,
+        "step_s": null,
+        "total_s": 0.002963400009321049,
+        "transfer_device_s": null,
+        "transfer_s": null,
+        "worker_id": null,
+        "worker_pid": 620
+      }
+    ],
+    "clock_domain": "time.perf_counter_relative_s",
+    "clock_units": "seconds",
+    "lifecycle_spans": [
+      {
+        "category": "lifecycle",
+        "duration_s": 0.00018129998352378607,
+        "epoch_index": null,
+        "name": "loader_construction",
+        "start_offset_s": 0.014447900000959635
+      },
+      {
+        "category": "lifecycle",
+        "duration_s": 0.00019180000526830554,
+        "epoch_index": 0,
+        "name": "epoch_0_iterator_init",
+        "start_offset_s": 0.014674299978651106
+      },
+      {
+        "category": "lifecycle",
+        "duration_s": 0.0035721999884117395,
+        "epoch_index": 0,
+        "name": "epoch_0_first_batch",
+        "start_offset_s": 0.014870699989842251
+      },
+      {
+        "category": "lifecycle",
+        "duration_s": 2.600019797682762e-06,
+        "epoch_index": 0,
+        "name": "epoch_0_shutdown",
+        "start_offset_s": 0.037806699983775616
+      },
+      {
+        "category": "lifecycle",
+        "duration_s": 1.400010660290718e-06,
+        "epoch_index": null,
+        "name": "loader_cleanup",
+        "start_offset_s": 0.03807089998736046
+      }
+    ],
+    "max_timeline_batches": 2000,
+    "note": "Timeline stored 8 of 8 observed batch(es) (truncated=False). Host timestamps use time.perf_counter() relative to trial start; CUDA device event durations are recorded separately and never merged onto host clocks.",
+    "stored_batches": 8,
+    "total_batches_observed": 8,
+    "truncated": false
+  },
+  "timing_profile": "standard",
+  "warnings": []
+}

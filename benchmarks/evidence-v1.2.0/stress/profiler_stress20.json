@@ -1,0 +1,296 @@
+{
+  "apdo_version": "1.1.1",
+  "failures": 0,
+  "first_run_parent_rss_bytes": 1133821952,
+  "last_run_parent_rss_bytes": 1134276608,
+  "max_duration_s": 2.7855,
+  "max_lingering_children": 0,
+  "mean_duration_s": 0.9578,
+  "note": "Twenty successful profiling sessions confirm operational stability and worker cleanup under repeated execution; they are not a formal proof of zero memory leakage over unbounded horizons.",
+  "peak_parent_rss_bytes": 1134276608,
+  "runs": [
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.7592,
+      "parent_rss_after_bytes": 1133821952,
+      "parent_rss_before_bytes": 1133359104,
+      "run_index": 0,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1100402688,
+      "worker_pids": [
+        12828,
+        24240
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.0172,
+      "parent_rss_after_bytes": 1133838336,
+      "parent_rss_before_bytes": 1133821952,
+      "run_index": 1,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 0.005,
+      "parent_rss_after_bytes": 1133838336,
+      "parent_rss_before_bytes": 1133838336,
+      "run_index": 2,
+      "status": "ok",
+      "stored_timeline_batches": 4,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.7516,
+      "parent_rss_after_bytes": 1133932544,
+      "parent_rss_before_bytes": 1133838336,
+      "run_index": 3,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1100148736,
+      "worker_pids": [
+        22024,
+        40880
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.0159,
+      "parent_rss_after_bytes": 1133932544,
+      "parent_rss_before_bytes": 1133932544,
+      "run_index": 4,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 0.0039,
+      "parent_rss_after_bytes": 1133932544,
+      "parent_rss_before_bytes": 1133932544,
+      "run_index": 5,
+      "status": "ok",
+      "stored_timeline_batches": 4,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.6719,
+      "parent_rss_after_bytes": 1133940736,
+      "parent_rss_before_bytes": 1133932544,
+      "run_index": 6,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1099956224,
+      "worker_pids": [
+        19816,
+        34772
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.016,
+      "parent_rss_after_bytes": 1133940736,
+      "parent_rss_before_bytes": 1133940736,
+      "run_index": 7,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 0.0064,
+      "parent_rss_after_bytes": 1133940736,
+      "parent_rss_before_bytes": 1133940736,
+      "run_index": 8,
+      "status": "ok",
+      "stored_timeline_batches": 4,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.6925,
+      "parent_rss_after_bytes": 1134227456,
+      "parent_rss_before_bytes": 1133940736,
+      "run_index": 9,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1099927552,
+      "worker_pids": [
+        5116,
+        35240
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.0157,
+      "parent_rss_after_bytes": 1134235648,
+      "parent_rss_before_bytes": 1134227456,
+      "run_index": 10,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 0.0044,
+      "parent_rss_after_bytes": 1134235648,
+      "parent_rss_before_bytes": 1134235648,
+      "run_index": 11,
+      "status": "ok",
+      "stored_timeline_batches": 4,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.7855,
+      "parent_rss_after_bytes": 1134272512,
+      "parent_rss_before_bytes": 1134235648,
+      "run_index": 12,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1100050432,
+      "worker_pids": [
+        17196,
+        23716
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.0182,
+      "parent_rss_after_bytes": 1134272512,
+      "parent_rss_before_bytes": 1134272512,
+      "run_index": 13,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 0.0043,
+      "parent_rss_after_bytes": 1134272512,
+      "parent_rss_before_bytes": 1134272512,
+      "run_index": 14,
+      "status": "ok",
+      "stored_timeline_batches": 4,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.6681,
+      "parent_rss_after_bytes": 1134276608,
+      "parent_rss_before_bytes": 1134272512,
+      "run_index": 15,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1100517376,
+      "worker_pids": [
+        27844,
+        30464
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.0161,
+      "parent_rss_after_bytes": 1134276608,
+      "parent_rss_before_bytes": 1134276608,
+      "run_index": 16,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 0.0042,
+      "parent_rss_after_bytes": 1134276608,
+      "parent_rss_before_bytes": 1134276608,
+      "run_index": 17,
+      "status": "ok",
+      "stored_timeline_batches": 4,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": null,
+      "duration_s": 2.6848,
+      "parent_rss_after_bytes": 1134276608,
+      "parent_rss_before_bytes": 1134276608,
+      "run_index": 18,
+      "status": "ok",
+      "stored_timeline_batches": 16,
+      "worker_peak_rss_sum_bytes": 1100095488,
+      "worker_pids": [
+        15644,
+        36928
+      ]
+    },
+    {
+      "children_after": 0,
+      "children_before": 0,
+      "cuda_peak_allocated_bytes": 17051136,
+      "duration_s": 0.0158,
+      "parent_rss_after_bytes": 1134276608,
+      "parent_rss_before_bytes": 1134276608,
+      "run_index": 19,
+      "status": "ok",
+      "stored_timeline_batches": 8,
+      "worker_peak_rss_sum_bytes": null,
+      "worker_pids": []
+    }
+  ],
+  "runs_passed": 20,
+  "runs_requested": 20
+}
