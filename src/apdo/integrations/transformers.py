@@ -8,6 +8,7 @@ from apdo.config import LoaderConfig
 from apdo.errors import ConfigurationError, IntegrationError, UnsupportedIntegrationError
 from apdo.loader import initial_loader_config
 from apdo.optimizer import optimize
+from apdo.profiler import ProfileResult, profile
 
 from ._compat import (
     IntegrationResult,
@@ -519,6 +520,57 @@ def _pipeline_fidelity(
         "unverified": list(dict.fromkeys(unverified)),
         "mismatches": [],
     }
+
+
+def profile_training_arguments(
+    training_args: Any,
+    dataloader: Any,
+    *,
+    sample_count_fn: Any = None,
+    **profile_kwargs: Any,
+) -> ProfileResult:
+    transformers = optional_import(
+        "transformers", extra="transformers", feature="Transformers integration"
+    )
+    framework_version = require_version(
+        "transformers",
+        minimum=TRANSFORMERS_MINIMUM,
+        maximum_exclusive=TRANSFORMERS_MAXIMUM_EXCLUSIVE,
+        feature="Transformers integration",
+    )
+    training_arguments_type = getattr(transformers, "TrainingArguments", None)
+    if training_arguments_type is None or not isinstance(training_args, training_arguments_type):
+        raise UnsupportedIntegrationError(
+            "profile_training_arguments requires a transformers.TrainingArguments instance"
+        )
+    for reserved in ("dataset", "dataloader", "dataloader_factory"):
+        if reserved in profile_kwargs:
+            raise ConfigurationError(
+                f"{reserved} is controlled by the Transformers adapter and must not be supplied"
+            )
+    _reject_training_scope(profile_kwargs)
+    distributed = detect_distributed(training_args=training_args)
+    if distributed is not None:
+        raise UnsupportedIntegrationError(
+            f"Transformers integration supports one process and one device only: {distributed}"
+        )
+    validate_standard_loader(dataloader, framework="Transformers", sample_count_fn=sample_count_fn)
+    meta = {
+        "framework": "transformers",
+        "framework_version": framework_version,
+        "measurement_scope": "loader_only",
+        "unmodified_settings": list(TRANSFORMERS_UNMODIFIED_SETTINGS),
+        "note": (
+            "Loader-only DataLoader profile for Transformers; does not execute Trainer.train() "
+            "or measure model forward/backward compute."
+        ),
+    }
+    return profile(
+        dataloader=dataloader,
+        sample_count_fn=sample_count_fn,
+        integration=meta,
+        **profile_kwargs,
+    )
 
 
 def _dataset_length(dataset: Any) -> int | None:

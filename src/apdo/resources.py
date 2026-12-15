@@ -144,6 +144,10 @@ def _windows_process_api() -> tuple[type[ctypes.Structure], Any, Any]:
     psapi = ctypes.WinDLL("psapi", use_last_error=True)
     kernel32.GetCurrentProcess.argtypes = []
     kernel32.GetCurrentProcess.restype = wt.HANDLE
+    kernel32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
+    kernel32.OpenProcess.restype = wt.HANDLE
+    kernel32.CloseHandle.argtypes = [wt.HANDLE]
+    kernel32.CloseHandle.restype = wt.BOOL
     psapi.GetProcessMemoryInfo.argtypes = [
         wt.HANDLE,
         ctypes.POINTER(ProcessMemoryCounters),
@@ -203,6 +207,88 @@ def process_rss_bytes() -> int | None:
             return None
 
     return None
+
+
+def process_rss_bytes_for_pid(pid: int) -> int | None:
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
+        return None
+    if pid == os.getpid():
+        return process_rss_bytes()
+
+    if sys.platform == "win32":
+        counters_type, kernel32, psapi = _windows_process_api()
+        process_query_limited = 0x1000
+        process_vm_read = 0x0010
+        handle = kernel32.OpenProcess(process_query_limited | process_vm_read, False, pid)
+        if not handle:
+            handle = kernel32.OpenProcess(process_query_limited, False, pid)
+        if not handle:
+            return None
+        try:
+            counters = counters_type()
+            counters.cb = ctypes.sizeof(counters)
+            if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
+                return int(counters.WorkingSetSize)
+            return None
+        finally:
+            kernel32.CloseHandle(handle)
+
+    if sys.platform.startswith("linux"):
+        try:
+            with open(f"/proc/{pid}/statm", encoding="ascii") as statm:
+                resident_pages = int(statm.read().split()[1])
+            return resident_pages * os.sysconf("SC_PAGE_SIZE")
+        except (OSError, ValueError, IndexError):
+            return None
+
+    return None
+
+
+def process_pss_bytes(pid: int | None = None) -> int | None:
+    if not sys.platform.startswith("linux"):
+        return None
+    target = "self" if pid is None else str(pid)
+    try:
+        with open(f"/proc/{target}/smaps_rollup", encoding="ascii") as rollup:
+            for line in rollup:
+                if line.startswith("Pss:"):
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        return int(parts[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def cuda_memory_snapshot(device: torch.device) -> dict[str, int | None] | None:
+    if device.type != "cuda" or not torch.cuda.is_available():
+        return None
+    try:
+        props = torch.cuda.get_device_properties(device)
+        return {
+            "allocated_bytes": int(torch.cuda.memory_allocated(device)),
+            "reserved_bytes": int(torch.cuda.memory_reserved(device)),
+            "max_allocated_bytes": int(torch.cuda.max_memory_allocated(device)),
+            "max_reserved_bytes": int(torch.cuda.max_memory_reserved(device)),
+            "device_total_bytes": int(props.total_memory),
+        }
+    except Exception:
+        return None
+
+
+def sample_gpu_utilization(device: torch.device) -> float | None:
+    if device.type != "cuda" or not torch.cuda.is_available():
+        return None
+    utilization_fn = getattr(torch.cuda, "utilization", None)
+    if not callable(utilization_fn):
+        return None
+    try:
+        value = float(utilization_fn(device))
+    except Exception:
+        return None
+    if not (0.0 <= value <= 100.0):
+        return None
+    return value
 
 
 def _read_text(path: str) -> str | None:

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APDO DataLoader Profile Report</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --card: #ffffff; --border: #dce1e8; --text: #1c2430;
+    --muted: #5a6678; --accent: #1d4ed8; --danger: #b91c1c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+    font-family: var(--sans); line-height: 1.5;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 12px;
+  }
+  h1 { margin: 0; font-size: 1.5rem; }
+  h2 {
+    margin: 0 0 12px 0; font-size: 1.15rem;
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+  }
+  h4 { margin: 10px 0 4px 0; font-size: 0.9rem; color: var(--muted); }
+  .meta { font-size: 0.85rem; color: var(--muted); }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 0.78rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted);
+  }
+  .kpi-value { font-size: 1.25rem; font-weight: 600; margin-top: 4px; font-family: var(--mono); }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 16px 18px; margin-bottom: 16px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { background: #f1f4f8; font-weight: 600; color: var(--text); }
+  code, pre { font-family: var(--mono); font-size: 0.84rem; }
+  pre {
+    background: #f3f5f8; padding: 10px; border-radius: 4px;
+    overflow-x: auto; border: 1px solid var(--border);
+  }
+  .note, .muted { color: var(--muted); font-size: 0.86rem; }
+  .small { font-size: 0.86rem; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.76rem;
+    font-weight: 600; margin-right: 6px; border: 1px solid var(--border); background: #eef2f7;
+  }
+  .role-primary { background: #dbeafe; color: #1e3a8a; border-color: #bfdbfe; }
+  .role-secondary { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .conf-high { background: #dcfce7; color: #166534; }
+  .conf-medium { background: #fef9c3; color: #854d0e; }
+  .conf-low, .conf-unavailable { background: #f3f4f6; color: #4b5563; }
+  .finding {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .finding summary { cursor: pointer; }
+  .rec-card {
+    border-left: 3px solid var(--accent); padding: 8px 12px; margin-bottom: 10px;
+    background: #fafbfd; border-radius: 0 4px 4px 0;
+  }
+  .rec-header {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin-bottom: 10px; font-size: 0.86rem;
+  }
+  .controls select, .controls button, .controls input {
+    padding: 4px 8px; border: 1px solid var(--border);
+    border-radius: 4px; background: #fff; font-size: 0.84rem;
+  }
+  .controls button { cursor: pointer; }
+  .controls button:hover { background: #f1f4f8; }
+  .chart-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--border);
+    border-radius: 4px; background: #fcfcfd; padding: 8px;
+  }
+  #batch-detail {
+    margin-top: 8px; padding: 8px 10px; background: #f3f5f8;
+    border-radius: 4px; font-family: var(--mono); font-size: 0.82rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>APDO DataLoader Profile Report</h1>
+      <div class="meta">
+        APDO v1.1.1 &middot; Schema v1.0
+        &middot; 2026-12-15T02:19:27.595436+00:00
+      </div>
+    </div>
+    <div><button id="export-json-btn" type="button">Export Summary JSON</button></div>
+  </header>
+
+  <div class="grid">
+    <div class="kpi">
+      <div class="kpi-label">Primary Diagnostic</div>
+      <div class="kpi-value">data_loading_bound</div>
+      <div class="kpi-sub">
+        confidence: high &middot; scope: end_to_end_training
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Sustained Throughput</div>
+      <div class="kpi-value">1,809.9</div>
+      <div class="kpi-sub">samples/s (amortized: 1,777.2)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Batch Latency (P50 / P95)</div>
+      <div class="kpi-value">70.52 ms / 73.12 ms</div>
+      <div class="kpi-sub">
+        P99: 74.05 ms &middot; slow: 0/99
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Profiling Duration</div>
+      <div class="kpi-value">7.2038 s</div>
+      <div class="kpi-sub">
+        trial wall: 7.2023 s &middot; 100 batches
+      </div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Overview</h2>
+    <table><tbody>
+      <tr><th>Configuration</th><td><code>num_workers=0, pin_memory=False</code></td></tr>
+      <tr><th>Mode &amp; Timing</th><td>
+        training (end_to_end_training) &middot;
+        device=cuda:0 &middot; timing=detailed
+      </td></tr>
+      <tr><th>Dataset &amp; Scope</th><td>
+        dataset_size=50000, batch_size=128,
+        epochs=1, batches=100,
+        full_epoch=False, coverage=25.6%
+      </td></tr>
+      <tr><th>Hardware</th><td>
+        Windows-11-10.0.26300-SP0 &middot; Python 3.14.5 &middot;
+        PyTorch 2.14.0+cu130 &middot;
+        CPUs=16 (total 16) &middot;
+        start_method=spawn
+      </td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="card"><h2>Before / After Comparison (Descriptive)</h2><p class="note">Descriptive single-profile comparison only; not a statistically confirmed improvement. Use apdo.optimize() paired validation or repeated alternating runs to confirm gains.</p><table><thead><tr><th>Metric</th><th>Delta</th></tr></thead><tbody><tr><td>Before config</td><td><code>num_workers=2, pin_memory=False, prefetch_factor=2, persistent_workers=False</code></td></tr><tr><td>After config</td><td><code>num_workers=0, pin_memory=False</code></td></tr><tr><td>Sustained throughput</td><td>+15.8%</td></tr><tr><td>Amortized throughput</td><td>+132.7%</td></tr><tr><td>Median batch latency</td><td>-2.7%</td></tr><tr><td>P95 batch latency</td><td>-5.1%</td></tr><tr><td>First-batch latency</td><td>-29.9%</td></tr><tr><td>Trial duration</td><td>-9.5566 s (-57.0%)</td></tr><tr><td>Primary bottleneck</td><td><code>memory_constrained</code> &rarr; <code>data_loading_bound</code></td></tr></tbody></table></section>
+
+  <section class="card">
+    <h2>Batch Latency Distribution &amp; Timeline</h2>
+    <div class="controls">
+      <label>Metric:
+        <select id="metric-select">
+          <option value="total">Total batch wall (ms)</option>
+          <option value="fetch">DataLoader fetch (ms)</option>
+          <option value="transfer">H2D transfer (ms)</option>
+          <option value="step">Training step wall (ms)</option>
+        </select>
+      </label>
+      <label>Epoch: <select id="epoch-select"><option value="all">All epochs</option><option value="0">Epoch 0</option></select></label>
+      <label>Zoom:
+        <input id="zoom-range" type="range" min="1" max="8" step="1" value="1">
+        <span id="zoom-label">1x</span>
+      </label>
+      <button id="reset-zoom" type="button">Reset</button>
+    </div>
+    <div class="chart-wrap">
+      <svg id="timeline-svg" width="1040" height="220" role="img"
+           aria-label="Observed batch latency timeline"></svg>
+    </div>
+    <div id="batch-detail">
+      Click any bar in the timeline to inspect observed batch timing details.
+    </div>
+    <div class="chart-wrap" style="margin-top:10px;">
+      <svg id="hist-svg" width="1040" height="160" role="img"
+           aria-label="Observed batch latency histogram"></svg>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Window</th><th>Count</th><th>Mean</th><th>Min</th><th>P50</th>
+        <th>P90</th><th>P95</th><th>P99</th><th>Max</th><th>CV</th><th>Slow</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>Total batch</td><td>99</td><td>70.60 ms</td>
+          <td>65.48 ms</td><td>70.52 ms</td>
+          <td>72.81 ms</td><td>73.12 ms</td>
+          <td>74.05 ms</td><td>74.64 ms</td>
+          <td>0.023</td><td>0</td>
+        </tr>
+        <tr>
+          <td>Fetch (next)</td><td>99</td>
+          <td>27.49 ms</td><td>20.82 ms</td>
+          <td>26.60 ms</td><td>32.87 ms</td>
+          <td>36.32 ms</td><td>38.22 ms</td>
+          <td>38.77 ms</td><td>0.138</td>
+          <td>0</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Timeline stored 100 of 100 observed batch(es) (truncated=False). Host timestamps use time.perf_counter() relative to trial start; CUDA device event durations are recorded separately and never merged onto host clocks.</p>
+  </section>
+
+  <section class="card">
+    <h2>Lifecycle &amp; Epoch Analysis</h2>
+    <table><tbody>
+      <tr>
+        <th>Loader construction</th><td>0.04 ms</td>
+        <th>Training setup</th><td>62.88 ms</td>
+      </tr>
+      <tr>
+        <th>First epoch startup (init + batch 0)</th>
+        <td>58.69 ms
+          (0.08 ms + 58.62 ms)
+        </td>
+        <th>Startup + teardown share</th>
+        <td>0.8%</td>
+      </tr>
+      <tr>
+        <th>Subsequent epoch mean wall</th><td>n/a</td>
+        <th>First vs subsequent delta</th><td>n/a</td>
+      </tr>
+      <tr>
+        <th>Worker shutdown / cleanup</th>
+        <td>0.00 ms / 0.00 ms</td>
+        <th>Worker PIDs persisted</th><td>n/a</td>
+      </tr>
+    </tbody></table>
+    <table>
+      <thead><tr>
+        <th>Epoch</th><th>Batches</th><th>Samples</th><th>Iter Init</th>
+        <th>First Batch</th><th>Steady</th><th>Shutdown</th><th>Epoch Wall</th>
+        <th>Throughput</th><th>Coverage</th><th>PIDs Persisted</th>
+      </tr></thead>
+      <tbody><tr><td>0</td><td>100</td><td>12800</td><td>0.08 ms</td><td>58.62 ms</td><td>7.0724 s</td><td>0.00 ms</td><td>7.1318 s</td><td>1,809.9</td><td>capped</td><td>n/a</td></tr></tbody>
+    </table>
+  </section>
+
+  
+
+  <section class="card">
+    <h2>Resources</h2>
+    <table><tbody>
+      <tr>
+        <th>Parent RSS (start / peak / end)</th>
+        <td>1702.8 MiB /
+          1721.4 MiB / 1706.2 MiB</td>
+      </tr>
+      <tr>
+        <th>Owned workers (0 obs / 0 cfg)</th>
+        <td>sum RSS: n/a &middot;
+          aggregate upper bound: 1721.4 MiB &middot;
+          Linux PSS: n/a</td>
+      </tr>
+      <tr>
+        <th>Memory retained across epochs</th>
+        <td>n/a</td>
+      </tr>
+      <tr>
+        <th>System memory (min avail / total)</th>
+        <td>1495.9 MiB / 16024.4 MiB
+          (pressure: 90.7%)</td>
+      </tr>
+      <tr>
+        <th>Process CPU time / ratio</th>
+        <td>9.2500 s (1.28x wall)</td>
+      </tr>
+      <tr>
+        <th>Pressure signals</th>
+        <td>host_memory_pressure_external</td>
+      </tr>
+    </tbody></table>
+    <p class="note">Summed parent + worker RSS is an upper bound because copy-on-write and shared library pages can be counted across multiple processes. Linux PSS (when available) apportions shared pages.</p>
+    <h4>CUDA Memory &amp; Utilization</h4>
+    <table><tbody><tr><th>Device</th><td>NVIDIA GeForce RTX 4060 Laptop GPU</td></tr><tr><th>Capacity</th><td>8187.5 MiB</td></tr><tr><th>Allocated (start / end / peak)</th><td>16.2 MiB / 148.1 MiB / 709.6 MiB</td></tr><tr><th>Reserved (start / end / peak)</th><td>1094.0 MiB / 1094.0 MiB / 1094.0 MiB</td></tr><tr><th>Sampled GPU utilization</th><td>unavailable</td></tr></tbody></table><p class="note">CUDA memory was sampled without resetting global PyTorch peak memory counters; peak_allocated_observed_bytes reflects sampled allocations during profiling. Sampled GPU utilization was unavailable on this environment (not reported as zero).</p>
+  </section>
+
+  <section class="card">
+    <h2>Bottleneck Diagnosis</h2>
+    <p class="note">Confidence levels (&#x27;high&#x27;, &#x27;medium&#x27;, &#x27;low&#x27;, &#x27;unavailable&#x27;) reflect heuristic evidence strength within the measured scope, not statistically calibrated probabilities.</p>
+    <p class="small"><strong>Unobserved phases:</strong> <code>storage_read, image_or_audio_decode, cpu_transforms, collate_fn, sampled_gpu_utilization</code></p>
+    <details class="finding" open><summary><span class="badge role-primary">primary</span><strong><code>data_loading_bound</code></strong><span class="badge conf-high">confidence: high</span><span class="muted">scope: end_to_end_training</span></summary><div class='finding-body'><h4>Supporting Evidence</h4><pre>{
+  &quot;data_wait_fraction&quot;: 0.3849,
+  &quot;measured_batches&quot;: 99,
+  &quot;num_workers&quot;: 0
+}</pre><h4>Contradictory Observations</h4><p class='muted'>None observed.</p><h4>Alternative Explanations</h4><ul><li>Without stage instrumentation, data_loading_bound aggregates storage, decoding, transforms, collation, and IPC transport.</li></ul><h4>Limitations</h4><ul><li>I</li><li>n</li><li>t</li><li>e</li><li>r</li><li>n</li><li>a</li><li>l</li><li> </li><li>l</li><li>o</li><li>a</li><li>d</li><li>e</li><li>r</li><li> </li><li>s</li><li>t</li><li>a</li><li>g</li><li>e</li><li>s</li><li> </li><li>w</li><li>e</li><li>r</li><li>e</li><li> </li><li>n</li><li>o</li><li>t</li><li> </li><li>i</li><li>n</li><li>s</li><li>t</li><li>r</li><li>u</li><li>m</li><li>e</li><li>n</li><li>t</li><li>e</li><li>d</li><li>;</li><li> </li><li>e</li><li>n</li><li>a</li><li>b</li><li>l</li><li>e</li><li> </li><li>i</li><li>n</li><li>s</li><li>t</li><li>r</li><li>u</li><li>m</li><li>e</li><li>n</li><li>t</li><li>_</li><li>s</li><li>t</li><li>a</li><li>g</li><li>e</li><li>s</li><li>=</li><li>T</li><li>r</li><li>u</li><li>e</li><li> </li><li>o</li><li>r</li><li> </li><li>w</li><li>r</li><li>a</li><li>p</li><li> </li><li>t</li><li>r</li><li>a</li><li>n</li><li>s</li><li>f</li><li>o</li><li>r</li><li>m</li><li>s</li><li> </li><li>t</li><li>o</li><li> </li><li>l</li><li>o</li><li>c</li><li>a</li><li>l</li><li>i</li><li>z</li><li>e</li><li> </li><li>t</li><li>h</li><li>e</li><li> </li><li>c</li><li>a</li><li>u</li><li>s</li><li>e</li><li>.</li></ul></div></details><details class="finding" ><summary><span class="badge role-uncertain">uncertain</span><strong><code>memory_constrained</code></strong><span class="badge conf-low">confidence: low</span><span class="muted">scope: end_to_end_training</span></summary><div class='finding-body'><h4>Supporting Evidence</h4><pre>{
+  &quot;system_memory_pressure_fraction&quot;: 0.9066479614161549,
+  &quot;peak_system_used_delta_bytes&quot;: 114253824,
+  &quot;aggregate_rss_upper_bound_bytes&quot;: 1805008896
+}</pre><h4>Contradictory Observations</h4><p class='muted'>None observed.</p><h4>Alternative Explanations</h4><ul><li>Host RAM utilization exceeded 85%, but APDO-owned process memory growth was small; external host processes are likely responsible.</li></ul><h4>Limitations</h4><p class='muted'>None listed.</p></div></details>
+  </section>
+
+  <section class="card">
+    <h2>Recommendations</h2>
+    <div class="rec-card"><div class="rec-header"><strong><code>evaluate_additional_workers</code></strong><span class="badge conf-medium">medium</span><span class="muted">data_loading_throughput</span></div><p>Data loading accounts for a large share of training step time with num_workers=0; worker processes may hide loading behind compute.</p><p class="small"><strong>Validation requirement:</strong> Run apdo.optimize(..., mode=&#x27;training&#x27;, search_strategy=&#x27;efficient&#x27;) to validate end-to-end speedup.</p><details><summary class="small">Trade-offs &amp; Evidence</summary><ul><li>Worker startup cost and RAM usage can outweigh steady-state gains on short epochs or small datasets.</li></ul><pre>{
+  &quot;data_wait_fraction&quot;: 0.3849,
+  &quot;measured_batches&quot;: 99,
+  &quot;num_workers&quot;: 0
+}</pre></details></div><div class="rec-card"><div class="rec-header"><strong><code>enable_stage_instrumentation</code></strong><span class="badge conf-high">high</span><span class="muted">diagnostic_clarity</span></div><p>Data loading dominates wait time, but internal stages were not observed; instrumenting dataset/transforms/collate isolates the exact bottleneck.</p><p class="small"><strong>Validation requirement:</strong> Re-run apdo.profile(..., instrument_stages=True) or wrap transforms with apdo.instrument_transform().</p><details><summary class="small">Trade-offs &amp; Evidence</summary><ul><li>Explicit stage wrappers add small per-sample timing overhead.</li></ul><pre>{
+  &quot;instrumented&quot;: false
+}</pre></details></div>
+  </section>
+
+  
+
+  <section class="card">
+    <h2>Methodology Limitations</h2>
+    <ul><li>Standard CUDA profiling avoids per-batch synchronization to preserve async CPU/GPU overlap; host-side step timings include queued kernel launch latency.</li><li>Internal dataset stages (storage, decoding, transforms, collation) were not explicitly instrumented and cannot be isolated from next(iterator) latency.</li><li>Profiling covered a capped window (25.6% of an epoch); startup fractions and steady-state latency can differ over complete epochs.</li><li>Profiling iterates the dataset and can advance mutable dataset/sampler state or OS caches; it is a single-configuration observation, not an independent statistical comparison.</li><li>CUDA event timings cover the active PyTorch CUDA stream only and do not capture unrelated background streams or full-device hardware counters.</li></ul>
+  </section>
+</div>
+
+<script id="apdo-profile-data" type="application/json">{"schema_version": "1.0", "apdo_version": "1.1.1", "mode": "training", "device": "cuda:0", "config": {"num_workers": 0, "pin_memory": false, "prefetch_factor": null, "persistent_workers": false}, "epochs": [0], "slow_threshold_ms": 211.5621, "events": [{"e": 0, "b": 0, "n": 128, "total": 78.252, "fetch": 58.6173, "transfer": 0.3557, "step": 19.279, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 1, "n": 128, "total": 67.7902, "fetch": 36.4479, "transfer": 15.9628, "step": 15.1423, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 2, "n": 128, "total": 65.4766, "fetch": 28.5905, "transfer": 28.4919, "step": 8.1973, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 3, "n": 128, "total": 72.2998, "fetch": 23.5761, "transfer": 40.7001, "step": 7.8455, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 4, "n": 128, "total": 73.7368, "fetch": 24.9621, "transfer": 39.6418, "step": 8.9387, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 5, "n": 128, "total": 74.0335, "fetch": 27.5919, "transfer": 37.3927, "step": 8.8613, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 6, "n": 128, "total": 69.4008, "fetch": 27.5923, "transfer": 32.7866, "step": 8.8096, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 7, "n": 128, "total": 69.3939, "fetch": 20.8227, "transfer": 40.8838, "step": 7.5211, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 8, "n": 128, "total": 72.486, "fetch": 24.5404, "transfer": 38.5262, "step": 9.2248, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 9, "n": 128, "total": 69.7364, "fetch": 23.0774, "transfer": 38.3266, "step": 8.1537, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 10, "n": 128, "total": 73.4952, "fetch": 25.8311, "transfer": 36.991, "step": 10.481, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 11, "n": 128, "total": 70.1155, "fetch": 26.9469, "transfer": 33.3923, "step": 9.5743, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 12, "n": 128, "total": 70.3494, "fetch": 27.8136, "transfer": 33.8718, "step": 8.4707, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 13, "n": 128, "total": 71.8095, "fetch": 26.3559, "transfer": 37.1872, "step": 8.0802, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 14, "n": 128, "total": 71.2906, "fetch": 21.0141, "transfer": 41.6808, "step": 8.4194, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 15, "n": 128, "total": 72.8091, "fetch": 25.3762, "transfer": 38.2312, "step": 8.9962, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 16, "n": 128, "total": 72.0306, "fetch": 24.8464, "transfer": 38.8221, "step": 8.1815, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 17, "n": 128, "total": 72.0566, "fetch": 23.5381, "transfer": 40.217, "step": 8.1238, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 18, "n": 128, "total": 73.0739, "fetch": 24.5154, "transfer": 39.1504, "step": 9.231, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 19, "n": 128, "total": 71.2267, "fetch": 24.7194, "transfer": 37.8265, "step": 8.4999, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 20, "n": 128, "total": 72.3415, "fetch": 26.1425, "transfer": 37.1982, "step": 8.8107, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 21, "n": 128, "total": 70.0647, "fetch": 24.1551, "transfer": 37.5037, "step": 8.2331, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 22, "n": 128, "total": 70.679, "fetch": 23.3212, "transfer": 39.1408, "step": 8.0377, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 23, "n": 128, "total": 70.2572, "fetch": 23.4841, "transfer": 38.4601, "step": 8.1368, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 24, "n": 128, "total": 70.8468, "fetch": 23.346, "transfer": 38.988, "step": 8.3352, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 25, "n": 128, "total": 71.4837, "fetch": 23.6883, "transfer": 38.2184, "step": 9.4002, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 26, "n": 128, "total": 71.6971, "fetch": 25.3869, "transfer": 35.4453, "step": 10.6221, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 27, "n": 128, "total": 69.5538, "fetch": 24.4005, "transfer": 35.6797, "step": 9.2856, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 28, "n": 128, "total": 71.456, "fetch": 33.5185, "transfer": 29.0555, "step": 8.6184, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 29, "n": 128, "total": 71.4378, "fetch": 24.3481, "transfer": 38.2776, "step": 8.619, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 30, "n": 128, "total": 71.7752, "fetch": 24.4494, "transfer": 37.3841, "step": 9.7549, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 31, "n": 128, "total": 70.3612, "fetch": 24.2514, "transfer": 37.2123, "step": 8.7195, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 32, "n": 128, "total": 74.6374, "fetch": 26.6702, "transfer": 36.0121, "step": 11.7188, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 33, "n": 128, "total": 68.8244, "fetch": 33.4979, "transfer": 26.0755, "step": 9.0493, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 34, "n": 128, "total": 71.8982, "fetch": 26.4295, "transfer": 34.404, "step": 10.8779, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 35, "n": 128, "total": 71.8116, "fetch": 25.7852, "transfer": 35.2222, "step": 10.6191, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 36, "n": 128, "total": 68.3759, "fetch": 26.0333, "transfer": 33.0992, "step": 9.0537, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 37, "n": 128, "total": 72.9261, "fetch": 26.7193, "transfer": 34.5055, "step": 11.5108, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 38, "n": 128, "total": 71.8133, "fetch": 26.7709, "transfer": 31.9911, "step": 12.8497, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 39, "n": 128, "total": 67.7473, "fetch": 28.7819, "transfer": 28.551, "step": 10.1853, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 40, "n": 128, "total": 70.2108, "fetch": 28.8719, "transfer": 31.1937, "step": 9.9367, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 41, "n": 128, "total": 72.9949, "fetch": 29.8594, "transfer": 30.776, "step": 12.1539, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 42, "n": 128, "total": 70.7733, "fetch": 31.1682, "transfer": 27.3861, "step": 12.002, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 43, "n": 128, "total": 71.3309, "fetch": 27.4009, "transfer": 32.4297, "step": 11.3149, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 44, "n": 128, "total": 70.8196, "fetch": 28.1287, "transfer": 31.134, "step": 11.3589, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 45, "n": 128, "total": 70.7517, "fetch": 28.1492, "transfer": 30.9024, "step": 11.5107, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 46, "n": 128, "total": 69.4282, "fetch": 29.0672, "transfer": 30.3547, "step": 9.8113, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 47, "n": 128, "total": 70.0129, "fetch": 28.8284, "transfer": 31.3865, "step": 9.597, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 48, "n": 128, "total": 73.0912, "fetch": 29.3005, "transfer": 30.7177, "step": 12.8319, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 49, "n": 128, "total": 67.0305, "fetch": 29.1736, "transfer": 27.5168, "step": 10.1475, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 50, "n": 128, "total": 71.53, "fetch": 27.6999, "transfer": 33.7887, "step": 9.838, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 51, "n": 128, "total": 71.9662, "fetch": 26.8849, "transfer": 32.5408, "step": 12.3113, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 52, "n": 128, "total": 70.4351, "fetch": 26.6049, "transfer": 30.6638, "step": 12.9538, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 53, "n": 128, "total": 65.942, "fetch": 27.3727, "transfer": 28.794, "step": 9.5683, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 54, "n": 128, "total": 71.1, "fetch": 26.7662, "transfer": 33.5794, "step": 10.565, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 55, "n": 128, "total": 69.062, "fetch": 26.8294, "transfer": 31.836, "step": 10.2116, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 56, "n": 128, "total": 69.6151, "fetch": 26.2313, "transfer": 33.5979, "step": 9.5826, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 57, "n": 128, "total": 69.809, "fetch": 27.4, "transfer": 32.6978, "step": 9.5155, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 58, "n": 128, "total": 70.3272, "fetch": 25.6578, "transfer": 35.9818, "step": 8.5031, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 59, "n": 128, "total": 71.1842, "fetch": 24.9191, "transfer": 36.7741, "step": 9.3041, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 60, "n": 128, "total": 70.9811, "fetch": 25.0831, "transfer": 35.8089, "step": 9.91, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 61, "n": 128, "total": 70.4595, "fetch": 24.59, "transfer": 35.7087, "step": 9.9733, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 62, "n": 128, "total": 69.8925, "fetch": 26.1198, "transfer": 33.7913, "step": 9.7796, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 63, "n": 128, "total": 68.8746, "fetch": 25.253, "transfer": 34.8355, "step": 8.5879, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 64, "n": 128, "total": 70.1493, "fetch": 25.1572, "transfer": 35.7049, "step": 9.1012, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 65, "n": 128, "total": 70.6366, "fetch": 24.265, "transfer": 37.5097, "step": 8.6821, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 66, "n": 128, "total": 69.9802, "fetch": 30.2518, "transfer": 30.5854, "step": 8.953, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 67, "n": 128, "total": 69.5215, "fetch": 24.1169, "transfer": 36.5116, "step": 8.7041, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 68, "n": 128, "total": 68.7366, "fetch": 23.9814, "transfer": 36.3616, "step": 8.2181, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 69, "n": 128, "total": 70.7326, "fetch": 26.5887, "transfer": 34.9267, "step": 9.0317, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 70, "n": 128, "total": 69.1746, "fetch": 29.618, "transfer": 31.1786, "step": 8.2022, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 71, "n": 128, "total": 70.4183, "fetch": 26.9292, "transfer": 34.7487, "step": 8.4691, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 72, "n": 128, "total": 70.9147, "fetch": 24.3763, "transfer": 37.1692, "step": 9.172, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 73, "n": 128, "total": 72.8116, "fetch": 25.0448, "transfer": 37.648, "step": 9.9221, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 74, "n": 128, "total": 68.7561, "fetch": 24.2145, "transfer": 35.8248, "step": 8.5214, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 75, "n": 128, "total": 70.1986, "fetch": 23.8455, "transfer": 37.7706, "step": 8.3909, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 76, "n": 128, "total": 70.322, "fetch": 32.1978, "transfer": 29.1364, "step": 8.7917, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 77, "n": 128, "total": 69.7459, "fetch": 28.2348, "transfer": 32.6153, "step": 8.697, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 78, "n": 128, "total": 69.3849, "fetch": 34.0692, "transfer": 26.5947, "step": 8.5415, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 79, "n": 128, "total": 70.5812, "fetch": 25.4146, "transfer": 36.0039, "step": 8.9436, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 80, "n": 128, "total": 72.2388, "fetch": 30.2481, "transfer": 31.7858, "step": 9.9776, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 81, "n": 128, "total": 71.4698, "fetch": 34.1842, "transfer": 25.577, "step": 11.5055, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 82, "n": 128, "total": 68.6741, "fetch": 25.043, "transfer": 32.3207, "step": 11.0859, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 83, "n": 128, "total": 69.4358, "fetch": 37.7574, "transfer": 20.7842, "step": 10.6828, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 84, "n": 128, "total": 69.8578, "fetch": 38.2086, "transfer": 20.7945, "step": 10.5978, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 85, "n": 128, "total": 71.207, "fetch": 25.7046, "transfer": 33.7875, "step": 11.509, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 86, "n": 128, "total": 69.9221, "fetch": 26.222, "transfer": 32.2822, "step": 11.138, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 87, "n": 128, "total": 70.5207, "fetch": 31.4985, "transfer": 27.9259, "step": 10.8157, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 88, "n": 128, "total": 73.3861, "fetch": 36.309, "transfer": 25.0713, "step": 11.7643, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 89, "n": 128, "total": 70.6515, "fetch": 32.4794, "transfer": 26.0008, "step": 11.9841, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 90, "n": 128, "total": 68.6526, "fetch": 27.1873, "transfer": 31.4994, "step": 9.7698, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 91, "n": 128, "total": 70.5171, "fetch": 32.6721, "transfer": 27.784, "step": 9.8556, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 92, "n": 128, "total": 69.661, "fetch": 29.8926, "transfer": 30.0841, "step": 9.4717, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 93, "n": 128, "total": 71.5693, "fetch": 27.2077, "transfer": 33.4568, "step": 10.7156, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 94, "n": 128, "total": 68.9486, "fetch": 30.5656, "transfer": 28.6927, "step": 9.4513, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 95, "n": 128, "total": 70.6793, "fetch": 38.7651, "transfer": 21.2689, "step": 10.4276, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 96, "n": 128, "total": 71.2963, "fetch": 32.7107, "transfer": 27.9804, "step": 10.3408, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 97, "n": 128, "total": 69.111, "fetch": 26.1627, "transfer": 33.0512, "step": 9.6981, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 98, "n": 128, "total": 70.2739, "fetch": 37.6479, "transfer": 22.4381, "step": 9.9349, "slow": false, "wid": null, "wpid": null}, {"e": 0, "b": 99, "n": 128, "total": 68.8207, "fetch": 26.5257, "transfer": 33.1832, "step": 8.9225, "slow": false, "wid": null, "wpid": null}], "summary_export": {"config": {"num_workers": 0, "pin_memory": false, "prefetch_factor": null, "persistent_workers": false}, "metrics": {"sustained_throughput_samples_per_s": 1809.8610590927315, "amortized_throughput_samples_per_s": 1777.2192125862105, "batch_latency": {"count": 99, "samples_processed": 12800, "mean_s": 0.07059777777811341, "median_s": 0.07052069998462684, "min_s": 0.06547659999341704, "max_s": 0.07463740001549013, "stdev_s": 0.0016102564687054024, "cv": 0.022808883216783222, "p50_s": 0.07052069998462684, "p90_s": 0.07280960000352935, "p95_s": 0.07312068999744951, "p99_s": 0.07404557801550254, "throughput_samples_per_s": 1809.8610590927315, "tail_ratio_p95_p50": 1.0368684657609675, "tail_ratio_p99_p50": 1.0499835939184397, "slow_batch_threshold_s": 0.21156209995388053, "slow_batch_count": 0, "slow_batch_fraction": 0.0, "exact_percentiles": true, "stored_sample_count": 99, "non_finite_excluded": 0, "small_sample_caveat": null}, "lifecycle": {"construction_s": 3.9700011257082224e-05, "training_setup_s": 0.06287590001011267, "first_epoch_iterator_init_s": 7.760000880807638e-05, "first_epoch_first_batch_s": 0.058617299975594506, "first_epoch_startup_s": 0.05869489998440258, "first_epoch_wall_s": 7.131797000009101, "subsequent_epoch_mean_wall_s": null, "subsequent_epoch_transition_mean_s": null, "first_vs_subsequent_delta_s": null, "total_iterator_init_s": 7.760000880807638e-05, "total_first_batch_s": 0.058617299975594506, "total_steady_elapsed_s": 7.072366099979263, "total_worker_shutdown_s": 2.0999868866056204e-06, "loader_cleanup_s": 1.600012183189392e-06, "total_trial_wall_s": 7.202262900013011, "startup_and_teardown_fraction": 0.008155534005100445, "worker_pids_persisted": null, "persistent_workers_configured": false}}, "bottlenecks": {"classification": "data_loading_bound", "confidence": "high", "primary": {"classification": "data_loading_bound", "role": "primary", "confidence": "high", "scope": "end_to_end_training", "evidence": {"data_wait_fraction": 0.3849, "measured_batches": 99, "num_workers": 0}, "contradictory_observations": [], "alternative_explanations": ["Without stage instrumentation, data_loading_bound aggregates storage, decoding, transforms, collation, and IPC transport."], "limitations": ["I", "n", "t", "e", "r", "n", "a", "l", " ", "l", "o", "a", "d", "e", "r", " ", "s", "t", "a", "g", "e", "s", " ", "w", "e", "r", "e", " ", "n", "o", "t", " ", "i", "n", "s", "t", "r", "u", "m", "e", "n", "t", "e", "d", ";", " ", "e", "n", "a", "b", "l", "e", " ", "i", "n", "s", "t", "r", "u", "m", "e", "n", "t", "_", "s", "t", "a", "g", "e", "s", "=", "T", "r", "u", "e", " ", "o", "r", " ", "w", "r", "a", "p", " ", "t", "r", "a", "n", "s", "f", "o", "r", "m", "s", " ", "t", "o", " ", "l", "o", "c", "a", "l", "i", "z", "e", " ", "t", "h", "e", " ", "c", "a", "u", "s", "e", "."]}, "secondary": [], "uncertain_contributors": [{"classification": "memory_constrained", "role": "uncertain", "confidence": "low", "scope": "end_to_end_training", "evidence": {"system_memory_pressure_fraction": 0.9066479614161549, "peak_system_used_delta_bytes": 114253824, "aggregate_rss_upper_bound_bytes": 1805008896}, "contradictory_observations": [], "alternative_explanations": ["Host RAM utilization exceeded 85%, but APDO-owned process memory growth was small; external host processes are likely responsible."], "limitations": []}], "unobserved_phases": ["storage_read", "image_or_audio_decode", "cpu_transforms", "collate_fn", "sampled_gpu_utilization"], "limitations": ["Standard CUDA profiling avoids per-batch synchronization to preserve async CPU/GPU overlap; host-side step timings include queued kernel launch latency.", "Internal dataset stages (storage, decoding, transforms, collation) were not explicitly instrumented and cannot be isolated from next(iterator) latency.", "Profiling covered a capped window (25.6% of an epoch); startup fractions and steady-state latency can differ over complete epochs."], "confidence_note": "Confidence levels ('high', 'medium', 'low', 'unavailable') reflect heuristic evidence strength within the measured scope, not statistically calibrated probabilities."}, "recommendations": [{"action": "evaluate_additional_workers", "reason": "Data loading accounts for a large share of training step time with num_workers=0; worker processes may hide loading behind compute.", "evidence": {"data_wait_fraction": 0.3849, "measured_batches": 99, "num_workers": 0}, "expected_benefit_category": "data_loading_throughput", "tradeoffs": ["Worker startup cost and RAM usage can outweigh steady-state gains on short epochs or small datasets."], "confidence": "medium", "validation_requirement": "Run apdo.optimize(..., mode='training', search_strategy='efficient') to validate end-to-end speedup."}, {"action": "enable_stage_instrumentation", "reason": "Data loading dominates wait time, but internal stages were not observed; instrumenting dataset/transforms/collate isolates the exact bottleneck.", "evidence": {"instrumented": false}, "expected_benefit_category": "diagnostic_clarity", "tradeoffs": ["Explicit stage wrappers add small per-sample timing overhead."], "confidence": "high", "validation_requirement": "Re-run apdo.profile(..., instrument_stages=True) or wrap transforms with apdo.instrument_transform()."}]}}</script>
+<script>
+(function() {
+  const data = JSON.parse(document.getElementById("apdo-profile-data").textContent);
+  const metricSel = document.getElementById("metric-select");
+  const epochSel = document.getElementById("epoch-select");
+  const zoomRange = document.getElementById("zoom-range");
+  const zoomLabel = document.getElementById("zoom-label");
+  const resetBtn = document.getElementById("reset-zoom");
+  const svg = document.getElementById("timeline-svg");
+  const histSvg = document.getElementById("hist-svg");
+  const detail = document.getElementById("batch-detail");
+  const exportBtn = document.getElementById("export-json-btn");
+
+  function filteredEvents() {
+    const ep = epochSel.value;
+    const key = metricSel.value;
+    return data.events.filter(ev =>
+      (ep === "all" || String(ev.e) === ep) && ev[key] !== null && ev[key] !== undefined
+    );
+  }
+
+  function render() {
+    const key = metricSel.value;
+    const zoom = Number(zoomRange.value) || 1;
+    zoomLabel.textContent = zoom + "x";
+    const items = filteredEvents();
+    const baseW = 1040;
+    const width = Math.max(baseW, Math.round(baseW * zoom));
+    const height = 220;
+    svg.setAttribute("width", String(width));
+    svg.innerHTML = "";
+    histSvg.innerHTML = "";
+
+    if (!items.length) {
+      svg.innerHTML =
+        '<text x="20" y="110" fill="#5a6678" font-size="13">' +
+        'No observed events for selected metric/epoch.</text>';
+      histSvg.innerHTML =
+        '<text x="20" y="80" fill="#5a6678" font-size="13">' +
+        'No distribution data for selected metric/epoch.</text>';
+      return;
+    }
+
+    const padL = 54, padR = 16, padT = 16, padB = 28;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+    const vals = items.map(ev => ev[key]);
+    const maxVal = Math.max(...vals, 0.001);
+    const barW = Math.max(1.5, plotW / items.length);
+
+    let out =
+      `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" ` +
+      'stroke="#94a3b8"/>' +
+      `<line x1="${padL}" y1="${padT+plotH}" x2="${padL+plotW}" ` +
+      `y2="${padT+plotH}" stroke="#94a3b8"/>` +
+      `<text x="4" y="${padT+10}" fill="#5a6678" font-size="11">` +
+      `${maxVal.toFixed(2)} ms</text>` +
+      `<text x="4" y="${padT+plotH}" fill="#5a6678" font-size="11">0 ms</text>`;
+
+    items.forEach((ev, idx) => {
+      const h = Math.max(1, (ev[key] / maxVal) * plotH);
+      const x = padL + idx * barW;
+      const y = padT + plotH - h;
+      const fill = ev.slow ? "#b91c1c" : "#1d4ed8";
+      const rw = Math.max(1, barW - 0.6).toFixed(2);
+      out += `<rect class="tbar" data-idx="${idx}" x="${x.toFixed(2)}" ` +
+        `y="${y.toFixed(2)}" width="${rw}" height="${h.toFixed(2)}" ` +
+        `fill="${fill}" opacity="0.82"/>`;
+    });
+    svg.innerHTML = out;
+    svg.querySelectorAll(".tbar").forEach(el => {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", () => {
+        const ev = items[Number(el.getAttribute("data-idx"))];
+        detail.textContent =
+          `epoch=${ev.e} batch=${ev.b} samples=${ev.n} ` +
+          `total=${ev.total}ms fetch=${ev.fetch}ms ` +
+          `transfer=${ev.transfer ?? "n/a"}ms step=${ev.step ?? "n/a"}ms ` +
+          `worker_id=${ev.wid ?? "main"} slow=${ev.slow}`;
+      });
+    });
+
+    const bins = 20;
+    const minVal = Math.min(...vals);
+    const span = Math.max(maxVal - minVal, 1e-6);
+    const counts = new Array(bins).fill(0);
+    vals.forEach(v => {
+      const bi = Math.min(bins - 1, Math.floor(((v - minVal) / span) * bins));
+      counts[bi] += 1;
+    });
+    const maxC = Math.max(...counts, 1);
+    const hW = 1040 - padL - padR;
+    const hH = 160 - padT - padB;
+    const bw = hW / bins;
+    let hout =
+      `<line x1="${padL}" y1="${padT+hH}" x2="${padL+hW}" ` +
+      `y2="${padT+hH}" stroke="#94a3b8"/>` +
+      `<text x="${padL}" y="154" fill="#5a6678" font-size="11">` +
+      `${minVal.toFixed(2)} ms</text>` +
+      `<text x="${padL+hW-60}" y="154" fill="#5a6678" font-size="11">` +
+      `${maxVal.toFixed(2)} ms</text>`;
+    counts.forEach((c, i) => {
+      const bh = (c / maxC) * hH;
+      const bx = padL + i * bw;
+      const by = padT + hH - bh;
+      const hw = Math.max(2, bw - 2).toFixed(2);
+      hout += `<rect x="${(bx+1).toFixed(2)}" y="${by.toFixed(2)}" ` +
+        `width="${hw}" height="${bh.toFixed(2)}" fill="#3b82f6" opacity="0.8"/>`;
+    });
+    histSvg.innerHTML = hout;
+  }
+
+  metricSel.addEventListener("change", render);
+  epochSel.addEventListener("change", render);
+  zoomRange.addEventListener("input", render);
+  resetBtn.addEventListener("click", () => {
+    zoomRange.value = "1"; epochSel.value = "all"; render();
+  });
+  exportBtn.addEventListener("click", () => {
+    const blob = new Blob(
+      [JSON.stringify(data.summary_export, null, 2)],
+      { type: "application/json" }
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "apdo-profile-summary.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

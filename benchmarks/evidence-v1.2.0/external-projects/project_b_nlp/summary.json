@@ -1,0 +1,231 @@
+{
+  "apdo_optimize": {
+    "baseline_retained": true,
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "early_stop": null,
+    "initial_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "wall_s": 614.7401
+  },
+  "apdo_version": "1.1.1",
+  "commit": "b68a944facaa1462d92ec05b88e9f9215dc0628d",
+  "dataset": "nyu-mll/glue mrpc train.parquet (3,668 sentence pairs)",
+  "dataset_sha256": "61fd41301e0e244b0420c4350a170c8e7cf64740335fc875a4af2d79af0df0af",
+  "device": "cuda",
+  "independent_full_epoch_pairs": [
+    {
+      "nw0_retained": {
+        "duration_s": 39.1271,
+        "final_loss": 0.818901,
+        "non_padded_tokens": 200569,
+        "num_workers": 0,
+        "padded_tokens": 301824,
+        "parent_rss_mib": 1397.75,
+        "samples": 3668,
+        "seed": 2000,
+        "steps": 230
+      },
+      "nw2_intervention": {
+        "duration_s": 51.9877,
+        "final_loss": 0.818901,
+        "non_padded_tokens": 200569,
+        "num_workers": 2,
+        "padded_tokens": 301824,
+        "parent_rss_mib": 1397.84,
+        "samples": 3668,
+        "seed": 2000,
+        "steps": 230
+      },
+      "pair": 1
+    },
+    {
+      "nw0_retained": {
+        "duration_s": 39.979,
+        "final_loss": 0.510928,
+        "non_padded_tokens": 200569,
+        "num_workers": 0,
+        "padded_tokens": 303264,
+        "parent_rss_mib": 1397.87,
+        "samples": 3668,
+        "seed": 2001,
+        "steps": 230
+      },
+      "nw2_intervention": {
+        "duration_s": 52.2716,
+        "final_loss": 0.510929,
+        "non_padded_tokens": 200569,
+        "num_workers": 2,
+        "padded_tokens": 303264,
+        "parent_rss_mib": 1397.87,
+        "samples": 3668,
+        "seed": 2001,
+        "steps": 230
+      },
+      "pair": 2
+    },
+    {
+      "nw0_retained": {
+        "duration_s": 40.4253,
+        "final_loss": 0.600785,
+        "non_padded_tokens": 200569,
+        "num_workers": 0,
+        "padded_tokens": 301184,
+        "parent_rss_mib": 1396.19,
+        "samples": 3668,
+        "seed": 2002,
+        "steps": 230
+      },
+      "nw2_intervention": {
+        "duration_s": 53.4337,
+        "final_loss": 0.600785,
+        "non_padded_tokens": 200569,
+        "num_workers": 2,
+        "padded_tokens": 301184,
+        "parent_rss_mib": 1396.28,
+        "samples": 3668,
+        "seed": 2002,
+        "steps": 230
+      },
+      "pair": 3
+    }
+  ],
+  "independent_paired_stats_nw0_vs_nw2": {
+    "baseline_mean_s": 39.8438,
+    "baseline_median_s": 39.979,
+    "candidate_mean_s": 52.5643,
+    "candidate_median_s": 52.2716,
+    "mean_paired_diff_s": -12.7205,
+    "median_paired_diff_s": -12.8606,
+    "median_relative_speedup_percent": -24.34,
+    "pair_count": 3
+  },
+  "license": "Apache-2.0",
+  "profile_loader_nw0": {
+    "aggregate_rss_mib": 1299.86,
+    "all_bottlenecks": [
+      "collate_bound",
+      "transfer_bound"
+    ],
+    "amortized_throughput": 7395.14,
+    "config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "coverage_ratio": 0.17391304347826086,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 0.0878,
+    "first_batch_ms": 1.262,
+    "full_epoch": false,
+    "median_batch_ms": 1.654,
+    "mode": "loader",
+    "p95_batch_ms": 4.958,
+    "parent_peak_rss_mib": 1299.86,
+    "primary_bottleneck": "collate_bound",
+    "primary_confidence": "high",
+    "recommendations": [
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer",
+      "investigate_collation"
+    ],
+    "scope": "loader",
+    "stages": {
+      "instrumented": true,
+      "note": "Stage timings represent cumulative CPU work executed inside instrumented functions across main/worker processes, not critical-path wall clock time. When multiple workers run concurrently, cumulative worker time can exceed elapsed wall time.",
+      "stages": {
+        "collate": {
+          "batch_count": 40,
+          "call_count": 40,
+          "cumulative_worker_time_s": 0.031982499989680946,
+          "max_per_call_s": 0.0010278999980073422,
+          "mean_per_call_s": 0.0007995624997420237,
+          "median_per_batch_s": 0.000803149989224039,
+          "p95_per_batch_s": 0.0009514399775071067,
+          "share_of_instrumented_work": 0.9940881494027728,
+          "stage": "collate",
+          "worker_ids": [],
+          "worker_pids": [
+            36644
+          ]
+        },
+        "dataset_getitem": {
+          "batch_count": 40,
+          "call_count": 640,
+          "cumulative_worker_time_s": 0.00019020019681192935,
+          "max_per_call_s": 2.200016751885414e-06,
+          "mean_per_call_s": 2.971878075186396e-07,
+          "median_per_batch_s": 4.500034265220165e-06,
+          "p95_per_batch_s": 6.499992741737515e-06,
+          "share_of_instrumented_work": 0.005911850597227194,
+          "stage": "dataset_getitem",
+          "worker_ids": [],
+          "worker_pids": [
+            36644
+          ]
+        }
+      },
+      "total_cumulative_worker_time_s": 0.032172700186492875,
+      "worker_ids_observed": [],
+      "worker_pids_observed": [
+        36644
+      ]
+    },
+    "startup_fraction": 0.016878255698310526,
+    "sustained_throughput": 7736.75,
+    "total_batches": 40,
+    "total_samples": 640,
+    "transfer_fraction": 0.5619175733231792,
+    "trial_elapsed_s": 0.0865,
+    "worker_pids_persisted": null
+  },
+  "profile_train_nw0": {
+    "aggregate_rss_mib": 1740.04,
+    "all_bottlenecks": [
+      "compute_bound"
+    ],
+    "amortized_throughput": 63.05,
+    "config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "coverage_ratio": 0.13043478260869565,
+    "data_wait_fraction": 0.005883969000063708,
+    "device": "cuda:0",
+    "duration_s": 7.6143,
+    "first_batch_ms": 1.099,
+    "full_epoch": false,
+    "median_batch_ms": 157.254,
+    "mode": "training",
+    "p95_batch_ms": 184.016,
+    "parent_peak_rss_mib": 1740.04,
+    "primary_bottleneck": "compute_bound",
+    "primary_confidence": "high",
+    "recommendations": [
+      "retain_current_configuration"
+    ],
+    "scope": "end_to_end_training",
+    "stages": null,
+    "startup_fraction": 0.00017271405585988372,
+    "sustained_throughput": 91.99,
+    "total_batches": 30,
+    "total_samples": 480,
+    "transfer_fraction": 0.001590639897816884,
+    "trial_elapsed_s": 7.6132,
+    "worker_pids_persisted": null
+  },
+  "project": "Project B - huggingface/accelerate (Real GLUE MRPC, bert-base-cased)",
+  "repository": "https://github.com/huggingface/accelerate"
+}

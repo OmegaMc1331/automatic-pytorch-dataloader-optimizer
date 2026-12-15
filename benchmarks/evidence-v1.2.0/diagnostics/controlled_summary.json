@@ -1,0 +1,277 @@
+{
+  "compute_heavy_training": {
+    "all_classifications": [
+      "compute_bound"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": 0.008569459197953476,
+    "device": "cuda:0",
+    "duration_s": 1.7218,
+    "expected": "compute_bound",
+    "median_batch_ms": 11.974,
+    "mode": "training",
+    "p95_batch_ms": 13.884,
+    "p99_batch_ms": 14.452,
+    "passed": true,
+    "primary_classification": "compute_bound",
+    "recommendations": [
+      "retain_current_configuration"
+    ],
+    "startup_fraction": 0.00028834404601911945,
+    "sustained_throughput": 1389.48,
+    "transfer_fraction": 0.005128746789494144,
+    "trial_elapsed_s": 1.7209,
+    "worker_pids_persisted": null
+  },
+  "cpu_heavy_transform_instrumented": {
+    "all_classifications": [
+      "transform_bound"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 0.0399,
+    "expected": "transform_bound",
+    "median_batch_ms": 2.841,
+    "mode": "loader",
+    "p95_batch_ms": 2.954,
+    "p99_batch_ms": 2.961,
+    "passed": true,
+    "primary_classification": "transform_bound",
+    "recommendations": [
+      "investigate_expensive_transforms",
+      "evaluate_additional_workers"
+    ],
+    "startup_fraction": 0.10172971183029111,
+    "sustained_throughput": 5811.66,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 0.0388,
+    "worker_pids_persisted": null
+  },
+  "cpu_heavy_transform_uninstrumented_negative": {
+    "all_classifications": [
+      "unknown"
+    ],
+    "confidence": "low",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 0.0246,
+    "expected": "not_fabricated_stage",
+    "median_batch_ms": 2.563,
+    "mode": "loader",
+    "p95_batch_ms": 2.581,
+    "p99_batch_ms": 2.584,
+    "passed": true,
+    "primary_classification": "unknown",
+    "recommendations": [
+      "profile_in_training_mode_or_instrument_stages"
+    ],
+    "startup_fraction": 0.1171919606535213,
+    "sustained_throughput": 6238.96,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 0.0238,
+    "worker_pids_persisted": null
+  },
+  "data_loading_bound_training": {
+    "all_classifications": [
+      "storage_bound",
+      "data_loading_bound"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": 0.9023577788110207,
+    "device": "cuda:0",
+    "duration_s": 0.4214,
+    "expected": "data_or_storage_bound",
+    "median_batch_ms": 48.387,
+    "mode": "training",
+    "p95_batch_ms": 49.951,
+    "p99_batch_ms": 50.02,
+    "passed": true,
+    "primary_classification": "storage_bound",
+    "recommendations": [
+      "investigate_storage_latency",
+      "evaluate_additional_workers"
+    ],
+    "startup_fraction": 0.11095193186109675,
+    "sustained_throughput": 347.02,
+    "transfer_fraction": 0.005548990163095002,
+    "trial_elapsed_s": 0.4204,
+    "worker_pids_persisted": null
+  },
+  "slow_collation_instrumented": {
+    "all_classifications": [
+      "collate_bound"
+    ],
+    "confidence": "medium",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 0.0978,
+    "expected": "collate_bound",
+    "median_batch_ms": 15.771,
+    "mode": "loader",
+    "p95_batch_ms": 15.946,
+    "p99_batch_ms": 15.966,
+    "passed": true,
+    "primary_classification": "collate_bound",
+    "recommendations": [
+      "investigate_collation"
+    ],
+    "startup_fraction": 0.16332574165584188,
+    "sustained_throughput": 1017.55,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 0.0969,
+    "worker_pids_persisted": null
+  },
+  "slow_decode_instrumented": {
+    "all_classifications": [
+      "decode_bound"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 0.2902,
+    "expected": "decode_bound",
+    "median_batch_ms": 47.757,
+    "mode": "loader",
+    "p95_batch_ms": 49.292,
+    "p99_batch_ms": 49.461,
+    "passed": true,
+    "primary_classification": "decode_bound",
+    "recommendations": [
+      "investigate_decoding_pipeline"
+    ],
+    "startup_fraction": 0.16598372681869572,
+    "sustained_throughput": 334.38,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 0.2895,
+    "worker_pids_persisted": null
+  },
+  "slow_storage_instrumented": {
+    "all_classifications": [
+      "storage_bound"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 0.2892,
+    "expected": "storage_bound",
+    "median_batch_ms": 47.575,
+    "mode": "loader",
+    "p95_batch_ms": 48.624,
+    "p99_batch_ms": 48.695,
+    "passed": true,
+    "primary_classification": "storage_bound",
+    "recommendations": [
+      "investigate_storage_latency"
+    ],
+    "startup_fraction": 0.16677002920790002,
+    "sustained_throughput": 336.32,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 0.2885,
+    "worker_pids_persisted": null
+  },
+  "transfer_heavy_cuda": {
+    "all_classifications": [
+      "transfer_bound"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 0.0357,
+    "expected": "transfer_bound",
+    "median_batch_ms": 2.788,
+    "mode": "loader",
+    "p95_batch_ms": 4.602,
+    "p99_batch_ms": 4.695,
+    "passed": true,
+    "primary_classification": "transfer_bound",
+    "recommendations": [
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer"
+    ],
+    "startup_fraction": 0.13480396473699477,
+    "sustained_throughput": 4528.64,
+    "transfer_fraction": 0.5109726462310231,
+    "trial_elapsed_s": 0.0344,
+    "worker_pids_persisted": null
+  },
+  "variable_batch_latency": {
+    "all_classifications": [
+      "latency_instability"
+    ],
+    "confidence": "medium",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 0.2544,
+    "expected": "latency_instability",
+    "median_batch_ms": 0.112,
+    "mode": "loader",
+    "p95_batch_ms": 35.743,
+    "p99_batch_ms": 35.75,
+    "passed": true,
+    "primary_classification": "latency_instability",
+    "recommendations": [
+      "investigate_slow_batches"
+    ],
+    "startup_fraction": 0.14102787465409816,
+    "sustained_throughput": 1409.96,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 0.2537,
+    "worker_pids_persisted": null
+  },
+  "worker_startup_non_persistent": {
+    "all_classifications": [
+      "worker_startup_bound",
+      "latency_instability"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 5.4237,
+    "expected": "worker_startup_bound",
+    "median_batch_ms": 0.287,
+    "mode": "loader",
+    "p95_batch_ms": 9.135,
+    "p99_batch_ms": 16.819,
+    "passed": true,
+    "primary_classification": "worker_startup_bound",
+    "recommendations": [
+      "evaluate_persistent_workers",
+      "evaluate_fewer_workers",
+      "evaluate_prefetch_factor",
+      "investigate_slow_batches"
+    ],
+    "startup_fraction": 0.9945657682917701,
+    "sustained_throughput": 39805.95,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 5.4229,
+    "worker_pids_persisted": false
+  },
+  "worker_startup_persistent": {
+    "all_classifications": [
+      "worker_startup_bound",
+      "latency_instability"
+    ],
+    "confidence": "high",
+    "data_wait_fraction": null,
+    "device": "cpu",
+    "duration_s": 2.7472,
+    "expected": "persistent_reuse_verified",
+    "median_batch_ms": 0.107,
+    "mode": "loader",
+    "p95_batch_ms": 8.849,
+    "p99_batch_ms": 20.862,
+    "passed": true,
+    "primary_classification": "worker_startup_bound",
+    "recommendations": [
+      "evaluate_fewer_workers",
+      "evaluate_prefetch_factor",
+      "investigate_slow_batches"
+    ],
+    "startup_fraction": 0.9892126440790905,
+    "sustained_throughput": 128898.61,
+    "transfer_fraction": null,
+    "trial_elapsed_s": 2.7466,
+    "worker_pids_persisted": true
+  }
+}

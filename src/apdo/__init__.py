@@ -32,6 +32,26 @@ from apdo.loader import LoaderFactory, LoaderSource, LoaderTemplate
 from apdo.metrics import MetricsSummary
 from apdo.optimizer import optimize
 from apdo.order import RoundOrder
+from apdo.profiler import (
+    BOTTLENECK_CLASSES,
+    PROFILER_SCHEMA_VERSION,
+    BatchLatencyStats,
+    BottleneckFinding,
+    BottleneckReport,
+    LifecycleBreakdown,
+    PipelineTimeline,
+    ProfileComparison,
+    ProfileMetrics,
+    ProfileRecommendation,
+    ProfileResult,
+    ResourceSummary,
+    StageBreakdown,
+    compare_profiles,
+    instrument_collate,
+    instrument_dataset,
+    instrument_transform,
+    profile,
+)
 from apdo.profitability import ProfitabilityEstimate
 from apdo.report import OptimizationResult
 from apdo.resources import EnvironmentInfo, GpuInfo
@@ -103,7 +123,25 @@ __all__ = [
     "StabilityRun",
     "StabilitySummary",
     "__version__",
+    "BOTTLENECK_CLASSES",
+    "PROFILER_SCHEMA_VERSION",
+    "BatchLatencyStats",
+    "BottleneckFinding",
+    "BottleneckReport",
+    "LifecycleBreakdown",
+    "PipelineTimeline",
+    "ProfileComparison",
+    "ProfileMetrics",
+    "ProfileRecommendation",
+    "ProfileResult",
+    "ResourceSummary",
+    "StageBreakdown",
     "compare_measurements",
+    "compare_profiles",
     "evaluate_stability",
+    "instrument_collate",
+    "instrument_dataset",
+    "instrument_transform",
     "optimize",
+    "profile",
 ]

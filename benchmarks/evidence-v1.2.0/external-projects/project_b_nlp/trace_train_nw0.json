@@ -1,0 +1,1480 @@
+{
+  "traceEvents": [
+    {
+      "name": "process_name",
+      "ph": "M",
+      "pid": 36644,
+      "tid": 0,
+      "args": {
+        "name": "apdo-profile (training, cuda:0)"
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "name": "lifecycle"
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "name": "dataloader_fetch"
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "name": "host_to_device_transfer"
+      }
+    },
+    {
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "name": "training_step_wall"
+      }
+    },
+    {
+      "name": "loader_construction",
+      "cat": "lifecycle",
+      "ph": "X",
+      "ts": 2131.9,
+      "dur": 44.8,
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "epoch_index": null
+      }
+    },
+    {
+      "name": "training_setup",
+      "cat": "lifecycle",
+      "ph": "X",
+      "ts": 2183.0,
+      "dur": 2389291.7,
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "epoch_index": null
+      }
+    },
+    {
+      "name": "epoch_0_iterator_init",
+      "cat": "lifecycle",
+      "ph": "X",
+      "ts": 2391562.5,
+      "dur": 166.9,
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "epoch_index": 0
+      }
+    },
+    {
+      "name": "epoch_0_first_batch",
+      "cat": "lifecycle",
+      "ph": "X",
+      "ts": 2391734.0,
+      "dur": 1099.2,
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "epoch_index": 0
+      }
+    },
+    {
+      "name": "epoch_0_shutdown",
+      "cat": "lifecycle",
+      "ph": "X",
+      "ts": 7610666.4,
+      "dur": 1.9,
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "epoch_index": 0
+      }
+    },
+    {
+      "name": "loader_cleanup",
+      "cat": "lifecycle",
+      "ph": "X",
+      "ts": 7611514.3,
+      "dur": 2.1,
+      "pid": 36644,
+      "tid": 1,
+      "args": {
+        "epoch_index": null
+      }
+    },
+    {
+      "name": "fetch_e0_b0",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 2391734.0,
+      "dur": 1099.2,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 0,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": true
+      }
+    },
+    {
+      "name": "transfer_e0_b0",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 2392833.2,
+      "dur": 1075.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 0,
+        "transfer_device_s": 0.00034303998947143557
+      }
+    },
+    {
+      "name": "step_e0_b0",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 2393909.0,
+      "dur": 551131.8,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 0,
+        "step_device_s": 0.5959382934570312
+      }
+    },
+    {
+      "name": "fetch_e0_b1",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 2945290.4,
+      "dur": 1050.2,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 1,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b1",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 2946340.6,
+      "dur": 43794.9,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 1,
+        "transfer_device_s": 0.00019996799528598785
+      }
+    },
+    {
+      "name": "step_e0_b1",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 2990135.5,
+      "dur": 28495.7,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 1,
+        "step_device_s": 0.14534144592285156
+      }
+    },
+    {
+      "name": "fetch_e0_b2",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3018819.5,
+      "dur": 1162.7,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 2,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b2",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3019982.2,
+      "dur": 115796.1,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 2,
+        "transfer_device_s": 0.00026624000072479246
+      }
+    },
+    {
+      "name": "step_e0_b2",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 3135778.3,
+      "dur": 31144.5,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 2,
+        "step_device_s": 0.19776307678222657
+      }
+    },
+    {
+      "name": "fetch_e0_b3",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3167103.8,
+      "dur": 1448.4,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 3,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b3",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3168552.2,
+      "dur": 165127.4,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 3,
+        "transfer_device_s": 0.0002099200040102005
+      }
+    },
+    {
+      "name": "step_e0_b3",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 3333679.6,
+      "dur": 21771.2,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 3,
+        "step_device_s": 0.1593741760253906
+      }
+    },
+    {
+      "name": "fetch_e0_b4",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3355714.1,
+      "dur": 856.5,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 4,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b4",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3356570.6,
+      "dur": 136851.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 4,
+        "transfer_device_s": 0.0002170879989862442
+      }
+    },
+    {
+      "name": "step_e0_b4",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 3493422.4,
+      "dur": 22083.8,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 4,
+        "step_device_s": 0.15692472839355467
+      }
+    },
+    {
+      "name": "fetch_e0_b5",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3515642.8,
+      "dur": 764.8,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 5,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b5",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3516407.6,
+      "dur": 134192.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 5,
+        "transfer_device_s": 0.00022540800273418427
+      }
+    },
+    {
+      "name": "step_e0_b5",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 3650600.4,
+      "dur": 22169.4,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 5,
+        "step_device_s": 0.15267926025390624
+      }
+    },
+    {
+      "name": "fetch_e0_b6",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3672908.0,
+      "dur": 1004.6,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 6,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b6",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3673912.6,
+      "dur": 129610.5,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 6,
+        "transfer_device_s": 0.00023449599742889405
+      }
+    },
+    {
+      "name": "step_e0_b6",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 3803523.1,
+      "dur": 23356.6,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 6,
+        "step_device_s": 0.16864979553222656
+      }
+    },
+    {
+      "name": "fetch_e0_b7",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3827037.7,
+      "dur": 835.6,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 7,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b7",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3827873.3,
+      "dur": 144550.0,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 7,
+        "transfer_device_s": 0.00020284800231456756
+      }
+    },
+    {
+      "name": "step_e0_b7",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 3972423.3,
+      "dur": 26333.9,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 7,
+        "step_device_s": 0.16452812194824218
+      }
+    },
+    {
+      "name": "fetch_e0_b8",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 3998889.0,
+      "dur": 924.9,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 8,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b8",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 3999813.9,
+      "dur": 137559.7,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 8,
+        "transfer_device_s": 0.0004055039882659912
+      }
+    },
+    {
+      "name": "step_e0_b8",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 4137373.6,
+      "dur": 26633.2,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 8,
+        "step_device_s": 0.18060287475585937
+      }
+    },
+    {
+      "name": "fetch_e0_b9",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 4164185.6,
+      "dur": 1055.0,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 9,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b9",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 4165240.6,
+      "dur": 153569.5,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 9,
+        "transfer_device_s": 0.0008161280155181885
+      }
+    },
+    {
+      "name": "step_e0_b9",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 4318810.1,
+      "dur": 30226.1,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 9,
+        "step_device_s": 0.18572169494628907
+      }
+    },
+    {
+      "name": "fetch_e0_b10",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 4349234.7,
+      "dur": 932.0,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 10,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b10",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 4350166.7,
+      "dur": 154687.1,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 10,
+        "transfer_device_s": 0.00025190401077270505
+      }
+    },
+    {
+      "name": "step_e0_b10",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 4504853.8,
+      "dur": 26730.2,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 10,
+        "step_device_s": 0.16303514099121094
+      }
+    },
+    {
+      "name": "fetch_e0_b11",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 4531733.7,
+      "dur": 927.6,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 11,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b11",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 4532661.3,
+      "dur": 135504.3,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 11,
+        "transfer_device_s": 0.00025190401077270505
+      }
+    },
+    {
+      "name": "step_e0_b11",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 4668165.6,
+      "dur": 25129.3,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 11,
+        "step_device_s": 0.15275520324707031
+      }
+    },
+    {
+      "name": "fetch_e0_b12",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 4693459.2,
+      "dur": 1183.0,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 12,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b12",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 4694642.2,
+      "dur": 126634.6,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 12,
+        "transfer_device_s": 0.000339136004447937
+      }
+    },
+    {
+      "name": "step_e0_b12",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 4821276.8,
+      "dur": 29051.2,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 12,
+        "step_device_s": 0.1595880584716797
+      }
+    },
+    {
+      "name": "fetch_e0_b13",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 4850510.7,
+      "dur": 988.0,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 13,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b13",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 4851498.7,
+      "dur": 129661.3,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 13,
+        "transfer_device_s": 0.00024985599517822265
+      }
+    },
+    {
+      "name": "step_e0_b13",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 4981160.0,
+      "dur": 24207.1,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 13,
+        "step_device_s": 0.14288076782226564
+      }
+    },
+    {
+      "name": "fetch_e0_b14",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5005536.0,
+      "dur": 1040.4,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 14,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b14",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5006576.4,
+      "dur": 117736.0,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 14,
+        "transfer_device_s": 0.00022937600314617158
+      }
+    },
+    {
+      "name": "step_e0_b14",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 5124312.4,
+      "dur": 24004.8,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 14,
+        "step_device_s": 0.1634396209716797
+      }
+    },
+    {
+      "name": "fetch_e0_b15",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5148464.6,
+      "dur": 931.8,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 15,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b15",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5149396.4,
+      "dur": 138646.0,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 15,
+        "transfer_device_s": 0.0002611199915409088
+      }
+    },
+    {
+      "name": "step_e0_b15",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 5288042.4,
+      "dur": 28591.2,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 15,
+        "step_device_s": 0.1557698516845703
+      }
+    },
+    {
+      "name": "fetch_e0_b16",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5316777.3,
+      "dur": 944.0,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 16,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b16",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5317721.3,
+      "dur": 126343.7,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 16,
+        "transfer_device_s": 0.00023455999791622162
+      }
+    },
+    {
+      "name": "step_e0_b16",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 5444065.0,
+      "dur": 22930.6,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 16,
+        "step_device_s": 0.15711538696289062
+      }
+    },
+    {
+      "name": "fetch_e0_b17",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5467150.4,
+      "dur": 867.8,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 17,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b17",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5468018.2,
+      "dur": 133438.3,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 17,
+        "transfer_device_s": 0.0002490240037441254
+      }
+    },
+    {
+      "name": "step_e0_b17",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 5601456.5,
+      "dur": 27144.5,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 17,
+        "step_device_s": 0.1513214111328125
+      }
+    },
+    {
+      "name": "fetch_e0_b18",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5628755.9,
+      "dur": 1096.5,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 18,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b18",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5629852.4,
+      "dur": 123172.1,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 18,
+        "transfer_device_s": 0.00022137600183486938
+      }
+    },
+    {
+      "name": "step_e0_b18",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 5753024.5,
+      "dur": 24273.8,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 18,
+        "step_device_s": 0.17618841552734374
+      }
+    },
+    {
+      "name": "fetch_e0_b19",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5777452.1,
+      "dur": 1041.6,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 19,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b19",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5778493.7,
+      "dur": 150904.2,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 19,
+        "transfer_device_s": 0.00017129600048065185
+      }
+    },
+    {
+      "name": "step_e0_b19",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 5929397.9,
+      "dur": 27113.7,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 19,
+        "step_device_s": 0.16461695861816406
+      }
+    },
+    {
+      "name": "fetch_e0_b20",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 5956767.9,
+      "dur": 1381.4,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 20,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b20",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 5958149.3,
+      "dur": 136037.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 20,
+        "transfer_device_s": 0.0002460159957408905
+      }
+    },
+    {
+      "name": "step_e0_b20",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 6094187.1,
+      "dur": 29857.1,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 20,
+        "step_device_s": 0.15268841552734375
+      }
+    },
+    {
+      "name": "fetch_e0_b21",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 6124314.2,
+      "dur": 1040.3,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 21,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b21",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 6125354.5,
+      "dur": 122048.7,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 21,
+        "transfer_device_s": 0.00038707199692726135
+      }
+    },
+    {
+      "name": "step_e0_b21",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 6247403.2,
+      "dur": 28973.2,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 21,
+        "step_device_s": 0.16105984497070314
+      }
+    },
+    {
+      "name": "fetch_e0_b22",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 6276569.9,
+      "dur": 1278.9,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 22,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b22",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 6277848.8,
+      "dur": 130875.0,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 22,
+        "transfer_device_s": 0.00026419198513031006
+      }
+    },
+    {
+      "name": "step_e0_b22",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 6408723.8,
+      "dur": 31798.1,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 22,
+        "step_device_s": 0.1552394256591797
+      }
+    },
+    {
+      "name": "fetch_e0_b23",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 6440746.3,
+      "dur": 995.6,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 23,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b23",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 6441741.9,
+      "dur": 122555.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 23,
+        "transfer_device_s": 0.0002509120106697082
+      }
+    },
+    {
+      "name": "step_e0_b23",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 6564297.7,
+      "dur": 30912.9,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 23,
+        "step_device_s": 0.14097386169433593
+      }
+    },
+    {
+      "name": "fetch_e0_b24",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 6595371.9,
+      "dur": 990.6,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 24,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b24",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 6596362.5,
+      "dur": 109183.6,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 24,
+        "transfer_device_s": 0.0002508800029754639
+      }
+    },
+    {
+      "name": "step_e0_b24",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 6705546.1,
+      "dur": 30669.3,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 24,
+        "step_device_s": 0.14255206298828124
+      }
+    },
+    {
+      "name": "fetch_e0_b25",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 6736384.6,
+      "dur": 1146.3,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 25,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b25",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 6737530.9,
+      "dur": 110771.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 25,
+        "transfer_device_s": 0.0002539519965648651
+      }
+    },
+    {
+      "name": "step_e0_b25",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 6848302.7,
+      "dur": 26412.1,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 25,
+        "step_device_s": 0.16530003356933592
+      }
+    },
+    {
+      "name": "fetch_e0_b26",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 6874973.6,
+      "dur": 1032.3,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 26,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b26",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 6876005.9,
+      "dur": 138008.6,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 26,
+        "transfer_device_s": 0.00031436800956726076
+      }
+    },
+    {
+      "name": "step_e0_b26",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 7014014.5,
+      "dur": 30893.7,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 26,
+        "step_device_s": 0.14307737731933592
+      }
+    },
+    {
+      "name": "fetch_e0_b27",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 7045097.7,
+      "dur": 1110.3,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 27,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b27",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 7046208.0,
+      "dur": 111154.0,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 27,
+        "transfer_device_s": 0.00023369599878787995
+      }
+    },
+    {
+      "name": "step_e0_b27",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 7157362.0,
+      "dur": 25764.8,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 27,
+        "step_device_s": 0.15579119873046876
+      }
+    },
+    {
+      "name": "fetch_e0_b28",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 7183307.9,
+      "dur": 1370.4,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 28,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b28",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 7184678.3,
+      "dur": 128727.8,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 28,
+        "transfer_device_s": 0.0002611199915409088
+      }
+    },
+    {
+      "name": "step_e0_b28",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 7313406.1,
+      "dur": 28440.1,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 28,
+        "step_device_s": 0.15085772705078124
+      }
+    },
+    {
+      "name": "fetch_e0_b29",
+      "cat": "fetch",
+      "ph": "X",
+      "ts": 7342070.6,
+      "dur": 1299.9,
+      "pid": 36644,
+      "tid": 2,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 29,
+        "samples": 16,
+        "worker_id": null,
+        "worker_pid": null,
+        "slow": false
+      }
+    },
+    {
+      "name": "transfer_e0_b29",
+      "cat": "transfer",
+      "ph": "X",
+      "ts": 7343370.5,
+      "dur": 121206.5,
+      "pid": 36644,
+      "tid": 3,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 29,
+        "transfer_device_s": 0.00025724801421165465
+      }
+    },
+    {
+      "name": "step_e0_b29",
+      "cat": "training_step",
+      "ph": "X",
+      "ts": 7464577.0,
+      "dur": 25872.8,
+      "pid": 36644,
+      "tid": 4,
+      "args": {
+        "epoch_index": 0,
+        "batch_index": 29,
+        "step_device_s": 0.14553599548339843
+      }
+    }
+  ],
+  "displayTimeUnit": "ms",
+  "otherData": {
+    "generator": "apdo 1.1.1",
+    "schema_version": "1.0",
+    "clock_domain": "time.perf_counter_relative_s",
+    "clock_units": "microseconds_relative_to_trial_start",
+    "truncated": false,
+    "note": "Contains only host-observed perf_counter spans from the parent process. CUDA device event durations are stored in event args and are not merged onto the host clock timeline."
+  }
+}

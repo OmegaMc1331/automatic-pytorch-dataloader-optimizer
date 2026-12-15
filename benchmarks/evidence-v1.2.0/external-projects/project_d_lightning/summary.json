@@ -1,0 +1,199 @@
+{
+  "apdo_version": "1.1.1",
+  "commit": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+  "dataset": "MNIST IDX train (60,000 images)",
+  "dataset_sha256": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+  "device": "cuda",
+  "framework_version": "2.6.6",
+  "independent_paired_stats_nw2_vs_nw0": {
+    "baseline_mean_s": 11.7617,
+    "baseline_median_s": 11.5767,
+    "candidate_mean_s": 4.305,
+    "candidate_median_s": 3.9739,
+    "mean_paired_diff_s": 7.4567,
+    "median_paired_diff_s": 7.4751,
+    "median_relative_speedup_percent": 200.4,
+    "pair_count": 3
+  },
+  "independent_trainer_fit_2ep_pairs": [
+    {
+      "nw0_retained": {
+        "global_step": 1876,
+        "num_workers": 0,
+        "seed": 4000,
+        "trainer_fit_duration_s": 5.2111
+      },
+      "nw2_intervention": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 4000,
+        "trainer_fit_duration_s": 11.5767
+      },
+      "pair": 1
+    },
+    {
+      "nw0_retained": {
+        "global_step": 1876,
+        "num_workers": 0,
+        "seed": 4001,
+        "trainer_fit_duration_s": 3.9739
+      },
+      "nw2_intervention": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 4001,
+        "trainer_fit_duration_s": 12.5034
+      },
+      "pair": 2
+    },
+    {
+      "nw0_retained": {
+        "global_step": 1876,
+        "num_workers": 0,
+        "seed": 4002,
+        "trainer_fit_duration_s": 3.73
+      },
+      "nw2_intervention": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 4002,
+        "trainer_fit_duration_s": 11.2051
+      },
+      "pair": 3
+    }
+  ],
+  "license": "Apache-2.0",
+  "optimize_datamodule": {
+    "baseline_retained": true,
+    "original_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "recommended_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "wall_s": 193.6177
+  },
+  "profile_comparison_nw2_to_nw0": {
+    "after_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "after_primary_bottleneck": "transfer_bound",
+    "aggregate_rss_delta_bytes": -2978734080,
+    "amortized_throughput_delta_percent": 844.6294284053288,
+    "before_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "before_primary_bottleneck": "mixed",
+    "bottleneck_changed": true,
+    "comparable": true,
+    "first_batch_latency_delta_percent": -99.90391821001207,
+    "incompatibility_reasons": [],
+    "median_batch_latency_delta_percent": -33.43105973364617,
+    "mode": "loader",
+    "note": "Descriptive single-profile comparison only; not a statistically confirmed improvement. Use apdo.optimize() paired validation or repeated alternating runs to confirm gains.",
+    "p95_batch_latency_delta_percent": -41.76953179003522,
+    "parent_peak_rss_delta_bytes": -3194880,
+    "scope": "loader",
+    "statistically_validated": false,
+    "sustained_throughput_delta_percent": 125.38034296872485,
+    "trial_duration_delta_percent": -89.41383816839007,
+    "trial_duration_delta_s": -7.644026399997529
+  },
+  "profile_datamodule_nw0": {
+    "aggregate_rss_mib": 1272.51,
+    "all_bottlenecks": [
+      "transfer_bound"
+    ],
+    "amortized_throughput": 132594.43,
+    "config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "coverage_ratio": 1.0,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 0.9554,
+    "first_batch_ms": 2.765,
+    "full_epoch": true,
+    "median_batch_ms": 0.375,
+    "mode": "loader",
+    "p95_batch_ms": 0.812,
+    "parent_peak_rss_mib": 1272.51,
+    "primary_bottleneck": "transfer_bound",
+    "primary_confidence": "medium",
+    "recommendations": [
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer"
+    ],
+    "scope": "loader",
+    "stages": null,
+    "startup_fraction": 0.004899143217791194,
+    "sustained_throughput": 148070.78,
+    "total_batches": 1876,
+    "total_samples": 120000,
+    "transfer_fraction": 0.20368616338536974,
+    "trial_elapsed_s": 0.905,
+    "worker_pids_persisted": null
+  },
+  "profile_datamodule_nw2": {
+    "aggregate_rss_mib": 4113.25,
+    "all_bottlenecks": [
+      "mixed",
+      "worker_startup_bound",
+      "transfer_bound",
+      "latency_instability"
+    ],
+    "amortized_throughput": 14036.66,
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 1.0,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 8.5588,
+    "first_batch_ms": 2877.548,
+    "full_epoch": true,
+    "median_batch_ms": 0.563,
+    "mode": "loader",
+    "p95_batch_ms": 1.394,
+    "parent_peak_rss_mib": 1275.55,
+    "primary_bottleneck": "mixed",
+    "primary_confidence": "medium",
+    "recommendations": [
+      "evaluate_persistent_workers",
+      "evaluate_fewer_workers",
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer",
+      "evaluate_prefetch_factor",
+      "investigate_slow_batches"
+    ],
+    "scope": "loader",
+    "stages": null,
+    "startup_fraction": 0.8375021163207365,
+    "sustained_throughput": 65698.18,
+    "total_batches": 1876,
+    "total_samples": 120000,
+    "transfer_fraction": 0.50956714136865,
+    "trial_elapsed_s": 8.549,
+    "worker_pids_persisted": false
+  },
+  "project": "Project D - Lightning-AI/pytorch-lightning (MNIST LightningDataModule)",
+  "repository": "https://github.com/Lightning-AI/pytorch-lightning"
+}

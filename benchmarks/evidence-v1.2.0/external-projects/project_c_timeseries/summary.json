@@ -1,0 +1,361 @@
+{
+  "apdo_optimize": {
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "initial_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "statistical_p_value": 0.0009765625,
+    "valid_pairs": 10,
+    "validation_status": "confirmed",
+    "wall_s": 130.9874
+  },
+  "apdo_version": "1.1.1",
+  "commit": "4e938a1767106324dd753b2a44832bf870a0252e",
+  "dataset": "ETTm1.csv",
+  "dataset_sha256": "6ce1759b1a18e3328421d5d75fadcb316c449fcd7cec32820c8dafda71986c9e",
+  "device": "cuda",
+  "independent_3ep_pairs": [
+    {
+      "baseline": {
+        "config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "duration_s": 29.0174,
+        "final_loss": 0.378992,
+        "parent_rss_mib": 1201.35,
+        "samples": 103104,
+        "seed": 3000,
+        "steps": 3222
+      },
+      "pair": 1,
+      "recommended": {
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "duration_s": 8.1335,
+        "final_loss": 0.378992,
+        "parent_rss_mib": 1201.58,
+        "samples": 103104,
+        "seed": 3000,
+        "steps": 3222
+      }
+    },
+    {
+      "baseline": {
+        "config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "duration_s": 27.4103,
+        "final_loss": 0.309229,
+        "parent_rss_mib": 1201.64,
+        "samples": 103104,
+        "seed": 3001,
+        "steps": 3222
+      },
+      "pair": 2,
+      "recommended": {
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "duration_s": 8.8033,
+        "final_loss": 0.309229,
+        "parent_rss_mib": 1201.58,
+        "samples": 103104,
+        "seed": 3001,
+        "steps": 3222
+      }
+    },
+    {
+      "baseline": {
+        "config": {
+          "num_workers": 2,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": 2
+        },
+        "duration_s": 27.4891,
+        "final_loss": 0.314376,
+        "parent_rss_mib": 1201.57,
+        "samples": 103104,
+        "seed": 3002,
+        "steps": 3222
+      },
+      "pair": 3,
+      "recommended": {
+        "config": {
+          "num_workers": 0,
+          "persistent_workers": false,
+          "pin_memory": false,
+          "prefetch_factor": null
+        },
+        "duration_s": 8.344,
+        "final_loss": 0.314376,
+        "parent_rss_mib": 1201.57,
+        "samples": 103104,
+        "seed": 3002,
+        "steps": 3222
+      }
+    }
+  ],
+  "independent_paired_stats": {
+    "baseline_mean_s": 27.9723,
+    "baseline_median_s": 27.4891,
+    "candidate_mean_s": 8.4269,
+    "candidate_median_s": 8.344,
+    "mean_paired_diff_s": 19.5453,
+    "median_paired_diff_s": 19.1451,
+    "median_relative_speedup_percent": 229.45,
+    "pair_count": 3
+  },
+  "license": "MIT",
+  "profile_after_1ep": {
+    "aggregate_rss_mib": 734.62,
+    "all_bottlenecks": [
+      "transfer_bound"
+    ],
+    "amortized_throughput": 26600.29,
+    "config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "coverage_ratio": 1.0,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 1.3007,
+    "first_batch_ms": 2.317,
+    "full_epoch": true,
+    "median_batch_ms": 1.126,
+    "mode": "loader",
+    "p95_batch_ms": 1.606,
+    "parent_peak_rss_mib": 734.62,
+    "primary_bottleneck": "transfer_bound",
+    "primary_confidence": "high",
+    "recommendations": [
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer"
+    ],
+    "scope": "loader",
+    "stages": null,
+    "startup_fraction": 0.0018849063042448019,
+    "sustained_throughput": 26734.98,
+    "total_batches": 1075,
+    "total_samples": 34369,
+    "transfer_fraction": 0.6033493907134062,
+    "trial_elapsed_s": 1.2921,
+    "worker_pids_persisted": null
+  },
+  "profile_before_nw2_1ep": {
+    "aggregate_rss_mib": 1900.7,
+    "all_bottlenecks": [
+      "mixed",
+      "transfer_bound",
+      "worker_startup_bound"
+    ],
+    "amortized_throughput": 4426.1,
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 1.0,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 7.8014,
+    "first_batch_ms": 4.682,
+    "full_epoch": true,
+    "median_batch_ms": 1.027,
+    "mode": "loader",
+    "p95_batch_ms": 1.853,
+    "parent_peak_rss_mib": 721.86,
+    "primary_bottleneck": "mixed",
+    "primary_confidence": "medium",
+    "recommendations": [
+      "evaluate_persistent_workers",
+      "evaluate_fewer_workers",
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer"
+    ],
+    "scope": "loader",
+    "stages": null,
+    "startup_fraction": 0.8296483459100608,
+    "sustained_throughput": 27500.88,
+    "total_batches": 1075,
+    "total_samples": 34369,
+    "transfer_fraction": 0.5822324811167797,
+    "trial_elapsed_s": 7.7651,
+    "worker_pids_persisted": null
+  },
+  "profile_comparison_before_after": {
+    "after_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "after_primary_bottleneck": "transfer_bound",
+    "aggregate_rss_delta_bytes": -1222721536,
+    "amortized_throughput_delta_percent": 500.9869869095299,
+    "before_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "before_primary_bottleneck": "mixed",
+    "bottleneck_changed": true,
+    "comparable": true,
+    "first_batch_latency_delta_percent": -50.51363633145593,
+    "incompatibility_reasons": [],
+    "median_batch_latency_delta_percent": 9.552775297143675,
+    "mode": "loader",
+    "note": "Descriptive single-profile comparison only; not a statistically confirmed improvement. Use apdo.optimize() paired validation or repeated alternating runs to confirm gains.",
+    "p95_batch_latency_delta_percent": -13.34694898400301,
+    "parent_peak_rss_delta_bytes": 13381632,
+    "scope": "loader",
+    "statistically_validated": false,
+    "sustained_throughput_delta_percent": -2.78497901559487,
+    "trial_duration_delta_percent": -83.36070461122087,
+    "trial_duration_delta_s": -6.47302039997885
+  },
+  "profile_comparison_persistent": {
+    "after_config": {
+      "num_workers": 2,
+      "persistent_workers": true,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "after_primary_bottleneck": "transfer_bound",
+    "aggregate_rss_delta_bytes": null,
+    "amortized_throughput_delta_percent": null,
+    "before_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "before_primary_bottleneck": "transfer_bound",
+    "bottleneck_changed": false,
+    "comparable": false,
+    "first_batch_latency_delta_percent": null,
+    "incompatibility_reasons": [
+      "total_batches mismatch: before=2150, after=2148",
+      "total_samples mismatch: before=68738, after=68736"
+    ],
+    "median_batch_latency_delta_percent": null,
+    "mode": "loader",
+    "note": "Profiles are not directly comparable because their mode, device, or workload volume differed. Re-profile equivalent workloads before comparing.",
+    "p95_batch_latency_delta_percent": null,
+    "parent_peak_rss_delta_bytes": null,
+    "scope": "loader",
+    "statistically_validated": false,
+    "sustained_throughput_delta_percent": null,
+    "trial_duration_delta_percent": null,
+    "trial_duration_delta_s": null
+  },
+  "profile_nw2_2ep_nonpersistent": {
+    "aggregate_rss_mib": 3079.22,
+    "all_bottlenecks": [
+      "transfer_bound",
+      "worker_startup_bound"
+    ],
+    "amortized_throughput": 4363.02,
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 1.0,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 15.7639,
+    "first_batch_ms": 4.342,
+    "full_epoch": true,
+    "median_batch_ms": 1.317,
+    "mode": "loader",
+    "p95_batch_ms": 1.92,
+    "parent_peak_rss_mib": 724.79,
+    "primary_bottleneck": "transfer_bound",
+    "primary_confidence": "high",
+    "recommendations": [
+      "evaluate_persistent_workers",
+      "evaluate_fewer_workers",
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer"
+    ],
+    "scope": "loader",
+    "stages": null,
+    "startup_fraction": 0.8084850585876672,
+    "sustained_throughput": 23805.4,
+    "total_batches": 2150,
+    "total_samples": 68738,
+    "transfer_fraction": 0.6889252950049269,
+    "trial_elapsed_s": 15.7547,
+    "worker_pids_persisted": false
+  },
+  "profile_nw2_2ep_persistent": {
+    "aggregate_rss_mib": 1904.46,
+    "all_bottlenecks": [
+      "transfer_bound",
+      "worker_startup_bound"
+    ],
+    "amortized_throughput": 7282.22,
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": true,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "coverage_ratio": 1.0,
+    "data_wait_fraction": null,
+    "device": "cuda:0",
+    "duration_s": 9.4485,
+    "first_batch_ms": 4.154,
+    "full_epoch": true,
+    "median_batch_ms": 1.312,
+    "mode": "loader",
+    "p95_batch_ms": 2.029,
+    "parent_peak_rss_mib": 726.11,
+    "primary_bottleneck": "transfer_bound",
+    "primary_confidence": "high",
+    "recommendations": [
+      "evaluate_fewer_workers",
+      "evaluate_pin_memory",
+      "investigate_host_to_device_transfer"
+    ],
+    "scope": "loader",
+    "stages": null,
+    "startup_fraction": 0.6748454827323644,
+    "sustained_throughput": 22686.05,
+    "total_batches": 2148,
+    "total_samples": 68736,
+    "transfer_fraction": 0.6831359710175673,
+    "trial_elapsed_s": 9.4389,
+    "worker_pids_persisted": true
+  },
+  "project": "Project C - thuml/Time-Series-Library (ETTm1, DLinear)",
+  "repository": "https://github.com/thuml/Time-Series-Library"
+}
