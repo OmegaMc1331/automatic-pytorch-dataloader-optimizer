@@ -113,6 +113,39 @@ def main() -> int:
     if efficient_result.workload_diagnostic is None:
         raise RuntimeError("efficient optimization missing workload_diagnostic")
 
+    profile_result = apdo.profile(
+        dataset,
+        batch_size=32,
+        device="cpu",
+        max_batches=8,
+        warmup_batches=1,
+    )
+    prediction_result = apdo.predict_configurations(
+        profile_result,
+        max_workers=min(2, cpu_count),
+        knowledge_policy="off",
+    )
+    if not prediction_result.is_predicted or not prediction_result.rankings:
+        raise RuntimeError("predict_configurations returned invalid PredictionResult")
+
+    predictive_result = apdo.optimize(
+        dataset,
+        batch_size=32,
+        device="cpu",
+        max_batches=8,
+        rounds=2,
+        validation_rounds=8,
+        warmup_runs=1,
+        max_workers=min(2, cpu_count),
+        seed=42,
+        search_strategy="predictive",
+        knowledge_policy="off",
+        cache_policy="off",
+        planned_epochs=10,
+    )
+    if predictive_result.prediction is None:
+        raise RuntimeError("predictive optimization missing prediction metadata")
+
     summary: dict[str, Any] = {
         "status": "passed",
         "apdo_version": apdo.__version__,
@@ -138,6 +171,13 @@ def main() -> int:
                 if efficient_result.search_trace is not None
                 else 0
             ),
+        },
+        "predictive": {
+            "profile_bottleneck": profile_result.bottlenecks.primary_class,
+            "prediction_model": prediction_result.model_name,
+            "prediction_rankings": len(prediction_result.rankings),
+            "validation_status": predictive_result.validation.status,
+            "adoption_decision": predictive_result.adoption_decision,
         },
     }
     (output_dir / "qualification.json").write_text(
