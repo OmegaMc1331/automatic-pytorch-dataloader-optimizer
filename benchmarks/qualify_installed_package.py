@@ -118,14 +118,13 @@ def main() -> int:
         batch_size=32,
         device="cpu",
         max_batches=8,
-        warmup_batches=1,
     )
     prediction_result = apdo.predict_configurations(
         profile_result,
+        knowledge_directory=output_dir / "empty-knowledge",
         max_workers=min(2, cpu_count),
-        knowledge_policy="off",
     )
-    if not prediction_result.is_predicted or not prediction_result.rankings:
+    if not prediction_result.is_predicted or not prediction_result.candidates:
         raise RuntimeError("predict_configurations returned invalid PredictionResult")
 
     predictive_result = apdo.optimize(
@@ -173,9 +172,9 @@ def main() -> int:
             ),
         },
         "predictive": {
-            "profile_bottleneck": profile_result.bottlenecks.primary_class,
-            "prediction_model": prediction_result.model_name,
-            "prediction_rankings": len(prediction_result.rankings),
+            "profile_bottleneck": profile_result.bottlenecks.primary.classification,
+            "prediction_model": prediction_result.effective_model_kind,
+            "prediction_candidates": len(prediction_result.candidates),
             "validation_status": predictive_result.validation.status,
             "adoption_decision": predictive_result.adoption_decision,
         },
