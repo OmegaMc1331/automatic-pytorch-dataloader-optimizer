@@ -1,5 +1,26 @@
 # APDO Migration Guide
 
+## 0. v1.2.0 to v1.3.0
+
+`v1.3.0` is a backward-compatible minor release introducing the opt-in Predictive
+Configuration Engine (`src/apdo/predictive/`).
+
+- **Zero breaking changes**: Existing `v1.0–v1.2` call sites, defaults
+  (`search_strategy="grid"`, `knowledge_policy="off"` for non-predictive runs),
+  Optimization JSON Schema `5`, Profiler Schema `1.0`, Benchmark Protocol `6.0`,
+  Distributed Protocol `1.5`, and Integration Protocol `2` remain unchanged.
+- **Opt-in `v1.3.0` capabilities**:
+  - Pass `search_strategy="predictive"` to `apdo.optimize(...)` (or `--search-strategy predictive`
+    in the CLI) to prioritize candidates from baseline fingerprints and optional local
+    history (`~/.apdo/knowledge`) with online re-ranking and safe fallback before
+    independent statistical validation.
+  - Use `apdo.predict_configurations(profile_result)` or `apdo predict` to inspect
+    predicted rankings and uncertainty without executing a full search.
+  - Manage local historical observations with `apdo.KnowledgeStore` or
+    `apdo knowledge {inspect,list,export,import,clear}`.
+  - Control local persistence explicitly with `knowledge_policy="off"|"read"|"write"|"read_write"`
+    and `knowledge_directory=...`.
+
 ## A. v1.0.1 to v1.1.0
 
 `v1.1.0` is a backward-compatible minor release focused on search efficiency,

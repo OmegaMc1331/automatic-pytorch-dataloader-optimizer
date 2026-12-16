@@ -199,6 +199,7 @@ class OptimizationResult:
     workload_diagnostic: dict[str, Any] | None = None
     lifecycle_projection: dict[str, Any] | None = None
     early_stop: dict[str, Any] | None = None
+    prediction: dict[str, Any] | None = None
     version: str = __version__
 
     @property
@@ -340,6 +341,36 @@ class OptimizationResult:
         )
         if self.search_trace is not None:
             lines.extend(["", "Search", f"  {self.search_trace.summary()}"])
+        if self.prediction is not None:
+            pred = self.prediction
+            unc = pred.get("uncertainty") or {}
+            lines.extend(
+                [
+                    "",
+                    "Predictive ranking (predicted, not measured)",
+                    f"  model: {pred.get('effective_model_kind', 'heuristic')} "
+                    f"(requested: {pred.get('requested_model_kind', 'hybrid')}); "
+                    f"uncertainty: {unc.get('level', 'unknown')}",
+                    f"  history used: {unc.get('compatible_records', 0)} records / "
+                    f"{unc.get('compatible_workloads', 0)} workloads; "
+                    f"fallback triggered: {'yes' if pred.get('fallback_triggered') else 'no'}",
+                ]
+            )
+            if pred.get("fallback_reasons"):
+                lines.append(
+                    f"  fallback reasons: {'; '.join(str(r) for r in pred['fallback_reasons'])}"
+                )
+            top_preds = pred.get("top_predicted_candidates") or ()
+            for item in top_preds[:3]:
+                cfg_d = item.get("config") or {}
+                cfg_txt = (
+                    f"nw={cfg_d.get('num_workers')}, pin={cfg_d.get('pin_memory')}, "
+                    f"pf={cfg_d.get('prefetch_factor')}, pw={cfg_d.get('persistent_workers')}"
+                )
+                lines.append(
+                    f"  predicted #{item.get('rank')}: {cfg_txt} -> "
+                    f"{float(item.get('predicted_relative_throughput', 1.0)):.2f}x (predicted)"
+                )
         if self.budget:
             lines.extend(
                 [
@@ -632,6 +663,7 @@ class OptimizationResult:
             "workload_diagnostic": self.workload_diagnostic,
             "lifecycle_projection": self.lifecycle_projection,
             "early_stop": self.early_stop,
+            "prediction": self.prediction,
             "cache": self.cache,
             "integration": self.integration,
             "distributed": self.distributed,
@@ -1030,6 +1062,7 @@ class OptimizationResult:
         distributed_html = self._distributed_html()
         validation_html = self._validation_html()
         search_html = self._search_html()
+        prediction_html = self._prediction_html()
         budget_html = self._budget_html()
         profitability_html = self._profitability_html()
         cache_html = self._cache_html()
@@ -1071,6 +1104,8 @@ mode {escape(self.settings.benchmark_mode)} &middot;
 {distributed_html}
 
 {search_html}
+
+{prediction_html}
 
 {budget_html}
 
@@ -1142,6 +1177,15 @@ requires no network access. Throughput is {escape(throughput_label)} in
 
     def _method(self) -> dict[str, str]:
         method = dict(METHOD)
+        if self.prediction is not None:
+            method["predictive_search"] = (
+                "Predictive search ranks candidate configurations from the baseline workload "
+                "fingerprint and optional local historical benchmark records, measures only "
+                "prioritized candidates within the reserved budget, updates rankings online, "
+                "falls back when predictions contradict live measurements or uncertainty is high, "
+                "and submits only actually measured candidates to independent statistical "
+                "validation. Predictions are never treated as measured results."
+            )
         if self.distributed is not None:
             method["distributed_scope"] = (
                 "Rank zero owns the trial schedule, seed domains, budget decisions, and final "
@@ -1164,6 +1208,13 @@ requires no network access. Throughput is {escape(throughput_label)} in
 
     def _limitations(self) -> list[str]:
         limitations = list(LIMITATIONS)
+        if self.prediction is not None:
+            limitations.append(
+                "Predictive rankings estimate candidate relative throughput from baseline "
+                "features and optional local historical records. Matching fingerprints do not "
+                "guarantee equivalent runtime performance, and unmeasured candidates have no "
+                "empirical guarantee."
+            )
         if self.distributed is not None:
             limitations.extend(
                 [
@@ -1243,6 +1294,86 @@ verified per rank; strict confirmation requires fingerprints on every rank.</p>
         return (
             "<p><strong>No validated gain.</strong> The initial configuration is retained. "
             f"{escape(validation.reason)}</p>"
+        )
+
+    def _prediction_html(self) -> str:
+        if self.prediction is None:
+            return ""
+        escape = html.escape
+        pred = self.prediction
+        unc = pred.get("uncertainty") or {}
+        overhead_ms = (
+            float(pred.get("feature_extraction_cost_s") or 0.0)
+            + float(pred.get("model_fit_cost_s") or 0.0)
+            + float(pred.get("inference_cost_s") or 0.0)
+        ) * 1000.0
+        kv_rows = [
+            ("Effective model", str(pred.get("effective_model_kind", "heuristic"))),
+            ("Requested model", str(pred.get("requested_model_kind", "hybrid"))),
+            ("Uncertainty level", str(unc.get("level", "unknown"))),
+            (
+                "Historical evidence",
+                f"{unc.get('compatible_records', 0)} records across "
+                f"{unc.get('compatible_workloads', 0)} workloads",
+            ),
+            ("Fallback triggered", "yes" if pred.get("fallback_triggered") else "no"),
+            (
+                "Fallback reasons",
+                "; ".join(str(r) for r in (pred.get("fallback_reasons") or ())) or "none",
+            ),
+            ("Online update applied", "yes" if pred.get("online_update_applied") else "no"),
+            ("Prediction overhead", f"{overhead_ms:.2f} ms"),
+            (
+                "Measured vs predicted",
+                f"{pred.get('measured_candidates_count', 0)} measured candidates; "
+                "all recommendations come from actual measurements and independent validation",
+            ),
+        ]
+        kv_html = "\n".join(
+            f"<tr><th>{escape(k)}</th><td>{escape(v)}</td></tr>" for k, v in kv_rows
+        )
+        cand_rows = []
+        for item in (pred.get("top_predicted_candidates") or ())[:6]:
+            cfg_d = item.get("config") or {}
+            cfg_txt = (
+                f"num_workers={cfg_d.get('num_workers')}, pin_memory={cfg_d.get('pin_memory')}, "
+                f"prefetch_factor={cfg_d.get('prefetch_factor')}, "
+                f"persistent_workers={cfg_d.get('persistent_workers')}"
+            )
+            rel = float(item.get("predicted_relative_throughput", 1.0))
+            low = item.get("predicted_relative_throughput_low")
+            high = item.get("predicted_relative_throughput_high")
+            band = (
+                f"{float(low):.2f}x - {float(high):.2f}x"
+                if low is not None and high is not None
+                else "n/a"
+            )
+            est_c = item.get("estimated_trial_cost_s")
+            cost_txt = f"{float(est_c):.2f} s" if est_c is not None else "n/a"
+            cand_rows.append(
+                f"<tr><td>#{escape(str(item.get('rank')))}</td>"
+                f"<td><code>{escape(cfg_txt)}</code></td>"
+                f"<td>{rel:.2f}x (predicted)</td>"
+                f"<td>{escape(band)}</td>"
+                f"<td>{escape(cost_txt)}</td>"
+                f"<td>{escape(str(item.get('resource_pressure_risk', 'low')))}</td></tr>"
+            )
+        cand_table = ""
+        if cand_rows:
+            cand_table = (
+                '<div class="table-wrap"><table><thead><tr>'
+                "<th>Predicted rank</th><th>Configuration</th>"
+                "<th>Predicted relative throughput</th><th>Empirical error band</th>"
+                "<th>Est. trial cost</th><th>RAM risk</th>"
+                f"</tr></thead><tbody>{''.join(cand_rows)}</tbody></table></div>"
+            )
+        return (
+            "<section><h2>Predictive search (predicted vs measured)</h2>"
+            f'<div class="table-wrap"><table class="kv"><tbody>{kv_html}</tbody></table></div>'
+            f"{cand_table}"
+            '<p class="muted">Values in this section are model predictions used to prioritize '
+            "search order only; they are never treated as measured benchmark results or used to "
+            "bypass independent validation.</p></section>"
         )
 
     def _search_html(self) -> str:

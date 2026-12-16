@@ -21,8 +21,9 @@ def test_stability_and_comparability_apis_are_exported() -> None:
     assert apdo.TIMING_PROFILES == ("standard", "detailed")
     assert apdo.SELECTION_METRICS == ("sustained", "amortized")
     assert apdo.COMPARABILITY_POLICIES == ("off", "warn", "strict")
-    assert apdo.SEARCH_STRATEGIES == ("grid", "adaptive", "efficient")
+    assert apdo.SEARCH_STRATEGIES == ("grid", "adaptive", "efficient", "predictive")
     assert apdo.CACHE_POLICIES == ("off", "hint", "revalidate")
+    assert apdo.KNOWLEDGE_POLICIES == ("off", "read", "write", "read_write")
     assert apdo.BudgetController is not None
     assert apdo.BudgetExhausted is not None
     assert apdo.ConfigCache is not None

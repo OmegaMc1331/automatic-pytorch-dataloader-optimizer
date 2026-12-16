@@ -90,15 +90,25 @@ apdo benchmark \
   --html report.html
 ```
 
-Standalone profiling and before/after comparison (`v1.2.0`):
+Standalone profiling and before/after comparison (`v1.2.0`), plus opt-in predictive optimization (`v1.3.0`):
 
 ```python
-from apdo import compare_profiles, optimize, profile
+from apdo import compare_profiles, optimize, predict_configurations, profile
 
 before = profile(dataloader=original_loader, device="auto", max_batches=100)
 print(before.summary())
 
-opt = optimize(dataloader=original_loader, device="auto", search_strategy="efficient")
+# Inspect predicted rankings without running a full search (predicted, not measured)
+print(predict_configurations(before, max_workers=4, planned_epochs=50).summary())
+
+# Run opt-in predictive search (still requires independent statistical validation)
+opt = optimize(
+    dataloader=original_loader,
+    device="auto",
+    search_strategy="predictive",
+    recommendation_policy="profitable",
+    planned_epochs=50,
+)
 after = profile(dataloader=opt.build_dataloader(), device="auto", max_batches=100)
 print(compare_profiles(before, after).summary())
 ```
@@ -125,7 +135,7 @@ Published `num_workers` rules of thumb frequently degrade performance across mac
 - **Two benchmark modes**: Loader-only mode (`mode="loader"`) and explicit end-to-end training mode (`mode="training"` with a user-supplied `training_step_factory`).
 - **Lifecycle-aware metrics**: Separates loader construction, iterator init, first-batch startup, steady-state (`selection_metric="sustained"`), full-trial wall (`selection_metric="amortized"`), worker shutdown, and cleanup.
 - **Independent statistical validation**: Never treats search scores as proof; runs fresh balanced paired rounds (minimum `8` valid pairs, paired bootstrap 95% CI, exact one-sided paired sign test at `alpha = 0.05`) and falls back to the initial configuration on `inconclusive`, `regression`, or `not_possible`.
-- **Search, budgets, cache, and economics**: Grid (default), adaptive, and `v1.1.0` `efficient` search (baseline diagnostics, conservative multi-worker pruning, dynamic worker-tier validation budget reservation, and training-aware compute-bound early stopping), opt-in local JSON cache (`off`, `hint`, `revalidate`), full-epoch lifecycle projections, and profitability-aware recommendations (`recommendation_policy="performance"` default or `"profitable"`).
+- **Search, budgets, cache, and economics**: Grid (default), adaptive, `v1.1.0` `efficient` search (baseline diagnostics, conservative multi-worker pruning, dynamic validation budget reservation, compute-bound early stopping), and `v1.3.0` opt-in `predictive` search (workload fingerprinting, optional local knowledge store, hybrid heuristic + Ridge ranking, online re-ranking, and uncertainty/contradiction-gated fallback), opt-in local JSON cache (`off`, `hint`, `revalidate`), full-epoch lifecycle projections, and profitability-aware recommendations (`recommendation_policy="performance"` default or `"profitable"`).
 - **Stability analysis**: `evaluate_stability` and `apdo stability` measure recommendation agreement across independent seeds while separating confirmed gains from fallbacks.
 - **Standalone DataLoader Profiler & Bottleneck Analyzer (`v1.2.0`)**: `apdo.profile()` and `apdo profile` diagnose bottlenecks across 12 conservative classes (`compute_bound`, `data_loading_bound`, `worker_startup_bound`, `transfer_bound`, `storage_bound`, `decode_bound`, `transform_bound`, `collate_bound`, `memory_constrained`, `latency_instability`, `mixed`, `unknown`) with explicit `unobserved_phases`, spawn-safe opt-in stage wrappers (`instrument_dataset`, `instrument_transform`, `instrument_collate`), bounded latency/timeline storage, parent + owned worker RSS/PSS and non-destructive CUDA memory snapshots, explainable recommendations, `compare_profiles()`, offline interactive HTML dashboards, and Perfetto/Chrome Trace Event export.
 - **Self-contained reports**: Schema-v5 JSON (optimization), schema-1.0 JSON (profiling), Chrome/Perfetto traces, and offline HTML reports with zero remote assets.
@@ -153,6 +163,13 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 | [`huggingface/accelerate`](https://github.com/huggingface/accelerate) (`nlp_example.py`, MRPC `bert-base-cased`, 2 ep) | `nw=0` -> `nw=0` (retained) | `inconclusive` (`823.7 s`) | `98.13 s` *(compute-bound, 95–97% GPU util; manual `nw=2` regressed to `195.5 s`)* | `INCONCLUSIVE` (`net -823.7 s`) |
 | [`Lightning-AI/pytorch-lightning`](https://github.com/Lightning-AI/pytorch-lightning) (`backbone_image_classifier`, MNIST, 2 ep) | `nw=0` -> `nw=0` (retained) | `inconclusive` (`762.2 s`) | `35.59 s` *(while `sustained` confirmed `nw=2`, which regressed `Trainer.fit` to `53.93 s`)* | `INCONCLUSIVE` (`net -762.2 s`) |
 | [`kuangliu/pytorch-cifar`](https://github.com/kuangliu/pytorch-cifar) (`CIFAR-10`, `ResNet18`, 3 ep) | `nw=2` -> `nw=0` | `confirmed` (`793.2 s`, loader-only `max_batches=64`) | `188.05 s -> 356.14 s` (med `182.12 -> 190.04 s`, GPU util dropped `95% -> 57–72%`) | `REGRESSION` (capped loader-only `amortized` missed full-epoch GPU overlap) |
+
+### v1.3.0 Predictive Configuration Engine Qualification (`docs/V1.3.0_DELIVERY.md`)
+
+- **Controlled held-out search comparison (6 workloads, CPU + RTX 4060 CUDA)**: `search_strategy="predictive"` reduced median total optimization time by **`-33.27%`** vs `efficient` (median search phase `-52.30%`, total vs `grid` `-65.16%`), including `-69.00%` (`83.81 s` vs `270.35 s`, `0.0%` regret, `+209.7%` confirmed `8/8`) on `cuda_data_bound`.
+- **Leakage-free LOWFO model evaluation (8 loader families)**: `hybrid` achieved the lowest `log_mae` (`0.4628` vs `0.6086` heuristic / `0.8761` Ridge / `1.0379` GBDT), highest Top-1 recall (`50.0%`), and highest pairwise accuracy (`66.9%` vs `50.4%` random control), with `75.0%` within-5% Top-3 regret (`87.5%` Top-3 recall for heuristic; `>= 90%` experimental Top-3 recall target noted as partial due to uninstrumented single-file disk contention).
+- **Four real-world external ML projects (zero external leakage, RTX 4060)**: `-74.8%` vs `efficient` on CIFAR-10 ResNet18 (`75.56 s` vs `299.97 s` with live contradiction-triggered fallback), `-73.9%` on BERT GLUE MRPC (`127.08 s` vs `487.08 s`), `-69.6%` on Lightning MNIST (`63.21 s` vs `207.95 s`), and `+13.8%` on Time-Series-Library DLinear (honest OOD conservative fallback preserving `retained_unprofitable`).
+- **20-run stress suite**: `20/20` passed, `0` lingering child worker processes.
 
 ### v1.2.0 DataLoader Profiler Qualification (`docs/V1.2.0_REAL_WORLD_QUALIFICATION.md`)
 
@@ -188,6 +205,7 @@ Four independent repositories were evaluated with `apdo==1.0.0` from PyPI (`adap
 - Real-World Performance & Economics Report: [`docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md`](docs/adoption/REAL_WORLD_PERFORMANCE_REPORT.md)
 - Post-v1.0 Roadmap: [`docs/adoption/POST_V1_ROADMAP.md`](docs/adoption/POST_V1_ROADMAP.md)
 - API Stability & Migration: [`docs/API_STABILITY.md`](docs/API_STABILITY.md), [`docs/MIGRATION.md`](docs/MIGRATION.md)
+- v1.3.0 Predictive Configuration Engine: [`docs/V1.3.0_DELIVERY.md`](docs/V1.3.0_DELIVERY.md), [`docs/V1.3.0_PREDICTIVE_ARCHITECTURE.md`](docs/V1.3.0_PREDICTIVE_ARCHITECTURE.md), [`docs/V1.3.0_WORKLOAD_FINGERPRINTING.md`](docs/V1.3.0_WORKLOAD_FINGERPRINTING.md), [`docs/V1.3.0_KNOWLEDGE_STORE.md`](docs/V1.3.0_KNOWLEDGE_STORE.md), [`docs/V1.3.0_MODEL_EVALUATION.md`](docs/V1.3.0_MODEL_EVALUATION.md), [`docs/V1.3.0_PREDICTIVE_SEARCH.md`](docs/V1.3.0_PREDICTIVE_SEARCH.md), [`docs/V1.3.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.3.0_REAL_WORLD_QUALIFICATION.md), [`docs/V1.3.0_COMPATIBILITY_AND_SECURITY.md`](docs/V1.3.0_COMPATIBILITY_AND_SECURITY.md)
 - v1.2.0 DataLoader Profiler & Bottleneck Analyzer: [`docs/V1.2.0_DELIVERY.md`](docs/V1.2.0_DELIVERY.md), [`docs/V1.2.0_PROFILER_AUDIT.md`](docs/V1.2.0_PROFILER_AUDIT.md), [`docs/V1.2.0_PROFILER_ARCHITECTURE.md`](docs/V1.2.0_PROFILER_ARCHITECTURE.md), [`docs/V1.2.0_TIMING_MODEL.md`](docs/V1.2.0_TIMING_MODEL.md), [`docs/V1.2.0_BOTTLENECK_ANALYSIS.md`](docs/V1.2.0_BOTTLENECK_ANALYSIS.md), [`docs/V1.2.0_PROFILING_OVERHEAD.md`](docs/V1.2.0_PROFILING_OVERHEAD.md), [`docs/V1.2.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.2.0_REAL_WORLD_QUALIFICATION.md), [`docs/V1.2.0_COMPATIBILITY_AND_SECURITY.md`](docs/V1.2.0_COMPATIBILITY_AND_SECURITY.md)
 - v1.1.1 Reliability & External Qualification: [`docs/V1.1.1_DELIVERY.md`](docs/V1.1.1_DELIVERY.md), [`docs/V1.1.1_ROOT_CAUSE_AUDIT.md`](docs/V1.1.1_ROOT_CAUSE_AUDIT.md), [`docs/V1.1.1_LIFECYCLE_CORRECTNESS.md`](docs/V1.1.1_LIFECYCLE_CORRECTNESS.md), [`docs/V1.1.1_ECONOMIC_RELIABILITY.md`](docs/V1.1.1_ECONOMIC_RELIABILITY.md), [`docs/V1.1.1_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.1_REAL_WORLD_QUALIFICATION.md), [`docs/V1.1.1_COMPATIBILITY_AND_SECURITY.md`](docs/V1.1.1_COMPATIBILITY_AND_SECURITY.md)
 - v1.1.0 Architecture & Real-World Qualification: [`docs/V1.1.0_DELIVERY.md`](docs/V1.1.0_DELIVERY.md), [`docs/V1.1.0_SEARCH_ARCHITECTURE.md`](docs/V1.1.0_SEARCH_ARCHITECTURE.md), [`docs/V1.1.0_BUDGET_CONTROL.md`](docs/V1.1.0_BUDGET_CONTROL.md), [`docs/V1.1.0_LIFECYCLE_MODEL.md`](docs/V1.1.0_LIFECYCLE_MODEL.md), [`docs/V1.1.0_PROFITABILITY_MODEL.md`](docs/V1.1.0_PROFITABILITY_MODEL.md), [`docs/V1.1.0_REAL_WORLD_QUALIFICATION.md`](docs/V1.1.0_REAL_WORLD_QUALIFICATION.md)

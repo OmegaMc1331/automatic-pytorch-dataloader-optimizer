@@ -1,0 +1,207 @@
+{
+  "generated_at_utc": "2026-12-16T15:33:10.617077+00:00",
+  "total_records": 193,
+  "generated_families": [
+    {
+      "family": "in_memory_fast",
+      "campaign_id": "gen-inmem",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "amortized",
+      "records_collected": 10,
+      "duration_s": 182.143,
+      "fastest_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      }
+    },
+    {
+      "family": "startup_dominated",
+      "campaign_id": "gen-startup",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "amortized",
+      "records_collected": 10,
+      "duration_s": 186.13,
+      "fastest_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      }
+    },
+    {
+      "family": "cpu_transforms_medium",
+      "campaign_id": "gen-cpumed",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "sustained",
+      "records_collected": 10,
+      "duration_s": 159.657,
+      "fastest_config": {
+        "num_workers": 4,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      }
+    },
+    {
+      "family": "cpu_transforms_heavy",
+      "campaign_id": "gen-cpuheavy",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "sustained",
+      "records_collected": 10,
+      "duration_s": 149.585,
+      "fastest_config": {
+        "num_workers": 4,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      }
+    },
+    {
+      "family": "image_decode_png",
+      "campaign_id": "gen-imgdec",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "sustained",
+      "records_collected": 10,
+      "duration_s": 284.033,
+      "fastest_config": {
+        "num_workers": 4,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": false
+      }
+    },
+    {
+      "family": "storage_disk_random",
+      "campaign_id": "gen-disk",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "sustained",
+      "records_collected": 10,
+      "duration_s": 148.217,
+      "fastest_config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": true
+      }
+    },
+    {
+      "family": "variable_latency_jitter",
+      "campaign_id": "gen-varlat",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "sustained",
+      "records_collected": 10,
+      "duration_s": 131.528,
+      "fastest_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": true
+      }
+    },
+    {
+      "family": "long_epoch_sustained",
+      "campaign_id": "gen-longep",
+      "mode": "loader",
+      "device": "cpu",
+      "selection_metric": "amortized",
+      "records_collected": 10,
+      "duration_s": 188.26,
+      "fastest_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      }
+    },
+    {
+      "family": "cuda_compute_bound",
+      "campaign_id": "gen-cudacomp",
+      "mode": "training",
+      "device": "cuda",
+      "selection_metric": "sustained",
+      "records_collected": 3,
+      "duration_s": 293.915,
+      "fastest_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      }
+    },
+    {
+      "family": "cuda_data_bound",
+      "campaign_id": "gen-cudadata",
+      "mode": "training",
+      "device": "cuda",
+      "selection_metric": "sustained",
+      "records_collected": 3,
+      "duration_s": 300.974,
+      "fastest_config": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      }
+    }
+  ],
+  "historical_records_ingested": 107,
+  "historical_sources": [
+    "benchmarks\\evidence-v1.1.0\\budget\\adaptive_budget_20s.json",
+    "benchmarks\\evidence-v1.1.0\\budget\\adaptive_budget_45s.json",
+    "benchmarks\\evidence-v1.1.0\\budget\\efficient_budget_20s.json",
+    "benchmarks\\evidence-v1.1.0\\budget\\efficient_budget_45s.json",
+    "benchmarks\\evidence-v1.1.0\\candidate-pruning\\cpu_heavy_efficient.json",
+    "benchmarks\\evidence-v1.1.0\\candidate-pruning\\nw0_dominant_adaptive.json",
+    "benchmarks\\evidence-v1.1.0\\candidate-pruning\\nw0_dominant_efficient.json",
+    "benchmarks\\evidence-v1.1.0\\candidate-pruning\\nw0_dominant_grid.json",
+    "benchmarks\\evidence-v1.1.0\\compute-bound\\compute_bound_adaptive.json",
+    "benchmarks\\evidence-v1.1.0\\compute-bound\\compute_bound_efficient.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_a_cv\\apdo_efficient_capped64.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_b_nlp\\apdo_efficient_training_earlystop.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_c_timeseries\\apdo_efficient_amortized_budget120s.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_c_timeseries\\apdo_efficient_amortized_unbudgeted.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_c_timeseries\\apdo_efficient_profitable_15ep_fullepoch.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_c_timeseries\\apdo_efficient_profitable_3ep_fullepoch.json",
+    "benchmarks\\evidence-v1.1.0\\external-projects\\project_d_lightning\\apdo_efficient_profitable.json",
+    "benchmarks\\evidence-v1.1.1\\budget\\controlled_budget_60s.json",
+    "benchmarks\\evidence-v1.1.1\\economics\\controlled_profitable_adoption.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_a_cv\\apdo_capped64_profitable.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_a_cv\\apdo_training_factory.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_b_nlp\\apdo_real_mrpc_training.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_c_timeseries\\apdo_budget_120s.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_c_timeseries\\apdo_budget_180s.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_c_timeseries\\apdo_budget_300s.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_c_timeseries\\apdo_budget_60s.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_c_timeseries\\apdo_efficient_profitable_25ep.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_c_timeseries\\apdo_efficient_profitable_3ep.json",
+    "benchmarks\\evidence-v1.1.1\\external-projects\\project_d_lightning\\apdo_efficient_profitable.json",
+    "benchmarks\\evidence-v1.1.1\\representativeness\\controlled_capped_profitable.json"
+  ],
+  "store_summary": {
+    "directory": "C:\\Users\\aurel\\AppData\\Local\\Temp\\apdo-v130-qual\\corpus_store",
+    "schema_version": "1.0",
+    "total_records": 193,
+    "succeeded_records": 86,
+    "failed_records": 107,
+    "rejected_records": 0,
+    "distinct_workloads": 29,
+    "distinct_environments": 4,
+    "distinct_families": 24,
+    "protocol_versions": [
+      "6.0"
+    ],
+    "corrupted_lines": 0,
+    "incompatible_lines": 0,
+    "size_bytes": 730974,
+    "max_records": 5000
+  }
+}

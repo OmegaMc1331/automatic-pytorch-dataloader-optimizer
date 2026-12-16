@@ -452,11 +452,19 @@ def _status(
         return "finalist"
     if fastest_config is not None and measurement.config == fastest_config:
         return "finalist"
-    if strategy in {"adaptive", "efficient"} and stage_name == "screening":
+    if strategy in {"adaptive", "efficient", "predictive"} and stage_name in {
+        "screening",
+        "predictive_baseline",
+        "predictive_probe",
+    }:
         return "not_promoted"
     if cache_config is not None and measurement.config == cache_config:
         return "promoted"
-    if strategy in {"adaptive", "efficient"} and stage_name == "flag_sweep":
+    if strategy in {"adaptive", "efficient", "predictive"} and stage_name in {
+        "flag_sweep",
+        "predictive_refinement",
+        "predictive_fallback",
+    }:
         return "promoted"
     if measurement.budget_limited:
         return "screened"

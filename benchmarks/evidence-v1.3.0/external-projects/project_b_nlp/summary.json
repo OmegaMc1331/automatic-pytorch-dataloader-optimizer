@@ -1,0 +1,229 @@
+{
+  "apdo_version": "1.2.0",
+  "commit": "b68a944facaa1462d92ec05b88e9f9215dc0628d",
+  "dataset": "nyu-mll/glue mrpc train.parquet (3,668 sentence pairs)",
+  "dataset_sha256": "61fd41301e0e244b0420c4350a170c8e7cf64740335fc875a4af2d79af0df0af",
+  "device": "cuda",
+  "efficient": {
+    "adoption_decision": "retained_baseline_selected",
+    "baseline_retained": true,
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "duration_s": 487.0777,
+    "early_stop": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "measured_candidates": 16,
+    "p_value": null,
+    "prediction": null,
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 5.481086500018137,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -487.0776895000017,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -487.0776895000017,
+      "optimistic_net_savings_s": -487.0776895000017,
+      "optimization_cost_s": 487.0776895000017,
+      "optimized_epoch_s": 5.481086500018137,
+      "optimized_future_duration_s": null,
+      "planned_epochs": null,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "end_to_end_training",
+      "status": "not_profitable",
+      "validation_status": "not_needed"
+    },
+    "search_selected_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "strategy": "efficient",
+    "total_trials": 32,
+    "valid_pairs": 0,
+    "validation_status": "not_needed",
+    "wall_s": 487.0799
+  },
+  "independent_full_epoch_pairs": [
+    {
+      "nw0_retained": {
+        "duration_s": 37.8315,
+        "num_workers": 0,
+        "samples": 3668,
+        "seed": 6000,
+        "steps": 230
+      },
+      "nw2_control": {
+        "duration_s": 52.8587,
+        "num_workers": 2,
+        "samples": 3668,
+        "seed": 6000,
+        "steps": 230
+      },
+      "pair": 1
+    },
+    {
+      "nw0_retained": {
+        "duration_s": 40.5921,
+        "num_workers": 0,
+        "samples": 3668,
+        "seed": 6001,
+        "steps": 230
+      },
+      "nw2_control": {
+        "duration_s": 53.5255,
+        "num_workers": 2,
+        "samples": 3668,
+        "seed": 6001,
+        "steps": 230
+      },
+      "pair": 2
+    },
+    {
+      "nw0_retained": {
+        "duration_s": 41.2289,
+        "num_workers": 0,
+        "samples": 3668,
+        "seed": 6002,
+        "steps": 230
+      },
+      "nw2_control": {
+        "duration_s": 55.7637,
+        "num_workers": 2,
+        "samples": 3668,
+        "seed": 6002,
+        "steps": 230
+      },
+      "pair": 3
+    }
+  ],
+  "independent_paired_stats_nw0_vs_nw2": {
+    "baseline_mean_s": 39.8842,
+    "baseline_median_s": 40.5921,
+    "candidate_mean_s": 54.0493,
+    "candidate_median_s": 53.5255,
+    "mean_paired_diff_s": -14.1651,
+    "median_paired_diff_s": -14.5348,
+    "median_relative_speedup_percent": -26.06,
+    "pair_count": 3
+  },
+  "license": "Apache-2.0",
+  "predict_from_profile_top1": {
+    "config": {
+      "num_workers": 2,
+      "persistent_workers": true,
+      "pin_memory": true,
+      "prefetch_factor": 2
+    },
+    "estimated_startup_s": 1.54,
+    "estimated_trial_cost_s": 6.133100728857762,
+    "historical_failure_count": 0,
+    "is_predicted": true,
+    "model_source": "heuristic",
+    "predicted_batch_latency_s": 0.13715524758919742,
+    "predicted_relative_throughput": 1.206113531344679,
+    "predicted_relative_throughput_high": null,
+    "predicted_relative_throughput_low": null,
+    "rank": 1,
+    "reasons": [
+      "multi-worker parallelism (2w) offsets per-batch CPU work",
+      "low observed data-wait fraction limits training speedup from workers",
+      "pin_memory accelerates non-trivial CUDA host-to-device transfer",
+      "persistent_workers amortizes worker startup across epochs"
+    ],
+    "resource_pressure_risk": "low",
+    "score": 1.206113531344679
+  },
+  "predictive": {
+    "adoption_decision": "retained_baseline_selected",
+    "baseline_retained": true,
+    "best_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "duration_s": 127.0757,
+    "early_stop": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "measured_candidates": 4,
+    "p_value": null,
+    "prediction": {
+      "effective_model_kind": "heuristic",
+      "fallback_reasons": [
+        "insufficient historical workloads (2 < 3)"
+      ],
+      "fallback_triggered": false,
+      "knowledge_records_loaded": 86,
+      "measured_candidates_count": 4,
+      "online_update_applied": true,
+      "overhead_ms": 0.437,
+      "total_candidates_considered": 18,
+      "uncertainty_level": "high"
+    },
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 5.389239349984564,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -127.07567609997932,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -127.07567609997932,
+      "optimistic_net_savings_s": -127.07567609997932,
+      "optimization_cost_s": 127.07567609997932,
+      "optimized_epoch_s": 5.389239349984564,
+      "optimized_future_duration_s": null,
+      "planned_epochs": null,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "end_to_end_training",
+      "status": "not_profitable",
+      "validation_status": "not_needed"
+    },
+    "search_selected_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "strategy": "predictive",
+    "total_trials": 8,
+    "valid_pairs": 0,
+    "validation_status": "not_needed",
+    "wall_s": 127.0765
+  },
+  "project": "Project B - huggingface/accelerate (Real GLUE MRPC, bert-base-cased)",
+  "repository": "https://github.com/huggingface/accelerate"
+}

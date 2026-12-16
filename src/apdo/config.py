@@ -11,9 +11,10 @@ VALIDATION_POLICIES = ("minimum", "positive")
 TIMING_PROFILES = ("standard", "detailed")
 SELECTION_METRICS = ("sustained", "amortized")
 COMPARABILITY_POLICIES = ("off", "warn", "strict")
-SEARCH_STRATEGIES = ("grid", "adaptive", "efficient")
+SEARCH_STRATEGIES = ("grid", "adaptive", "efficient", "predictive")
 RECOMMENDATION_POLICIES = ("performance", "profitable")
 CACHE_POLICIES = ("off", "hint", "revalidate")
+KNOWLEDGE_POLICIES = ("off", "read", "write", "read_write")
 MAX_BENCHMARK_EPOCHS = 20
 
 
@@ -125,6 +126,8 @@ class BenchmarkSettings:
     experimental_training: bool = False
     recommendation_policy: str = "performance"
     early_stopping: bool = False
+    knowledge_policy: str = "off"
+    predictive_model: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -167,4 +170,6 @@ class BenchmarkSettings:
             "experimental_training": self.experimental_training,
             "recommendation_policy": self.recommendation_policy,
             "early_stopping": self.early_stopping,
+            "knowledge_policy": self.knowledge_policy,
+            "predictive_model": self.predictive_model,
         }

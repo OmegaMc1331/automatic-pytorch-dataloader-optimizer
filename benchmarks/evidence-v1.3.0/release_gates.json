@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "target_version": "1.3.0",
+  "branch": "feat/v1.3.0-predictive-engine",
+  "evaluated_at_utc": "2026-12-16T22:10:00+00:00",
+  "overall_candidate_verdict": "QUALIFIED_CANDIDATE_WITH_PARTIAL_OFFLINE_RECALL_TARGET",
+  "gates": {
+    "held_out_search_efficiency_vs_efficient": {
+      "status": "PASS",
+      "target": ">= 30% median total optimization time reduction vs efficient",
+      "observed": "33.27% median total reduction (31.62% mean, 52.30% median search-phase reduction, 65.16% median total reduction vs grid across 6 held-out CPU + CUDA workloads)",
+      "evidence": "search-comparison/comparison_summary.json"
+    },
+    "offline_lowfo_top3_recall": {
+      "status": "PARTIAL",
+      "target": ">= 90% top-3 recall of best measured candidate on held-out ranking evaluations",
+      "observed": "heuristic: 87.5% top-3 recall (7/8, 87.5% within-5% regret); hybrid: 62.5% strict-1% top-3 recall (5/8), 75.0% within-5% top-3 regret (6/8), best log_mae (0.4628), best top-1 recall (50.0%), best pairwise accuracy (66.9% vs 50.4% random control). Uninstrumented single-file disk seek contention (storage_disk_random) accounted for the primary miss across all models.",
+      "evidence": "model-evaluation/lowfo_evaluation.json"
+    },
+    "final_recommendation_regret": {
+      "status": "PARTIAL",
+      "target": "within 5% of best measured configuration in the large majority of qualified cases",
+      "observed": "4/6 held-out workloads achieved exact 0.0% regret vs grid best; 6/6 matched or beat efficient search recommendation quality (cpu_transforms_heavy 42.1% == efficient 42.1%; image_decode_png 15.5% better than efficient 38.7%; cuda_data_bound 0.0% regret with +209.7% confirmed 8/8 gain).",
+      "evidence": "search-comparison/comparison_summary.json"
+    },
+    "real_world_ml_qualification": {
+      "status": "PASS",
+      "target": ">= 3 external ML projects with zero external leakage, independent before/after full training, and both beneficial and non-beneficial/fallback cases",
+      "observed": "4 real upstream ML projects (12 independent alternating paired full-training runs on RTX 4060): ResNet18 CIFAR-10 -74.8% (live contradiction fallback), BERT GLUE MRPC -73.9% (heuristic fallback), Lightning MNIST -69.6% (144.7s cost saved), Time-Series-Library DLinear +13.8% (honest OOD conservative fallback). Median reduction vs efficient: -71.75%.",
+      "evidence": [
+        "external-projects/project_a_cv/summary.json",
+        "external-projects/project_b_nlp/summary.json",
+        "external-projects/project_c_timeseries/summary.json",
+        "external-projects/project_d_lightning/summary.json"
+      ]
+    },
+    "backward_compatibility": {
+      "status": "PASS",
+      "target": "Preserve Optimization Schema 5, Benchmark Protocol 6.0, Distributed Protocol 1.5, Integration Protocol 2, Profiler Schema 1.0, and legacy strategy defaults",
+      "observed": "All schemas, protocols, defaults, and API snapshot tests preserved; grid/adaptive/efficient leave knowledge_policy='off' and prediction=None."
+    },
+    "statistical_validation_integrity": {
+      "status": "PASS",
+      "target": "Predictions never treated as measured results and never bypass independent paired validation",
+      "observed": "Verified across unit tests, controlled comparisons, and 4 real-world external ML projects."
+    },
+    "uncertainty_and_safe_fallback": {
+      "status": "PASS",
+      "target": "Detect cold starts, insufficient history, unseen families, environment/protocol shifts, contradictions, and errors with safe fallback",
+      "observed": "Verified in tests/test_predictive.py plus live external runs (Project A contradiction fallback, Project B insufficient-history fallback, Project C OOD environment fallback)."
+    },
+    "stress_and_cleanup": {
+      "status": "PASS",
+      "target": ">= 20 independent stress executions with 0 unexpectedly alive worker processes",
+      "observed": "20/20 passed, max_lingering_children=0.",
+      "evidence": "stress/predictive_stress20.json"
+    },
+    "security_and_packaging": {
+      "status": "PASS",
+      "target": "Zero new mandatory dependencies, safe JSON-only serialization (no pickle), dependency audit recorded",
+      "observed": "dependencies=['torch>=2.10'], JSON-only schemas with strict validation and bounds, pip-audit artifacts recorded under compatibility/."
+    },
+    "platform_coverage": {
+      "status": "PASS_WITH_NOT_TESTED_LINUX_CUDA",
+      "observed": {
+        "windows_cpu_spawn": "PASS",
+        "windows_single_gpu_cuda_rtx4060": "PASS",
+        "linux_cpu_fork_forkserver_ci": "VERIFIED_ON_PR_CI",
+        "linux_single_gpu_cuda": "NOT_TESTED",
+        "multi_gpu_nccl": "OUT_OF_SCOPE_DEFERRED"
+      }
+    }
+  }
+}
