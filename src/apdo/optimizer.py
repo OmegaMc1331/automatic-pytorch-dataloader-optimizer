@@ -61,6 +61,18 @@ from apdo.metrics import (
     selection_value,
 )
 from apdo.order import RoundOrder
+from apdo.predictive.engine import (
+    PredictionResult,
+    generate_candidate_space,
+    predict_from_fingerprint,
+    update_rankings_online,
+)
+from apdo.predictive.fingerprint import extract_fingerprint_from_measurement
+from apdo.predictive.models import PREDICTIVE_MODEL_KINDS
+from apdo.predictive.store import (
+    KnowledgeStore,
+    validate_knowledge_policy,
+)
 from apdo.profitability import ProfitabilityEstimate, estimate_profitability
 from apdo.report import OptimizationResult
 from apdo.resources import available_cpu_count, collect_environment
@@ -150,6 +162,9 @@ def optimize(
     progress: Callable[[str], None] | None = None,
     recommendation_policy: str = "performance",
     early_stopping: bool | None = None,
+    knowledge_policy: str | None = None,
+    knowledge_directory: str | Path | None = None,
+    predictive_model: str = "hybrid",
 ) -> OptimizationResult:
     warmup_runs = _positive_int(warmup_runs, "warmup_runs")
     repetitions = _positive_int(repetitions, "repetitions")
@@ -176,8 +191,20 @@ def optimize(
     if early_stopping is not None and not isinstance(early_stopping, bool):
         raise ConfigurationError("early_stopping must be a boolean or None")
     effective_early_stopping = (
-        search_strategy == "efficient" if early_stopping is None else early_stopping
+        search_strategy in {"efficient", "predictive"} if early_stopping is None else early_stopping
     )
+    effective_knowledge_policy = (
+        ("read_write" if search_strategy == "predictive" else "off")
+        if knowledge_policy is None
+        else knowledge_policy
+    )
+    validate_knowledge_policy(effective_knowledge_policy)
+    if knowledge_directory is not None:
+        if not isinstance(knowledge_directory, (str, Path)):
+            raise ConfigurationError("knowledge_directory must be a path-like value or None")
+        knowledge_directory = Path(knowledge_directory)
+    if predictive_model not in PREDICTIVE_MODEL_KINDS:
+        raise ConfigurationError(f"predictive_model must be one of {PREDICTIVE_MODEL_KINDS}")
     if cache_policy not in CACHE_POLICIES:
         raise ConfigurationError(f"cache_policy must be one of {CACHE_POLICIES}")
     if cache_key is not None:
@@ -318,6 +345,8 @@ def optimize(
         cache_key=cache_key,
         recommendation_policy=recommendation_policy,
         early_stopping=effective_early_stopping,
+        knowledge_policy=effective_knowledge_policy,
+        predictive_model=predictive_model if search_strategy == "predictive" else None,
     )
 
     cache = ConfigCache(cache_directory) if cache_policy != "off" else None
@@ -426,7 +455,7 @@ def optimize(
     search_epochs = 1 if mode == "training" else resolved_epochs
     screening_rounds = (
         min(2, effective_rounds)
-        if search_strategy in {"adaptive", "efficient"}
+        if search_strategy in {"adaptive", "efficient", "predictive"}
         else effective_rounds
     )
     if search_strategy == "adaptive":
@@ -441,7 +470,18 @@ def optimize(
             "pruning, and dynamic validation budget reservation; any non-baseline "
             "recommendation still requires fresh independent validation."
         )
+    elif search_strategy == "predictive":
+        warnings.append(
+            "Predictive search uses baseline workload fingerprinting, optional local historical "
+            "observations, online re-ranking, and uncertainty-gated fallback; predictions are "
+            "never treated as measured results and any non-baseline recommendation still "
+            "requires fresh independent validation."
+        )
 
+    knowledge_store = (
+        KnowledgeStore(knowledge_directory) if effective_knowledge_policy != "off" else None
+    )
+    prediction_payload: dict[str, Any] | None = None
     early_stop_decision: EarlyStopDecision | None = None
     diag_elapsed_s = 0.0
     measurements: list[ConfigMeasurement] = []
@@ -567,6 +607,56 @@ def optimize(
         )
         stage_one_successes = [baseline]
         selection = _select_configuration([baseline], selection_metric)
+    elif search_strategy == "predictive" and not direct_revalidation:
+        (
+            baseline,
+            selection,
+            stage_one_successes,
+            prediction_payload,
+            validation_reserved,
+            pred_budget_exhausted,
+        ) = _run_predictive_search(
+            source=source,
+            initial_config=initial_config,
+            environment=environment,
+            settings=settings,
+            plan=plan,
+            resolved_device=resolved_device,
+            resolved_max_workers=resolved_max_workers,
+            cpu_count=cpu_count,
+            max_ram_value=max_ram_value,
+            max_ram_bytes=max_ram_bytes,
+            mode=mode,
+            resolved_epochs=resolved_epochs,
+            search_epochs=search_epochs,
+            screening_rounds=screening_rounds,
+            training_rounds_value=training_rounds_value,
+            max_training_candidates=max_training_candidates,
+            warmup_runs=warmup_runs,
+            validation=validation,
+            validation_rounds_used=validation_rounds_used,
+            selection_metric=selection_metric,
+            timing_profile=timing_profile,
+            comparability_policy=comparability_policy,
+            sample_fingerprint_fn=sample_fingerprint_fn,
+            training_step_factory=training_step_factory,
+            seed=seed,
+            deadline=deadline,
+            budget=budget,
+            stage_total=stage_total,
+            progress=progress,
+            knowledge_store=(
+                knowledge_store if effective_knowledge_policy in {"read", "read_write"} else None
+            ),
+            predictive_model=predictive_model,
+            cached_config=cached_config,
+            measurements=measurements,
+            orders=orders,
+            search_stages=search_stages,
+            pruned_candidates=pruned_candidates,
+            warnings=warnings,
+        )
+        budget_exhausted = budget_exhausted or pred_budget_exhausted
     else:
         efficient_remaining_stage_one: list[LoaderConfig] = []
         if search_strategy == "efficient" and not direct_revalidation:
@@ -1354,8 +1444,17 @@ def optimize(
 
     stage_planned_rounds = []
     for name, _ in search_stages:
-        if name in {"screening", "screening_extended"}:
-            stage_planned_rounds.append(screening_rounds)
+        if name in {
+            "screening",
+            "screening_extended",
+            "predictive_baseline",
+            "predictive_probe",
+            "predictive_refinement",
+            "predictive_fallback",
+        }:
+            stage_planned_rounds.append(
+                training_rounds_value if mode == "training" else screening_rounds
+            )
         elif name == "baseline_diagnostic":
             stage_planned_rounds.append(min(2, training_rounds_value))
         elif name == "training_finalists":
@@ -1419,7 +1518,22 @@ def optimize(
         workload_diagnostic=workload_diag.to_dict(),
         lifecycle_projection=lifecycle_projection_payload,
         early_stop=early_stop_decision.to_dict() if early_stop_decision is not None else None,
+        prediction=prediction_payload,
     )
+    if (
+        knowledge_store is not None
+        and effective_knowledge_policy in {"write", "read_write"}
+        and not direct_revalidation
+    ):
+        try:
+            written = knowledge_store.ingest_optimization_result(result)
+            if prediction_payload is not None:
+                prediction_payload["knowledge_records_written"] = written
+                result = replace(result, prediction=dict(prediction_payload))
+        except OSError as exc:
+            if prediction_payload is not None:
+                prediction_payload["knowledge_write_error"] = f"{type(exc).__name__}: {exc}"
+                result = replace(result, prediction=dict(prediction_payload))
     if cache is not None and validation_result.confirmed:
         entry = build_cache_entry(
             key=cache_lookup_key,
@@ -2336,6 +2450,626 @@ def _fraction(value: Any, name: str) -> float:
     if not math.isfinite(converted) or not 0.0 <= converted < 1.0:
         raise ConfigurationError(f"{name} must be a finite number between 0 and 1")
     return converted
+
+
+def _run_predictive_search(
+    *,
+    source: LoaderSource,
+    initial_config: LoaderConfig,
+    environment: Any,
+    settings: BenchmarkSettings,
+    plan: BatchPlan,
+    resolved_device: torch.device,
+    resolved_max_workers: int,
+    cpu_count: int,
+    max_ram_value: float | None,
+    max_ram_bytes: int | None,
+    mode: str,
+    resolved_epochs: int,
+    search_epochs: int,
+    screening_rounds: int,
+    training_rounds_value: int,
+    max_training_candidates: int,
+    warmup_runs: int,
+    validation: bool,
+    validation_rounds_used: int,
+    selection_metric: str,
+    timing_profile: str,
+    comparability_policy: str,
+    sample_fingerprint_fn: Callable[[Any], Any] | None,
+    training_step_factory: TrainingStepFactory | None,
+    seed: int,
+    deadline: float | None,
+    budget: BudgetController,
+    stage_total: int,
+    progress: Callable[[str], None] | None,
+    knowledge_store: KnowledgeStore | None,
+    predictive_model: str,
+    cached_config: LoaderConfig | None,
+    measurements: list[ConfigMeasurement],
+    orders: list[RoundOrder],
+    search_stages: list[tuple[str, StageResult]],
+    pruned_candidates: list[SearchCandidate],
+    warnings: list[str],
+) -> tuple[
+    ConfigMeasurement,
+    _Selection,
+    list[ConfigMeasurement],
+    dict[str, Any],
+    bool,
+    bool,
+]:
+    training_mode = mode == "training"
+    stage_rounds = training_rounds_value if training_mode else screening_rounds
+    stage_epochs = resolved_epochs if training_mode else search_epochs
+    stage_step_factory = training_step_factory if training_mode else None
+    budget_cat = "training_finalist" if training_mode else "search"
+    phase_label = "training_finalists" if training_mode else "worker_scan"
+    local_budget_exhausted = False
+
+    # 1. Measure baseline (reuse baseline_diagnostic if already measured in training mode)
+    baseline = next(
+        (
+            item
+            for item in measurements
+            if item.succeeded
+            and item.config == initial_config
+            and item.training == training_mode
+            and item.summary is not None
+        ),
+        None,
+    )
+    if baseline is None:
+        _emit(progress, "Predictive search: measuring baseline configuration")
+        base_stage = _run_stage(
+            source=source,
+            configs=(initial_config,),
+            phase=phase_label,
+            progress=progress,
+            device=resolved_device,
+            plan=plan,
+            warmup_rounds=warmup_runs,
+            rounds=stage_rounds,
+            max_ram_bytes=max_ram_bytes,
+            seed=seed,
+            deadline=deadline,
+            stage_number=1,
+            stage_total=stage_total,
+            epochs=stage_epochs,
+            training_step_factory=stage_step_factory,
+            timing_profile=timing_profile,
+            comparability_policy=comparability_policy,
+            fingerprint_fn=sample_fingerprint_fn,
+            budget=budget,
+            budget_category=budget_cat,
+        )
+        measurements.extend(base_stage.measurements)
+        orders.extend(base_stage.orders)
+        search_stages.append(("predictive_baseline", base_stage))
+        local_budget_exhausted = local_budget_exhausted or base_stage.budget_exhausted
+        baseline = next(
+            (
+                item
+                for item in base_stage.measurements
+                if item.succeeded and item.config == initial_config
+            ),
+            None,
+        )
+        if baseline is None:
+            detail = "\n".join(_failure_lines(base_stage.measurements))
+            raise BenchmarkError(
+                "The initial DataLoader configuration failed, so APDO cannot establish a "
+                "safe fallback baseline.\n" + detail
+            )
+
+    # 2. Extract workload fingerprint
+    ext_t0 = time.perf_counter()
+    base_diag = diagnose_workload(
+        baseline,
+        mode=mode,
+        all_measurements=measurements,
+        max_ram_bytes=max_ram_bytes,
+    )
+    fingerprint = extract_fingerprint_from_measurement(
+        baseline,
+        environment=environment,
+        settings=settings,
+        source=source,
+        diagnostic=base_diag,
+        full_epoch=plan.full_epoch,
+    )
+    feature_extraction_cost_s = max(0.0, time.perf_counter() - ext_t0)
+
+    # 3. Query compatible local historical observations
+    history_records: tuple[Any, ...] = ()
+    corrupted_records = 0
+    incompatible_records = 0
+    if knowledge_store is not None:
+        history_records, corrupted_records, incompatible_records = knowledge_store.load_all()
+        if corrupted_records:
+            warnings.append(
+                f"Skipped {corrupted_records} corrupted record(s) in local knowledge store."
+            )
+
+    # 4. Generate candidate space and predict rankings
+    full_candidates = generate_candidate_space(
+        max_workers=resolved_max_workers,
+        cpu_count=cpu_count,
+        device_type=resolved_device.type,
+        initial_config=initial_config,
+    )
+    prediction: PredictionResult = predict_from_fingerprint(
+        fingerprint,
+        candidates=full_candidates,
+        records=history_records,
+        selection_metric=selection_metric,
+        max_workers=resolved_max_workers,
+        max_ram_gb=max_ram_value,
+        model_kind=predictive_model,
+        feature_extraction_cost_s=feature_extraction_cost_s,
+    )
+
+    # 5. Record filtered invalid / high-risk configurations
+    for filt in prediction.filtered_candidates:
+        cfg_d = filt["config"]
+        cfg = LoaderConfig(
+            num_workers=cfg_d["num_workers"],
+            pin_memory=cfg_d["pin_memory"],
+            prefetch_factor=cfg_d["prefetch_factor"],
+            persistent_workers=cfg_d["persistent_workers"],
+        )
+        pruned_candidates.append(
+            make_pruned_candidate(
+                cfg,
+                phase=phase_label,
+                pruning_reason=filt["pruning_reason"],
+                detail=filt["detail"],
+                selection_metric=selection_metric,
+            )
+        )
+
+    # 6. Reserve validation budget before probing candidates
+    top_non_base = next(
+        (c for c in prediction.candidates if c.config != initial_config),
+        None,
+    )
+    base_trial_est = budget.estimate_trial_cost(initial_config) or (
+        baseline.summary.median_total_elapsed_s
+        if baseline.summary is not None and baseline.summary.median_total_elapsed_s
+        else 0.0
+    )
+    cand_trial_est = (
+        top_non_base.estimated_trial_cost_s
+        if top_non_base is not None and top_non_base.estimated_trial_cost_s is not None
+        else base_trial_est
+    )
+    if base_trial_est and cand_trial_est:
+        from apdo.budget import estimate_validation_budget
+
+        validation_budget_s = estimate_validation_budget(
+            None,
+            validation_rounds=validation_rounds_used,
+            warmup_runs=warmup_runs,
+            baseline_trial_s=base_trial_est,
+            candidate_trial_s=cand_trial_est,
+        )
+    else:
+        validation_budget_s = budget.estimate_pair_validation_cost(
+            initial_config,
+            top_non_base.config if top_non_base is not None else initial_config,
+            validation_rounds=validation_rounds_used,
+            warmup_runs=warmup_runs,
+        )
+
+    validation_reserved = True
+    if validation and budget.budget_s is not None:
+        validation_reserved = budget.reserve_validation(validation_budget_s)
+        if not validation_reserved:
+            warnings.append(
+                "The time budget is too small to reserve a complete independent validation; "
+                "validation will be skipped and the initial configuration retained."
+            )
+
+    # 7. Select top promising candidates to measure
+    fallback_triggered = prediction.uncertainty.fallback_recommended
+    fallback_reasons = list(prediction.uncertainty.fallback_reasons)
+    max_probe = (
+        max(1, max_training_candidates - 1) if training_mode else (3 if fallback_triggered else 2)
+    )
+
+    probe_candidates: list[LoaderConfig] = []
+    seen_workers: set[int] = {initial_config.num_workers}
+    if cached_config is not None and cached_config != initial_config:
+        probe_candidates.append(cached_config)
+        seen_workers.add(cached_config.num_workers)
+
+    # First pass: if baseline is multi-worker and num_workers=0 is predicted #1 by a clear margin,
+    # probe num_workers=0 alone first so dominance pruning can avoid spawning extra workers.
+    top_pred = next((c for c in prediction.candidates if c.config != initial_config), None)
+    best_mw_pred = next(
+        (
+            c
+            for c in prediction.candidates
+            if c.config != initial_config and c.config.num_workers > 0
+        ),
+        None,
+    )
+    single_zero_probe_only = bool(
+        not training_mode
+        and initial_config.num_workers > 0
+        and top_pred is not None
+        and top_pred.config.num_workers == 0
+        and (
+            best_mw_pred is None
+            or top_pred.predicted_relative_throughput
+            >= best_mw_pred.predicted_relative_throughput * 1.5
+        )
+    )
+    if single_zero_probe_only and top_pred is not None:
+        if top_pred.config not in probe_candidates:
+            probe_candidates.append(top_pred.config)
+            seen_workers.add(0)
+    else:
+        for cand in prediction.candidates:
+            if len(probe_candidates) >= max_probe:
+                break
+            if cand.config == initial_config or cand.config in probe_candidates:
+                continue
+            if cand.config.num_workers not in seen_workers:
+                probe_candidates.append(cand.config)
+                seen_workers.add(cand.config.num_workers)
+
+        # Second pass: fill remaining probe slots with top predicted configs
+        for cand in prediction.candidates:
+            if len(probe_candidates) >= max_probe:
+                break
+            if cand.config == initial_config or cand.config in probe_candidates:
+                continue
+            probe_candidates.append(cand.config)
+
+    # Safety control on fallback: ensure opposite worker family is represented
+    if fallback_triggered and not training_mode:
+        if initial_config.num_workers > 0 and all(c.num_workers > 0 for c in probe_candidates):
+            zero_cfg = LoaderConfig(num_workers=0, pin_memory=initial_config.pin_memory)
+            probe_candidates.append(zero_cfg)
+        elif initial_config.num_workers == 0 and all(c.num_workers == 0 for c in probe_candidates):
+            mw_cand = next(
+                (c.config for c in prediction.candidates if c.config.num_workers > 0), None
+            )
+            if mw_cand is not None:
+                probe_candidates.append(mw_cand)
+
+    measured_configs: set[LoaderConfig] = {initial_config}
+    stage_successes: list[ConfigMeasurement] = [baseline]
+    pred_by_cfg = {c.config: c for c in prediction.candidates}
+
+    def _fit_within_budget(configs_to_try: Sequence[LoaderConfig]) -> list[LoaderConfig]:
+        if budget.budget_s is None:
+            return list(configs_to_try)
+        if validation and not validation_reserved:
+            return []
+        allowed: list[LoaderConfig] = []
+        avail = budget.available_s or 0.0
+        est_sum = 0.0
+        trials_per_cfg = stage_rounds + warmup_runs
+        for cfg in configs_to_try:
+            c_pred = pred_by_cfg.get(cfg)
+            per_trial = (
+                budget.estimate_trial_cost(cfg)
+                or (c_pred.estimated_trial_cost_s if c_pred is not None else None)
+                or base_trial_est
+                or 0.05
+            )
+            cfg_cost = per_trial * trials_per_cfg
+            if est_sum + cfg_cost <= avail or (
+                not allowed and budget.can_start(budget_cat, per_trial)
+            ):
+                allowed.append(cfg)
+                est_sum += cfg_cost
+        return allowed
+
+    runnable_probes = _fit_within_budget(probe_candidates)
+    if runnable_probes and not _budget_expired(budget, deadline):
+        _emit(
+            progress,
+            f"Predictive search: measuring {len(runnable_probes)} prioritized candidate(s)",
+        )
+        probe_stage = _run_stage(
+            source=source,
+            configs=runnable_probes,
+            phase=phase_label,
+            progress=progress,
+            device=resolved_device,
+            plan=plan,
+            warmup_rounds=warmup_runs,
+            rounds=stage_rounds,
+            max_ram_bytes=max_ram_bytes,
+            seed=seed + 101,
+            deadline=deadline,
+            stage_number=2,
+            stage_total=stage_total,
+            epochs=stage_epochs,
+            training_step_factory=stage_step_factory,
+            timing_profile=timing_profile,
+            comparability_policy=comparability_policy,
+            fingerprint_fn=sample_fingerprint_fn,
+            budget=budget,
+            budget_category=budget_cat,
+        )
+        measurements.extend(probe_stage.measurements)
+        orders.extend(probe_stage.orders)
+        search_stages.append(("predictive_probe", probe_stage))
+        local_budget_exhausted = local_budget_exhausted or probe_stage.budget_exhausted
+        for item in probe_stage.measurements:
+            measured_configs.add(item.config)
+            if item.succeeded:
+                stage_successes.append(item)
+
+    # 8. Conservative multi-worker dominance pruning + online ranking update
+    prune_mw, prune_mw_detail = should_prune_multiworker_family(
+        stage_successes,
+        selection_metric=selection_metric,
+        expected_batches=plan.expected_batches,
+        planned_epochs=settings.planned_epochs,
+        planned_sessions=settings.planned_sessions,
+    )
+    online_update_applied = False
+    updated_prediction = prediction
+    if len(stage_successes) >= 2:
+        updated_prediction, contradictory, contra_reason = update_rankings_online(
+            prediction,
+            stage_successes,
+            selection_metric=selection_metric,
+        )
+        online_update_applied = True
+        if contradictory and contra_reason is not None and not prune_mw:
+            fallback_triggered = True
+            fallback_reasons.append(contra_reason)
+            warnings.append(
+                f"Predictive search detected contradictory observations ({contra_reason}); "
+                "running safe fallback exploration."
+            )
+
+    all_probes_failed = bool(runnable_probes) and len(stage_successes) == 1
+    if all_probes_failed:
+        fallback_triggered = True
+        fallback_reasons.append("all initial predicted candidates failed")
+
+    if prune_mw:
+        fallback_triggered = False
+    elif fallback_triggered and not _budget_expired(budget, deadline):
+        fallback_configs: list[LoaderConfig] = []
+        has_zero = any(m.config.num_workers == 0 for m in stage_successes)
+        has_mw = any(m.config.num_workers > 0 for m in stage_successes)
+        if not has_zero:
+            z_cfg = LoaderConfig(num_workers=0, pin_memory=initial_config.pin_memory)
+            if z_cfg not in measured_configs:
+                fallback_configs.append(z_cfg)
+        if not has_mw and resolved_max_workers > 0:
+            for nw in (2, min(4, resolved_max_workers), 1):
+                if nw <= resolved_max_workers:
+                    cand_cfg = LoaderConfig(
+                        num_workers=nw,
+                        pin_memory=(resolved_device.type == "cuda"),
+                        prefetch_factor=2,
+                        persistent_workers=False,
+                    )
+                    if cand_cfg not in measured_configs:
+                        fallback_configs.append(cand_cfg)
+                        break
+        # Add top online-updated unmeasured candidate if room
+        if len(fallback_configs) < 2:
+            for cand in updated_prediction.candidates:
+                if cand.config not in measured_configs and cand.config not in fallback_configs:
+                    fallback_configs.append(cand.config)
+                    break
+
+        runnable_fb = _fit_within_budget(fallback_configs[:2])
+        if runnable_fb:
+            _emit(
+                progress,
+                f"Predictive fallback: measuring {len(runnable_fb)} control candidate(s)",
+            )
+            fb_stage = _run_stage(
+                source=source,
+                configs=runnable_fb,
+                phase=phase_label,
+                progress=progress,
+                device=resolved_device,
+                plan=plan,
+                warmup_rounds=warmup_runs,
+                rounds=stage_rounds,
+                max_ram_bytes=max_ram_bytes,
+                seed=seed + 211,
+                deadline=deadline,
+                stage_number=2,
+                stage_total=stage_total,
+                epochs=stage_epochs,
+                training_step_factory=stage_step_factory,
+                timing_profile=timing_profile,
+                comparability_policy=comparability_policy,
+                fingerprint_fn=sample_fingerprint_fn,
+                budget=budget,
+                budget_category=budget_cat,
+            )
+            measurements.extend(fb_stage.measurements)
+            orders.extend(fb_stage.orders)
+            search_stages.append(("predictive_fallback", fb_stage))
+            local_budget_exhausted = local_budget_exhausted or fb_stage.budget_exhausted
+            for item in fb_stage.measurements:
+                measured_configs.add(item.config)
+                if item.succeeded:
+                    stage_successes.append(item)
+    elif not _budget_expired(budget, deadline) and len(stage_successes) >= 2:
+        # Optional single targeted refinement if top online candidate beats best measured by >= 2%
+        base_val = _metric_value(_summary(baseline), selection_metric)
+        best_meas = max(
+            stage_successes,
+            key=lambda item: _metric_value(_summary(item), selection_metric),
+        )
+        best_rel = (
+            _metric_value(_summary(best_meas), selection_metric) / base_val
+            if base_val > 0.0
+            else 1.0
+        )
+        refine_cfg: LoaderConfig | None = None
+        for cand in updated_prediction.candidates:
+            if cand.config in measured_configs:
+                continue
+            if cand.predicted_relative_throughput >= best_rel * 1.02:
+                refine_cfg = cand.config
+            break
+        if (
+            refine_cfg is None
+            and not training_mode
+            and best_meas.config.num_workers > 0
+            and not best_meas.config.persistent_workers
+            and (settings.planned_epochs is None or settings.planned_epochs >= 2)
+        ):
+            pw_cfg = LoaderConfig(
+                num_workers=best_meas.config.num_workers,
+                pin_memory=best_meas.config.pin_memory,
+                prefetch_factor=best_meas.config.prefetch_factor,
+                persistent_workers=True,
+            )
+            if pw_cfg not in measured_configs:
+                refine_cfg = pw_cfg
+
+        if refine_cfg is not None:
+            runnable_ref = _fit_within_budget([refine_cfg])
+            if runnable_ref:
+                ref_epochs = (
+                    2
+                    if (
+                        not training_mode
+                        and stage_epochs == 1
+                        and refine_cfg.persistent_workers
+                        and (settings.planned_epochs is None or settings.planned_epochs >= 2)
+                    )
+                    else stage_epochs
+                )
+                _emit(progress, f"Predictive refinement: measuring {refine_cfg.describe()}")
+                ref_stage = _run_stage(
+                    source=source,
+                    configs=runnable_ref,
+                    phase="flag_sweep" if not training_mode else phase_label,
+                    progress=progress,
+                    device=resolved_device,
+                    plan=plan,
+                    warmup_rounds=warmup_runs,
+                    rounds=stage_rounds,
+                    max_ram_bytes=max_ram_bytes,
+                    seed=seed + 307,
+                    deadline=deadline,
+                    stage_number=2,
+                    stage_total=stage_total,
+                    epochs=ref_epochs,
+                    training_step_factory=stage_step_factory,
+                    timing_profile=timing_profile,
+                    comparability_policy=comparability_policy,
+                    fingerprint_fn=sample_fingerprint_fn,
+                    budget=budget,
+                    budget_category=budget_cat,
+                )
+                measurements.extend(ref_stage.measurements)
+                orders.extend(ref_stage.orders)
+                search_stages.append(("predictive_refinement", ref_stage))
+                local_budget_exhausted = local_budget_exhausted or ref_stage.budget_exhausted
+                for item in ref_stage.measurements:
+                    measured_configs.add(item.config)
+                    if item.succeeded:
+                        stage_successes.append(item)
+
+    # Record all unmeasured valid candidates as explicitly pruned (no fabricated measurements)
+    budget_limited_prune = (
+        (validation and budget.budget_s is not None and not validation_reserved)
+        or local_budget_exhausted
+        or (budget.budget_s is not None and (budget.available_s or 0.0) <= 0.0)
+    )
+    for cand in updated_prediction.candidates:
+        if cand.config in measured_configs:
+            continue
+        if prune_mw and cand.config.num_workers > 0:
+            pruned_candidates.append(
+                make_pruned_candidate(
+                    cand.config,
+                    phase=phase_label,
+                    pruning_reason="dominated_with_margin",
+                    detail=prune_mw_detail,
+                    selection_metric=selection_metric,
+                    estimated_cost_s=cand.estimated_trial_cost_s,
+                )
+            )
+            continue
+        pruned_candidates.append(
+            make_pruned_candidate(
+                cand.config,
+                phase=phase_label,
+                pruning_reason=(
+                    "insufficient_budget" if budget_limited_prune else "low_expected_utility"
+                ),
+                detail=(
+                    "skipped to preserve reserved validation budget"
+                    if budget_limited_prune
+                    else f"ranked #{cand.rank} ({cand.predicted_relative_throughput:.2f}x "
+                    "predicted) below measured top candidates"
+                ),
+                selection_metric=selection_metric,
+                estimated_cost_s=cand.estimated_trial_cost_s,
+            )
+        )
+
+    # Re-estimate validation reservation with actual observed winner
+    selection = _select_configuration(stage_successes, selection_metric)
+    warnings.extend(
+        _excluded_metric_warnings(
+            selection.excluded,
+            selection_metric,
+            "predictive search",
+        )
+    )
+    if validation and budget.budget_s is not None:
+        actual_val_budget = budget.estimate_pair_validation_cost(
+            initial_config,
+            selection.selected.config,
+            validation_rounds=validation_rounds_used,
+            warmup_runs=warmup_runs,
+        )
+        validation_reserved = budget.reserve_validation(actual_val_budget)
+
+    prediction_payload: dict[str, Any] = {
+        "schema_version": updated_prediction.schema_version,
+        "is_predicted": True,
+        "requested_model_kind": updated_prediction.requested_model_kind,
+        "effective_model_kind": updated_prediction.effective_model_kind,
+        "selection_metric": selection_metric,
+        "uncertainty": updated_prediction.uncertainty.to_dict(),
+        "fallback_triggered": fallback_triggered,
+        "fallback_reasons": list(dict.fromkeys(fallback_reasons)),
+        "online_update_applied": online_update_applied,
+        "feature_extraction_cost_s": updated_prediction.feature_extraction_cost_s,
+        "model_fit_cost_s": updated_prediction.model_fit_cost_s,
+        "inference_cost_s": updated_prediction.inference_cost_s,
+        "knowledge_records_loaded": len(history_records),
+        "knowledge_corrupted_skipped": corrupted_records,
+        "knowledge_incompatible_skipped": incompatible_records,
+        "total_candidates_considered": len(full_candidates),
+        "measured_candidates_count": len(measured_configs),
+        "measured_configs": [
+            cfg.to_dict() for cfg in sorted(measured_configs, key=lambda c: c.simplicity_key())
+        ],
+        "filtered_candidates": list(updated_prediction.filtered_candidates),
+        "top_predicted_candidates": [c.to_dict() for c in updated_prediction.candidates[:10]],
+        "fingerprint": updated_prediction.fingerprint.to_dict(),
+    }
+    return (
+        baseline,
+        selection,
+        stage_successes,
+        prediction_payload,
+        validation_reserved,
+        local_budget_exhausted,
+    )
 
 
 def _emit(progress: Callable[[str], None] | None, message: str) -> None:

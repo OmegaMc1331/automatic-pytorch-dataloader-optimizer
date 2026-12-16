@@ -73,6 +73,20 @@ V120_DOCUMENTS = (
     "compatibility/hardware_inventory.json",
     "compatibility/pip-audit-project.json",
 )
+V130_DOCUMENTS = (
+    "training-data/corpus_summary.json",
+    "training-data/corpus_export.json",
+    "model-evaluation/lowfo_evaluation.json",
+    "search-comparison/comparison_summary.json",
+    "external-projects/project_a_cv/summary.json",
+    "external-projects/project_b_nlp/summary.json",
+    "external-projects/project_c_timeseries/summary.json",
+    "external-projects/project_d_lightning/summary.json",
+    "stress/predictive_stress20.json",
+    "compatibility/hardware_inventory.json",
+    "compatibility/pip-audit-project.json",
+    "release_gates.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -385,6 +399,51 @@ def _check_v120_document(
             errors.append(f"{path}: pip-audit reported vulnerabilities in {vulns}")
 
 
+def _check_v130_document(
+    path: Path,
+    relative: str,
+    payload: dict[str, Any],
+    errors: list[str],
+) -> None:
+    if relative == "training-data/corpus_summary.json":
+        if int(payload.get("total_records") or 0) < 50:
+            errors.append(f"{path}: expected >= 50 corpus records")
+    elif relative == "training-data/corpus_export.json":
+        if payload.get("schema_version") != "1.0":
+            errors.append(f"{path}: corpus_export schema_version != 1.0")
+        if len(payload.get("records") or ()) < 50:
+            errors.append(f"{path}: expected >= 50 exported records")
+    elif relative == "model-evaluation/lowfo_evaluation.json":
+        models = payload.get("models") or {}
+        for req in ("heuristic", "learned_ridge", "learned_gbdt", "hybrid", "random_control"):
+            if req not in models:
+                errors.append(f"{path}: missing model {req!r}")
+    elif relative == "search-comparison/comparison_summary.json":
+        if int(payload.get("workload_count") or 0) < 4:
+            errors.append(f"{path}: expected >= 4 comparative workloads")
+    elif relative == "stress/predictive_stress20.json":
+        if payload.get("runs_completed") != 20 or payload.get("runs_passed") != 20:
+            errors.append(f"{path}: stress20 did not complete 20/20")
+        if payload.get("max_lingering_children") != 0:
+            errors.append(f"{path}: lingering worker processes detected")
+    elif relative.startswith("external-projects/") and relative.endswith("/summary.json"):
+        for key in ("efficient", "predictive"):
+            if key not in payload:
+                errors.append(f"{path}: missing {key!r} section")
+        pairs = (
+            payload.get("independent_3ep_pairs")
+            or payload.get("independent_full_epoch_pairs")
+            or payload.get("independent_trainer_fit_2ep_pairs")
+            or ()
+        )
+        if len(pairs) < 3:
+            errors.append(f"{path}: expected >= 3 independent paired runs")
+    elif relative == "release_gates.json" and (
+        not isinstance(payload.get("gates"), dict) or not payload["gates"]
+    ):
+        errors.append(f"{path}: missing release gates dictionary")
+
+
 def verify_evidence(
     root: Path,
     required: Sequence[str] = REQUIRED_DOCUMENTS,
@@ -400,7 +459,9 @@ def verify_evidence(
         payload = _load(path, errors)
         if payload is None:
             continue
-        if release == "v1.2.0" and isinstance(payload, dict):
+        if release == "v1.3.0" and isinstance(payload, dict):
+            _check_v130_document(path, relative, payload, errors)
+        elif release == "v1.2.0" and isinstance(payload, dict):
             _check_v120_document(path, relative, payload, errors)
         elif relative.endswith("stress20.json"):
             _check_stress(path, payload, errors)
@@ -439,7 +500,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0"),
+        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0", "v1.3.0"),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -453,6 +514,8 @@ def main() -> int:
         required = V111_DOCUMENTS
     elif args.release == "v1.2.0":
         required = V120_DOCUMENTS
+    elif args.release == "v1.3.0":
+        required = V130_DOCUMENTS
     else:
         required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required, release=args.release)

@@ -1,0 +1,560 @@
+{
+  "schema_version": "1.0",
+  "apdo_version": "1.2.0",
+  "is_predicted": true,
+  "requested_model_kind": "hybrid",
+  "effective_model_kind": "heuristic",
+  "selection_metric": "sustained",
+  "fingerprint": {
+    "schema_version": "1.0",
+    "environment_signature": "c860727ba04582d1124a45a59b6974329a52ff21f6abbee6727281ef564dabaa",
+    "workload_signature": "36c2ab4aa95484f2435b9a89e7b52039cd5a29c019f30150f552dcdf5d1de3d5",
+    "cpu_architecture": "AMD64",
+    "cpu_count": 16,
+    "effective_cpu_count": 16,
+    "total_memory_bytes": 16802754560,
+    "available_memory_bytes": 3582734336,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_total_memory_bytes": 8585216000,
+    "device_type": "cuda",
+    "os_name": "windows",
+    "multiprocessing_start_method": "default",
+    "python_version_minor": "3.14",
+    "torch_version_minor": "2.14",
+    "apdo_version": "1.2.0",
+    "benchmark_protocol_version": "6.0",
+    "input_kind": null,
+    "dataset_size": 3668,
+    "batch_size": 16,
+    "expected_batches": 230,
+    "measured_batches": 30,
+    "full_epoch": false,
+    "coverage_ratio": 0.13043478260869565,
+    "sampler_type": null,
+    "drop_last": null,
+    "has_custom_collate": null,
+    "observed_batch_bytes": 31462,
+    "baseline_config": {
+      "num_workers": 0,
+      "pin_memory": false,
+      "prefetch_factor": null,
+      "persistent_workers": false
+    },
+    "benchmark_mode": "training",
+    "epochs": 1,
+    "planned_epochs": 3,
+    "planned_sessions": 1,
+    "baseline_sustained_throughput": 90.41609202941729,
+    "baseline_amortized_throughput": 65.85924964535702,
+    "baseline_median_batch_latency_s": 0.16542480001226068,
+    "baseline_p95_batch_latency_s": 0.19585864001419395,
+    "baseline_p99_batch_latency_s": 0.2058552479976788,
+    "baseline_latency_cv": 0.1746866454058436,
+    "baseline_tail_p95_p50_ratio": 1.1839738660689185,
+    "worker_startup_s": 0.0014418999780900776,
+    "worker_shutdown_s": 3.200024366378784e-06,
+    "startup_and_teardown_fraction": 0.000205919923182597,
+    "first_epoch_wall_s": 5.310778599989135,
+    "subsequent_epoch_wall_s": null,
+    "worker_pids_persisted": null,
+    "persistent_workers_observed": null,
+    "stages_instrumented": false,
+    "storage_share": null,
+    "decode_share": null,
+    "transform_share": null,
+    "collate_share": null,
+    "cpu_preprocessing_ms_per_batch": 0.9866000036709011,
+    "data_wait_fraction": 0.0056776973577841935,
+    "transfer_fraction": 0.7539467142003482,
+    "step_wall_ms": 24.725299997953698,
+    "cuda_execution_ms": 176.94807942708334,
+    "sampled_gpu_utilization_percent": null,
+    "bottleneck_classification": "transfer_bound",
+    "bottleneck_confidence": "high",
+    "memory_pressure_fraction": 0.8287548129251493,
+    "missing_features": [
+      "input_kind",
+      "sampler_type",
+      "drop_last",
+      "has_custom_collate",
+      "subsequent_epoch_wall_s",
+      "worker_pids_persisted",
+      "persistent_workers_observed",
+      "storage_share",
+      "decode_share",
+      "transform_share",
+      "collate_share",
+      "sampled_gpu_utilization_percent"
+    ],
+    "observed_feature_count": 46,
+    "equivalence_disclaimer": "Matching workload fingerprints group structurally similar measurements; they do not guarantee equivalent runtime performance or bypass independent statistical validation."
+  },
+  "uncertainty": {
+    "level": "high",
+    "cold_start": false,
+    "insufficient_history": true,
+    "unseen_workload_family": false,
+    "environment_changed": true,
+    "protocol_incompatible": false,
+    "contradictory_predictions": false,
+    "prediction_error": null,
+    "compatible_records": 6,
+    "compatible_workloads": 2,
+    "same_environment_workloads": 0,
+    "incompatible_records": 0,
+    "feature_distance": null,
+    "fallback_recommended": false,
+    "fallback_strategy": null,
+    "fallback_reasons": [
+      "insufficient historical workloads (2 < 3)",
+      "no historical observations from the current hardware/OS environment"
+    ],
+    "note": "Uncertainty levels reflect historical data coverage, protocol/environment compatibility, and feature support distance; they are engineering guardrails, not calibrated probabilities."
+  },
+  "candidates": [
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": true,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "rank": 1,
+      "score": 1.206113531344679,
+      "predicted_relative_throughput": 1.206113531344679,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.13715524758919742,
+      "estimated_trial_cost_s": 6.133100728857762,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": true,
+        "prefetch_factor": 4,
+        "persistent_workers": true
+      },
+      "rank": 2,
+      "score": 1.206069659526216,
+      "predicted_relative_throughput": 1.206069659526216,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.1371602367289838,
+      "estimated_trial_cost_s": 6.133263938603338,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": true,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "rank": 3,
+      "score": 1.2035956624795632,
+      "predicted_relative_throughput": 1.2035956624795632,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.1374421702978425,
+      "estimated_trial_cost_s": 5.800390067306382,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": true,
+        "prefetch_factor": 4,
+        "persistent_workers": true
+      },
+      "rank": 4,
+      "score": 1.2035265960916346,
+      "predicted_relative_throughput": 1.2035265960916346,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.13745005764680707,
+      "estimated_trial_cost_s": 5.80064808617795,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": true,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "rank": 5,
+      "score": 1.182464246416352,
+      "predicted_relative_throughput": 1.182464246416352,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.13989835254098137,
+      "estimated_trial_cost_s": 6.133100728857762,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": true,
+        "prefetch_factor": 4,
+        "persistent_workers": false
+      },
+      "rank": 6,
+      "score": 1.1824212348296235,
+      "predicted_relative_throughput": 1.1824212348296235,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.13990344146356348,
+      "estimated_trial_cost_s": 6.133263938603338,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 0,
+        "pin_memory": true,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "rank": 7,
+      "score": 1.18,
+      "predicted_relative_throughput": 1.18,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.14019050848496667,
+      "estimated_trial_cost_s": 4.5014752094413275,
+      "estimated_startup_s": 0.005,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "single-process avoids worker spawn and IPC overhead",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": true,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "rank": 8,
+      "score": 1.1799957475289835,
+      "predicted_relative_throughput": 1.1799957475289835,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.14019101370379936,
+      "estimated_trial_cost_s": 5.800390067306382,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": true,
+        "prefetch_factor": 4,
+        "persistent_workers": false
+      },
+      "rank": 9,
+      "score": 1.1799280353839554,
+      "predicted_relative_throughput": 1.1799280353839554,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.14019905879974323,
+      "estimated_trial_cost_s": 5.80064808617795,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers",
+        "pin_memory accelerates non-trivial CUDA host-to-device transfer"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "rank": 10,
+      "score": 1.02213011130905,
+      "predicted_relative_throughput": 1.02213011130905,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.16184319215525297,
+      "estimated_trial_cost_s": 6.940717537349543,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": true
+      },
+      "rank": 11,
+      "score": 1.0220929318018779,
+      "predicted_relative_throughput": 1.0220929318018779,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.1618490793402009,
+      "estimated_trial_cost_s": 6.940910124849321,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "rank": 12,
+      "score": 1.019996324135223,
+      "predicted_relative_throughput": 1.019996324135223,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.16218176095145415,
+      "estimated_trial_cost_s": 6.609696374423353,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": true
+      },
+      "rank": 13,
+      "score": 1.0199377932979954,
+      "predicted_relative_throughput": 1.0199377932979954,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.16219106802323235,
+      "estimated_trial_cost_s": 6.610000836691803,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers",
+        "persistent_workers amortizes worker startup across epochs"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "rank": 14,
+      "score": 1.0020883444206372,
+      "predicted_relative_throughput": 1.0020883444206372,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.16508005599835804,
+      "estimated_trial_cost_s": 6.940717537349543,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": false
+      },
+      "rank": 15,
+      "score": 1.0020518939234098,
+      "predicted_relative_throughput": 1.0020518939234098,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.1650860609270049,
+      "estimated_trial_cost_s": 6.940910124849321,
+      "estimated_startup_s": 1.54,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "multi-worker parallelism (2w) offsets per-batch CPU work",
+        "low observed data-wait fraction limits training speedup from workers"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "rank": 16,
+      "score": 1.0,
+      "predicted_relative_throughput": 1.0,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.16542480001226068,
+      "estimated_trial_cost_s": 5.310778599989135,
+      "estimated_startup_s": 0.005,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "matches baseline configuration (reference 1.00x)"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": false
+      },
+      "rank": 17,
+      "score": 0.999996396211003,
+      "predicted_relative_throughput": 0.999996396211003,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.1654253961704832,
+      "estimated_trial_cost_s": 6.609696374423353,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers"
+      ],
+      "is_predicted": true
+    },
+    {
+      "config": {
+        "num_workers": 1,
+        "pin_memory": false,
+        "prefetch_factor": 4,
+        "persistent_workers": false
+      },
+      "rank": 18,
+      "score": 0.9999390130372504,
+      "predicted_relative_throughput": 0.9999390130372504,
+      "predicted_relative_throughput_low": null,
+      "predicted_relative_throughput_high": null,
+      "predicted_batch_latency_s": 0.165434889383697,
+      "estimated_trial_cost_s": 6.610000836691803,
+      "estimated_startup_s": 1.22,
+      "resource_pressure_risk": "low",
+      "historical_failure_count": 0,
+      "model_source": "heuristic",
+      "reasons": [
+        "low observed data-wait fraction limits training speedup from workers"
+      ],
+      "is_predicted": true
+    }
+  ],
+  "filtered_candidates": [],
+  "feature_extraction_cost_s": 0.00018069997895509005,
+  "model_fit_cost_s": 2.0999577827751637e-06,
+  "inference_cost_s": 0.00019150000298395753
+}

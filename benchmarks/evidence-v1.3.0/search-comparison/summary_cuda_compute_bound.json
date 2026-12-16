@@ -1,0 +1,197 @@
+{
+  "family": "cuda_compute_bound",
+  "mode": "training",
+  "device": "cuda",
+  "selection_metric": "sustained",
+  "time_reduction_vs_efficient_pct": 2.21,
+  "search_time_reduction_vs_efficient_pct": 2.22,
+  "time_reduction_vs_grid_pct": 99.94,
+  "runs": {
+    "grid": {
+      "strategy_label": "grid",
+      "search_strategy": "grid",
+      "duration_s": 311.536,
+      "wall_s": 311.537,
+      "search_elapsed_s": 311.534,
+      "validation_elapsed_s": 0.0,
+      "measured_candidates": 23,
+      "total_trials": 46,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "search_selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "not_needed",
+      "valid_pairs": 0,
+      "p_value": null,
+      "improvement_percent": 0.0,
+      "regret_vs_grid_best": 0.0,
+      "peak_rss_bytes": 635650048,
+      "prediction_overhead_ms": 0.0,
+      "fallback_triggered": null,
+      "uncertainty_level": null
+    },
+    "adaptive": {
+      "strategy_label": "adaptive",
+      "search_strategy": "adaptive",
+      "duration_s": 197.093,
+      "wall_s": 197.094,
+      "search_elapsed_s": 197.091,
+      "validation_elapsed_s": 0.0,
+      "measured_candidates": 17,
+      "total_trials": 34,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "search_selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "not_needed",
+      "valid_pairs": 0,
+      "p_value": null,
+      "improvement_percent": 0.0,
+      "regret_vs_grid_best": 0.0,
+      "peak_rss_bytes": 423145472,
+      "prediction_overhead_ms": 0.0,
+      "fallback_triggered": null,
+      "uncertainty_level": null
+    },
+    "efficient": {
+      "strategy_label": "efficient",
+      "search_strategy": "efficient",
+      "duration_s": 0.181,
+      "wall_s": 0.182,
+      "search_elapsed_s": 0.18,
+      "validation_elapsed_s": 0.0,
+      "measured_candidates": 1,
+      "total_trials": 2,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "search_selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "not_needed",
+      "valid_pairs": 0,
+      "p_value": null,
+      "improvement_percent": 0.0,
+      "regret_vs_grid_best": 0.0,
+      "peak_rss_bytes": 427085824,
+      "prediction_overhead_ms": 0.0,
+      "fallback_triggered": null,
+      "uncertainty_level": null
+    },
+    "predictive_hybrid": {
+      "strategy_label": "predictive_hybrid",
+      "search_strategy": "predictive",
+      "duration_s": 0.177,
+      "wall_s": 0.178,
+      "search_elapsed_s": 0.176,
+      "validation_elapsed_s": 0.0,
+      "measured_candidates": 1,
+      "total_trials": 2,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "search_selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "not_needed",
+      "valid_pairs": 0,
+      "p_value": null,
+      "improvement_percent": 0.0,
+      "regret_vs_grid_best": 0.0,
+      "peak_rss_bytes": 426618880,
+      "prediction_overhead_ms": 0.0,
+      "fallback_triggered": null,
+      "uncertainty_level": null
+    },
+    "predictive_heuristic": {
+      "strategy_label": "predictive_heuristic",
+      "search_strategy": "predictive",
+      "duration_s": 0.179,
+      "wall_s": 0.18,
+      "search_elapsed_s": 0.178,
+      "validation_elapsed_s": 0.0,
+      "measured_candidates": 1,
+      "total_trials": 2,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "search_selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "not_needed",
+      "valid_pairs": 0,
+      "p_value": null,
+      "improvement_percent": 0.0,
+      "regret_vs_grid_best": 0.0,
+      "peak_rss_bytes": 424013824,
+      "prediction_overhead_ms": 0.0,
+      "fallback_triggered": null,
+      "uncertainty_level": null
+    },
+    "predictive_cold": {
+      "strategy_label": "predictive_cold",
+      "search_strategy": "predictive",
+      "duration_s": 0.167,
+      "wall_s": 0.169,
+      "search_elapsed_s": 0.166,
+      "validation_elapsed_s": 0.0,
+      "measured_candidates": 1,
+      "total_trials": 2,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "search_selected_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "validation_status": "not_needed",
+      "valid_pairs": 0,
+      "p_value": null,
+      "improvement_percent": 0.0,
+      "regret_vs_grid_best": 0.0,
+      "peak_rss_bytes": 423477248,
+      "prediction_overhead_ms": 0.0,
+      "fallback_triggered": null,
+      "uncertainty_level": null
+    }
+  }
+}

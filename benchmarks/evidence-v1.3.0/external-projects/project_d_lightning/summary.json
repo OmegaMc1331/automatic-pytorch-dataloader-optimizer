@@ -1,0 +1,200 @@
+{
+  "apdo_version": "1.2.0",
+  "commit": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+  "dataset": "MNIST IDX train (60,000 images)",
+  "dataset_sha256": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+  "device": "cuda",
+  "efficient": {
+    "adoption_decision": "retained_unprofitable",
+    "baseline_retained": true,
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "duration_s": 207.9472,
+    "early_stop": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "measured_candidates": 12,
+    "p_value": 0.00390625,
+    "prediction": null,
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 4.715599299990572,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -207.94717259996105,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -207.94717259996105,
+      "optimistic_net_savings_s": -207.94717259996105,
+      "optimization_cost_s": 207.94717259996105,
+      "optimized_epoch_s": 4.715599299990572,
+      "optimized_future_duration_s": null,
+      "planned_epochs": 5,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "loader",
+      "status": "not_profitable",
+      "validation_status": "confirmed"
+    },
+    "search_selected_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "strategy": "efficient",
+    "total_trials": 24,
+    "valid_pairs": 8,
+    "validation_status": "confirmed",
+    "wall_s": 207.9555
+  },
+  "framework_version": "2.6.6",
+  "independent_paired_stats": {
+    "baseline_mean_s": 12.3994,
+    "baseline_median_s": 12.4642,
+    "candidate_mean_s": 12.144,
+    "candidate_median_s": 12.1626,
+    "mean_paired_diff_s": 0.2554,
+    "median_paired_diff_s": 0.3661,
+    "median_relative_speedup_percent": 2.98,
+    "pair_count": 3
+  },
+  "independent_trainer_fit_2ep_pairs": [
+    {
+      "nw2_baseline": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 8000,
+        "trainer_fit_duration_s": 12.0772
+      },
+      "pair": 1,
+      "recommended": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 8000,
+        "trainer_fit_duration_s": 12.1626
+      }
+    },
+    {
+      "nw2_baseline": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 8001,
+        "trainer_fit_duration_s": 12.4642
+      },
+      "pair": 2,
+      "recommended": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 8001,
+        "trainer_fit_duration_s": 11.9786
+      }
+    },
+    {
+      "nw2_baseline": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 8002,
+        "trainer_fit_duration_s": 12.6568
+      },
+      "pair": 3,
+      "recommended": {
+        "global_step": 1876,
+        "num_workers": 2,
+        "seed": 8002,
+        "trainer_fit_duration_s": 12.2907
+      }
+    }
+  ],
+  "license": "Apache-2.0",
+  "optimization_time_reduction_pct": 69.6,
+  "predictive": {
+    "adoption_decision": "retained_unprofitable",
+    "baseline_retained": true,
+    "best_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "duration_s": 63.2098,
+    "early_stop": null,
+    "improvement_percent": 0.0,
+    "initial_config": {
+      "num_workers": 2,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": 2
+    },
+    "measured_candidates": 2,
+    "p_value": 0.00390625,
+    "prediction": {
+      "effective_model_kind": "hybrid",
+      "fallback_reasons": [
+        "no historical observations from the current hardware/OS environment",
+        "query feature distance (1.91) exceeds historical training support"
+      ],
+      "fallback_triggered": false,
+      "knowledge_records_loaded": 86,
+      "measured_candidates_count": 2,
+      "online_update_applied": true,
+      "overhead_ms": 19.443,
+      "total_candidates_considered": 18,
+      "uncertainty_level": "high"
+    },
+    "profitability": {
+      "adoption_benefit_s": 0.0,
+      "assumptions": [],
+      "baseline_epoch_s": 4.742524850007612,
+      "baseline_future_duration_s": null,
+      "break_even_epochs": null,
+      "break_even_min_epochs": null,
+      "break_even_sessions": null,
+      "conservative_net_savings_s": -63.20984429999953,
+      "economic_uncertainty": "unavailable",
+      "gross_future_savings_s": 0.0,
+      "is_projected_epoch": false,
+      "lifecycle_evidence": "baseline_retained",
+      "net_savings_s": -63.20984429999953,
+      "optimistic_net_savings_s": -63.20984429999953,
+      "optimization_cost_s": 63.20984429999953,
+      "optimized_epoch_s": 4.742524850007612,
+      "optimized_future_duration_s": null,
+      "planned_epochs": 5,
+      "planned_sessions": 1,
+      "reason": "the recommendation is the initial configuration, so no gain is available",
+      "saved_per_epoch_s": 0.0,
+      "scope": "loader",
+      "status": "not_profitable",
+      "validation_status": "confirmed"
+    },
+    "search_selected_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": true,
+      "prefetch_factor": null
+    },
+    "strategy": "predictive",
+    "total_trials": 4,
+    "valid_pairs": 8,
+    "validation_status": "confirmed",
+    "wall_s": 63.2178
+  },
+  "project": "Project D - Lightning-AI/pytorch-lightning (MNIST LightningDataModule)",
+  "repository": "https://github.com/Lightning-AI/pytorch-lightning"
+}

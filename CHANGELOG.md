@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased - v1.3.0 candidate]
+
+### Added
+
+- **Predictive Configuration Engine (`src/apdo/predictive/`)**:
+  - **Workload Fingerprinting (`fingerprint.py`)**: 58-field schema `1.0` `WorkloadFingerprint` extracted from `ProfileResult` (`extract_fingerprint_from_profile`) or baseline `ConfigMeasurement` with explicit `missing_features`, `environment_signature`, `workload_signature`, strict privacy boundaries, and explicit non-equivalence disclaimer.
+  - **Optional Local Knowledge Store (`store.py`)**: Schema `1.0` local JSONL store (`KnowledgeStore`, `KnowledgeRecord`, `KnowledgeStoreSummary`, `ImportReport`) under `~/.apdo/knowledge` (kept strictly separate from exact `ConfigCache`), cross-process file locking (`msvcrt`/`fcntl`) + atomic `os.replace()` writes, separate `succeeded`/`failed`/`rejected` outcomes, bounded storage (`max_records=5000`), deduplication, graceful corruption handling, and safe schema-validated JSON import/export (zero telemetry, zero `pickle`).
+  - **Predictive Models (`models.py`)**: Pure-Python deterministic CPU models with safe JSON serialization (`MODEL_SCHEMA_VERSION = "1.0"`): `HeuristicRanker`, `RidgePerformanceModel`, `BoostedTreePerformanceModel`, and default `HybridPredictiveModel` (heuristic prior + shrinkage-blended Ridge residual with leave-one-workload-out 90% empirical error bands gated by sample size and feature support distance).
+  - **Uncertainty & Fallback Engine (`engine.py`)**: `predict_configurations()`, `PredictionResult` (`is_predicted=True`, schema `1.0`), `CandidatePrediction`, `PredictionUncertainty` detecting cold starts, insufficient history, unseen workload families, environment changes, incompatible protocols, out-of-support feature distance, and live directional contradictions (`update_rankings_online()`).
+  - **Opt-In Predictive Search (`search_strategy="predictive"`)**: Additive `apdo.optimize()` options (`knowledge_policy`, `knowledge_directory`, `predictive_model`) integrating baseline fingerprinting, historical lookup, validation budget reservation, conservative multi-worker dominance pruning, online re-ranking, contradiction-triggered safe fallback, and profitability accounting without ever bypassing independent statistical validation or altering `grid`/`adaptive`/`efficient`.
+  - **Reports & CLI**: Additive Schema `5` `"prediction"` section with explicit predicted-vs-measured separation in JSON, `summary()`, and XSS-escaped HTML reports; new CLI commands `apdo predict` and `apdo knowledge {inspect,list,export,import,clear}`, plus `--search-strategy predictive`, `--knowledge-policy`, `--knowledge-dir`, and `--predictive-model` on `benchmark` and `stability`.
+  - **Examples**: Added `examples/predictive_quickstart.py`, `examples/predict_from_profile.py`, and `examples/knowledge_store_workflow.py`.
+
+### Verified highlights
+
+- **Controlled held-out qualification (6 workloads, CPU + RTX 4060 CUDA)**: Median total optimization time reduction **`-33.27%`** vs `efficient` (search phase `-52.30%`, vs `grid` `-65.16%`), including **`-69.00%`** on `cuda_data_bound` (`83.81 s` vs `270.35 s`, `0.0%` regret, `+209.7%` confirmed `8/8`).
+- **Leakage-free LOWFO model evaluation (8 loader families)**: `hybrid` achieved best `log_mae` (`0.4628`), `top1_recall` (`50.0%`), and `pairwise_accuracy` (`66.9%` vs `50.4%` random control), with `75.0%` within-5% Top-3 regret (`87.5%` Top-3 recall for heuristic; `>= 90%` offline Top-3 target partial due to uninstrumented disk-seek contention).
+- **Four real-world external ML projects (zero external leakage, RTX 4060)**: `-74.8%` on CIFAR-10 ResNet18 (`75.56 s` vs `299.97 s` with live contradiction fallback), `-73.9%` on BERT GLUE MRPC (`127.08 s` vs `487.08 s`), `-69.6%` on Lightning MNIST (`63.21 s` vs `207.95 s`), and `+13.8%` honest OOD fallback on Time-Series-Library DLinear (`218.70 s` vs `192.26 s`, preserving `retained_unprofitable`).
+- **Stress & compatibility**: `20/20` stress runs passed (`0` lingering child worker processes), zero new mandatory dependencies, and full preservation of Optimization Schema `5`, Benchmark Protocol `6.0`, Distributed Protocol `1.5`, Integration Protocol `2`, and Profiler Schema `1.0`.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added

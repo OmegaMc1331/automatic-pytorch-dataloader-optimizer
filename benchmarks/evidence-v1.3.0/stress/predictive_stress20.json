@@ -1,0 +1,286 @@
+{
+  "evaluated_at_utc": "2026-12-16T16:35:53.186243+00:00",
+  "runs_completed": 20,
+  "runs_passed": 20,
+  "max_lingering_children": 0,
+  "knowledge_store_summary": {
+    "directory": "C:\\Users\\aurel\\AppData\\Local\\Temp\\apdo-v130-qual\\stress_knowledge",
+    "schema_version": "1.0",
+    "total_records": 63,
+    "succeeded_records": 63,
+    "failed_records": 0,
+    "rejected_records": 0,
+    "distinct_workloads": 1,
+    "distinct_environments": 1,
+    "distinct_families": 0,
+    "protocol_versions": [
+      "6.0"
+    ],
+    "corrupted_lines": 0,
+    "incompatible_lines": 0,
+    "size_bytes": 241108,
+    "max_records": 5000
+  },
+  "runs": [
+    {
+      "run": 1,
+      "duration_s": 15.725,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 2,
+      "duration_s": 15.831,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 3,
+      "duration_s": 15.623,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 4,
+      "duration_s": 15.949,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 5,
+      "duration_s": 15.906,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 6,
+      "duration_s": 15.806,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 7,
+      "duration_s": 15.605,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 8,
+      "duration_s": 16.498,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 9,
+      "duration_s": 15.837,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 10,
+      "duration_s": 23.97,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 4,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 11,
+      "duration_s": 15.829,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 12,
+      "duration_s": 24.214,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 4,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 13,
+      "duration_s": 15.637,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 14,
+      "duration_s": 15.727,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 15,
+      "duration_s": 24.528,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 4,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 16,
+      "duration_s": 15.825,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 17,
+      "duration_s": 15.731,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 18,
+      "duration_s": 15.658,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 19,
+      "duration_s": 16.098,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    },
+    {
+      "run": 20,
+      "duration_s": 15.606,
+      "best_config": {
+        "num_workers": 0,
+        "pin_memory": false,
+        "prefetch_factor": null,
+        "persistent_workers": false
+      },
+      "measured_candidates": 3,
+      "lingering_children": 0,
+      "ok": true
+    }
+  ]
+}

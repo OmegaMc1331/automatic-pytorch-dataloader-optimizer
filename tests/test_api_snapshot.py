@@ -132,6 +132,26 @@ print(json.dumps(payload, sort_keys=True))
         "instrument_transform",
         "optimize",
         "profile",
+        "FINGERPRINT_SCHEMA_VERSION",
+        "KNOWLEDGE_POLICIES",
+        "KNOWLEDGE_STORE_SCHEMA_VERSION",
+        "MODEL_SCHEMA_VERSION",
+        "PREDICTION_SCHEMA_VERSION",
+        "PREDICTIVE_MODEL_KINDS",
+        "BoostedTreePerformanceModel",
+        "CandidatePrediction",
+        "HeuristicRanker",
+        "HybridPredictiveModel",
+        "ImportReport",
+        "KnowledgeRecord",
+        "KnowledgeStore",
+        "KnowledgeStoreSummary",
+        "PredictionResult",
+        "PredictionUncertainty",
+        "RidgePerformanceModel",
+        "WorkloadFingerprint",
+        "extract_fingerprint_from_profile",
+        "predict_configurations",
     ]
     assert payload["distributed_all"] == [
         "DISTRIBUTED_PROTOCOL_VERSION",
@@ -178,6 +198,9 @@ print(json.dumps(payload, sort_keys=True))
         "progress",
         "recommendation_policy",
         "early_stopping",
+        "knowledge_policy",
+        "knowledge_directory",
+        "predictive_model",
     ]
     assert payload["optimize_distributed"] == [
         "dataloader",
@@ -246,6 +269,9 @@ def test_public_defaults_dataclasses_exceptions_cli_and_integrations_match_v1_0(
     assert opt_defaults["validation"] is True
     assert opt_defaults["recommendation_policy"] == "performance"
     assert opt_defaults["early_stopping"] is None
+    assert opt_defaults["knowledge_policy"] is None
+    assert opt_defaults["knowledge_directory"] is None
+    assert opt_defaults["predictive_model"] == "hybrid"
 
     dist_defaults = {
         name: param.default

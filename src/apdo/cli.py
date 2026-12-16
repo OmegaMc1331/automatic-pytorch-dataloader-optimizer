@@ -9,8 +9,16 @@ from typing import Any
 
 from apdo._version import __version__
 from apdo.cache import ConfigCache
+from apdo.config import KNOWLEDGE_POLICIES, SEARCH_STRATEGIES
 from apdo.errors import ApdoError
 from apdo.optimizer import optimize
+from apdo.predictive import (
+    PREDICTIVE_MODEL_KINDS,
+    KnowledgeStore,
+    WorkloadFingerprint,
+    predict_configurations,
+    predict_from_fingerprint,
+)
 from apdo.profiler import profile
 from apdo.stability import evaluate_stability
 
@@ -186,10 +194,36 @@ def build_parser() -> argparse.ArgumentParser:
     )
     benchmark.add_argument(
         "--search-strategy",
-        choices=("grid", "adaptive", "efficient"),
+        choices=SEARCH_STRATEGIES,
         default="grid",
         help=(
-            "grid search, adaptive screening, or efficient diagnostic/pruned search (default: grid)"
+            "grid search, adaptive screening, efficient diagnostic/pruned search, or "
+            "predictive candidate prioritization (default: grid)"
+        ),
+    )
+    benchmark.add_argument(
+        "--knowledge-policy",
+        choices=KNOWLEDGE_POLICIES,
+        default=None,
+        help=(
+            "local predictive knowledge store policy "
+            "(default: read_write for predictive, off otherwise)"
+        ),
+    )
+    benchmark.add_argument(
+        "--knowledge-dir",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="local predictive knowledge store directory (default: ~/.apdo/knowledge)",
+    )
+    benchmark.add_argument(
+        "--predictive-model",
+        choices=PREDICTIVE_MODEL_KINDS,
+        default="hybrid",
+        help=(
+            "predictive ranking model kind when using --search-strategy predictive "
+            "(default: hybrid)"
         ),
     )
     benchmark.add_argument(
@@ -384,8 +418,19 @@ def build_parser() -> argparse.ArgumentParser:
     stability.add_argument("--time-budget-s", type=_positive_float, default=None)
     stability.add_argument(
         "--search-strategy",
-        choices=("grid", "adaptive", "efficient"),
+        choices=SEARCH_STRATEGIES,
         default="grid",
+    )
+    stability.add_argument(
+        "--knowledge-policy",
+        choices=KNOWLEDGE_POLICIES,
+        default=None,
+    )
+    stability.add_argument("--knowledge-dir", type=Path, default=None, metavar="PATH")
+    stability.add_argument(
+        "--predictive-model",
+        choices=PREDICTIVE_MODEL_KINDS,
+        default="hybrid",
     )
     stability.add_argument(
         "--recommendation-policy",
@@ -585,6 +630,83 @@ def build_parser() -> argparse.ArgumentParser:
         help="write a Perfetto / Chrome Trace Event JSON file of observed host spans to PATH",
     )
     prof.set_defaults(handler=_run_profile)
+
+    pred = subparsers.add_parser(
+        "predict",
+        help="predict candidate DataLoader rankings from a profile without running full search",
+        description=(
+            "Profile a DataLoader configuration (or load an exported fingerprint JSON) and "
+            "predict candidate rankings using local historical evidence and physics heuristics."
+        ),
+    )
+    pred_input = pred.add_mutually_exclusive_group(required=True)
+    pred_input.add_argument(
+        "--dataset",
+        metavar="MODULE:FACTORY",
+        help="import path of a zero-argument dataset or DataLoader factory",
+    )
+    pred_input.add_argument(
+        "--factory",
+        metavar="MODULE:FACTORY",
+        help="import path of a callable accepting LoaderConfig and returning a DataLoader",
+    )
+    pred_input.add_argument(
+        "--fingerprint-json",
+        type=Path,
+        metavar="PATH",
+        help="path to a JSON file containing a serialized WorkloadFingerprint",
+    )
+    pred.add_argument("--mode", choices=("loader", "training"), default="loader")
+    pred.add_argument("--epochs", type=_positive_int, default=1)
+    pred.add_argument("--training-step-factory", metavar="MODULE:FACTORY", default=None)
+    pred.add_argument("--batch-size", type=_positive_int, default=None)
+    pred.add_argument("--device", default="auto")
+    pred.add_argument("--max-batches", type=_at_least_two, default=100)
+    pred.add_argument("--max-workers", type=_positive_int, default=None)
+    pred.add_argument("--max-ram-gb", type=_positive_float, default=None)
+    pred.add_argument("--planned-epochs", type=_positive_int, default=None)
+    pred.add_argument("--planned-sessions", type=_positive_int, default=1)
+    pred.add_argument("--selection-metric", choices=("sustained", "amortized"), default="sustained")
+    pred.add_argument(
+        "--model",
+        dest="predictive_model",
+        choices=PREDICTIVE_MODEL_KINDS,
+        default="hybrid",
+    )
+    pred.add_argument("--knowledge-dir", type=Path, default=None, metavar="PATH")
+    pred.add_argument("--seed", type=_nonnegative_int, default=42)
+    pred.add_argument("--json", dest="json_path", type=Path, default=None, metavar="PATH")
+    pred.set_defaults(handler=_run_predict)
+
+    know = subparsers.add_parser(
+        "knowledge",
+        help="inspect, export, import, or clear the local predictive knowledge store",
+        description="Manage the optional local APDO historical benchmark knowledge store.",
+    )
+    know_cmds = know.add_subparsers(dest="knowledge_command", metavar="command", required=True)
+    know_inspect = know_cmds.add_parser("inspect", help="show knowledge store statistics")
+    know_inspect.add_argument("--directory", type=Path, default=None, metavar="PATH")
+    know_inspect.set_defaults(handler=_run_knowledge)
+    know_list = know_cmds.add_parser("list", help="list stored knowledge records")
+    know_list.add_argument("--directory", type=Path, default=None, metavar="PATH")
+    know_list.add_argument("--limit", type=_positive_int, default=20)
+    know_list.set_defaults(handler=_run_knowledge)
+    know_export = know_cmds.add_parser("export", help="export knowledge store to JSON")
+    know_export.add_argument("path", type=Path, metavar="PATH")
+    know_export.add_argument("--directory", type=Path, default=None, metavar="PATH")
+    know_export.set_defaults(handler=_run_knowledge)
+    know_import = know_cmds.add_parser("import", help="import knowledge records from JSON")
+    know_import.add_argument("path", type=Path, metavar="PATH")
+    know_import.add_argument("--directory", type=Path, default=None, metavar="PATH")
+    know_import.set_defaults(handler=_run_knowledge)
+    know_clear = know_cmds.add_parser("clear", help="delete all local knowledge records")
+    know_clear.add_argument("--directory", type=Path, default=None, metavar="PATH")
+    know_clear.add_argument(
+        "--yes",
+        action="store_true",
+        help="confirm deletion of all local knowledge records",
+    )
+    know_clear.set_defaults(handler=_run_knowledge)
     return parser
 
 
@@ -667,6 +789,9 @@ def _run_benchmark(args: argparse.Namespace) -> int:
             progress=progress,
             recommendation_policy=args.recommendation_policy,
             early_stopping=args.early_stopping,
+            knowledge_policy=args.knowledge_policy,
+            knowledge_directory=args.knowledge_dir,
+            predictive_model=args.predictive_model,
         )
     except (ApdoError, OSError) as exc:
         print(f"apdo: {exc}", file=sys.stderr)
@@ -755,6 +880,9 @@ def _run_stability(args: argparse.Namespace) -> int:
             progress=progress,
             recommendation_policy=args.recommendation_policy,
             early_stopping=args.early_stopping,
+            knowledge_policy=args.knowledge_policy,
+            knowledge_directory=args.knowledge_dir,
+            predictive_model=args.predictive_model,
         )
 
     report = evaluate_stability(
@@ -876,6 +1004,138 @@ def _run_profile(args: argparse.Namespace) -> int:
     except OSError as exc:
         print(f"apdo: could not write profile report: {exc}", file=sys.stderr)
         return 1
+    return 0
+
+
+def _run_predict(args: argparse.Namespace) -> int:
+    import json as _json
+
+    try:
+        if args.fingerprint_json is not None:
+            raw = _json.loads(args.fingerprint_json.read_text(encoding="utf-8"))
+            if (
+                isinstance(raw, dict)
+                and "fingerprint" in raw
+                and isinstance(raw["fingerprint"], dict)
+            ):
+                raw = raw["fingerprint"]
+            fp = WorkloadFingerprint.from_dict(raw)
+            store = KnowledgeStore(args.knowledge_dir)
+            records, _, _ = store.load_all()
+            pred = predict_from_fingerprint(
+                fp,
+                records=records,
+                selection_metric=args.selection_metric,
+                max_workers=args.max_workers,
+                max_ram_gb=args.max_ram_gb,
+                model_kind=args.predictive_model,
+            )
+        else:
+            data = _load_dataset(args.dataset) if args.dataset is not None else None
+            dataloader_factory = (
+                _load_attribute(args.factory, "loader factory")
+                if args.factory is not None
+                else None
+            )
+            training_step_factory = (
+                _load_attribute(args.training_step_factory, "training step factory")
+                if args.training_step_factory is not None
+                else None
+            )
+            prof = profile(
+                data,
+                batch_size=args.batch_size,
+                device=args.device,
+                dataloader_factory=dataloader_factory,
+                mode=args.mode,
+                epochs=args.epochs,
+                training_step_factory=training_step_factory,
+                max_batches=args.max_batches,
+                max_ram_gb=args.max_ram_gb,
+                seed=args.seed,
+                planned_epochs=args.planned_epochs,
+            )
+            pred = predict_configurations(
+                prof,
+                knowledge_directory=args.knowledge_dir,
+                selection_metric=args.selection_metric,
+                max_workers=args.max_workers,
+                planned_epochs=args.planned_epochs,
+                planned_sessions=args.planned_sessions,
+                max_ram_gb=args.max_ram_gb,
+                model_kind=args.predictive_model,
+            )
+    except (_CliError, ApdoError, OSError, ValueError, TypeError) as exc:
+        print(f"apdo: {exc}", file=sys.stderr)
+        return 1
+
+    print(pred.summary())
+    if args.json_path is not None:
+        try:
+            pred.to_json(args.json_path)
+            print(f"JSON prediction written to {args.json_path}")
+        except OSError as exc:
+            print(f"apdo: could not write prediction report: {exc}", file=sys.stderr)
+            return 1
+    return 0
+
+
+def _run_knowledge(args: argparse.Namespace) -> int:
+    store = KnowledgeStore(args.directory)
+    cmd = args.knowledge_command
+    if cmd == "inspect":
+        print(store.inspect().summary())
+        return 0
+    if cmd == "list":
+        records = store.list_records()
+        if not records:
+            print(f"No knowledge records in {store.directory}")
+            return 0
+        shown = records[-args.limit :]
+        print(f"Knowledge records in {store.directory}: showing {len(shown)} of {len(records)}")
+        for rec in shown:
+            rel = (
+                f"{rec.relative_sustained_throughput:.2f}x"
+                if rec.relative_sustained_throughput is not None
+                else "n/a"
+            )
+            print(
+                f"  {rec.created_at[:19]}  {rec.record_id[:10]}  {rec.outcome:<9}  "
+                f"{rec.validation_status:<13}  rel={rel:<6}  {rec.config.describe()}"
+            )
+        return 0
+    if cmd == "export":
+        try:
+            count = store.export_json(args.path)
+        except OSError as exc:
+            print(f"apdo: could not export knowledge store: {exc}", file=sys.stderr)
+            return 1
+        print(f"Exported {count} knowledge record(s) to {args.path}")
+        return 0
+    if cmd == "import":
+        try:
+            report = store.import_json(args.path)
+        except (ApdoError, OSError) as exc:
+            print(f"apdo: could not import knowledge store: {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"Imported {report.imported} record(s) from {report.source_path} "
+            f"(deduplicated: {report.deduplicated}, malformed: {report.rejected_malformed}, "
+            f"incompatible: {report.rejected_incompatible})"
+        )
+        return 0
+    if not args.yes:
+        print(
+            "apdo: knowledge clear requires --yes to delete local knowledge records",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        removed = store.clear()
+    except OSError as exc:
+        print(f"apdo: could not clear knowledge store: {exc}", file=sys.stderr)
+        return 1
+    print(f"Removed {removed} knowledge record(s) from {store.directory}")
     return 0
 
 
