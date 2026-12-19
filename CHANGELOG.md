@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased - v1.4.0 candidate]
+
+### Added
+
+- **Runtime Adaptive Optimization (`src/apdo/runtime/`)**:
+  - **Runtime Controller & State Machine (`controller.py`, `config.py`)**: Opt-in `apdo.RuntimeOptimizer` supporting explicit `observe`, `recommend`, and `adaptive` modes, `RuntimeConstraints`, and a 9-state lifecycle (`observing`, `evaluating`, `transition_pending`, `adapted`, `stabilizing`, `regression_detected`, `rollback_pending`, `safe_fallback`, `disabled`).
+  - **Low-Overhead Monitoring (`monitor.py`)**: `MonitoredEpochLoader` with zero hidden training steps, zero forced per-batch CUDA sync, bounded latency stats, lightweight background resource sampling, explicit per-metric provenance (`directly_observed`, `estimated`, `unavailable`), and `extract_fingerprint_from_runtime()`.
+  - **Workload Drift Detection (`drift.py`)**: `WorkloadDriftDetector` comparing `ewma`, `rolling_robust`, `page_hinkley`, and default `hybrid` modes with hysteresis, minimum observation windows, and cooldown.
+  - **Safe Epoch-Boundary Transitions (`transitions.py`)**: `EpochLoaderManager` enforcing epoch-boundary-only reconstruction, preserved `dataset`/`batch_size`/`drop_last`/`collate_fn`/sampler invariants, persistent worker reuse across unchanged epochs, default stochastic-transform refusal (`allow_stochastic_adaptation=False`), and recoverable failure fallback.
+  - **Runtime Economics (`economics.py`)**: Amdahl's-law data-wait gating, transition/monitoring/prediction/rollback overhead accounting, horizon-aware net-benefit checks, and anti-oscillation caps.
+  - **Online Observational Knowledge (`src/apdo/predictive/store.py`)**: Additive `record_runtime_observations()` storing runtime records distinctly as `runtime_observational`, `runtime_confounded`, `runtime_rejected`, or `runtime_failed` (never `confirmed`), excluding confounded records from predictive training.
+  - **Reports, CLI & Examples (`report.py`, `cli.py`, `examples/`)**: Runtime Schema `1.0` JSON export, terminal `summary()`, offline SVG HTML timeline (`to_html()`), `apdo runtime-report` CLI command, `examples/runtime_adaptive_quickstart.py`, and `examples/runtime_observe_and_report.py`.
+
+### Verified highlights
+
+- **Monitoring overhead (5 alternating pairs)**: `+0.78%` median on CPU and `+0.11%` median on RTX 4060 CUDA (meeting the `<= 3%` target).
+- **Drift detection**: Default `hybrid` achieved `0.0%` false-positive rate, `100%` detection, and `0.0` epoch median latency across 6 controlled streams.
+- **Controlled qualification (12 scenarios)**: `+37.21%` median net improvement on qualifying dynamic/data-bound workloads (`+45.4%` data-bound, `+82.8%` CPU contention, `+46.9%` long horizon), `12/12` exact sample & optimizer-step accounting, and `0` lingering child worker processes.
+- **Real-world external ML projects (RTX 4060 CUDA)**: `-49.1%` (`+101.95%` speedup, `103.64 s -> 52.73 s`) across `3/3` alternating pairs with bit-for-bit identical final loss on `thuml/Time-Series-Library` DLinear; `0/3` spurious adaptations on `huggingface/accelerate` GLUE MRPC `bert-base-cased`; `0/2` adaptations (`-0.06%` overhead) on stable `kuangliu/pytorch-cifar` ResNet18 and live epoch-3 rollback protection on the dynamic augmentation curriculum.
+- **20-run stress suite & compatibility**: `20/20` passed (`0` lingering children), zero new mandatory dependencies, zero global PyTorch monkey-patching, and full preservation of all `v1.x` schemas, protocols, and defaults.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added

@@ -20,6 +20,11 @@ from apdo.predictive import (
     predict_from_fingerprint,
 )
 from apdo.profiler import profile
+from apdo.runtime import (
+    load_runtime_report_json,
+    render_runtime_html,
+    summarize_runtime_report_dict,
+)
 from apdo.stability import evaluate_stability
 
 
@@ -707,6 +712,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="confirm deletion of all local knowledge records",
     )
     know_clear.set_defaults(handler=_run_knowledge)
+
+    rt_rep = subparsers.add_parser(
+        "runtime-report",
+        help="inspect or render an offline HTML timeline from a saved RuntimeReport JSON",
+        description=(
+            "Read a serialized APDO RuntimeReport JSON file, display a concise summary, "
+            "and optionally render an offline interactive HTML timeline."
+        ),
+    )
+    rt_rep.add_argument("path", type=Path, metavar="PATH", help="path to RuntimeReport JSON")
+    rt_rep.add_argument(
+        "--html",
+        dest="html_path",
+        type=Path,
+        default=None,
+        metavar="HTML_PATH",
+        help="write an offline HTML timeline report to HTML_PATH",
+    )
+    rt_rep.set_defaults(handler=_run_runtime_report)
     return parser
 
 
@@ -1136,6 +1160,24 @@ def _run_knowledge(args: argparse.Namespace) -> int:
         print(f"apdo: could not clear knowledge store: {exc}", file=sys.stderr)
         return 1
     print(f"Removed {removed} knowledge record(s) from {store.directory}")
+    return 0
+
+
+def _run_runtime_report(args: argparse.Namespace) -> int:
+    try:
+        payload = load_runtime_report_json(args.path)
+    except (OSError, ValueError) as exc:
+        print(f"apdo: could not read runtime report: {exc}", file=sys.stderr)
+        return 1
+    print(summarize_runtime_report_dict(payload))
+    if args.html_path is not None:
+        try:
+            args.html_path.parent.mkdir(parents=True, exist_ok=True)
+            args.html_path.write_text(render_runtime_html(payload), encoding="utf-8")
+            print(f"HTML runtime report written to {args.html_path}")
+        except OSError as exc:
+            print(f"apdo: could not write HTML runtime report: {exc}", file=sys.stderr)
+            return 1
     return 0
 
 

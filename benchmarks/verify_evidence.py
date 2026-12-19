@@ -87,6 +87,18 @@ V130_DOCUMENTS = (
     "compatibility/pip-audit-project.json",
     "release_gates.json",
 )
+V140_DOCUMENTS = (
+    "drift/drift_comparison.json",
+    "overhead/monitoring_overhead.json",
+    "controlled/controlled_summary.json",
+    "external-projects/project_a_cv/summary.json",
+    "external-projects/project_b_nlp/summary.json",
+    "external-projects/project_c_timeseries/summary.json",
+    "stress/runtime_stress20.json",
+    "compatibility/hardware_inventory.json",
+    "compatibility/pip-audit-project.json",
+    "release_gates.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -459,7 +471,17 @@ def verify_evidence(
         payload = _load(path, errors)
         if payload is None:
             continue
-        if release == "v1.3.0" and isinstance(payload, dict):
+        if release == "v1.4.0" and isinstance(payload, dict):
+            if relative == "stress/runtime_stress20.json" and (
+                not payload.get("all_passed") or payload.get("max_lingering_children") != 0
+            ):
+                errors.append(f"{path}: runtime stress test failed or left lingering children")
+            elif relative == "controlled/controlled_summary.json" and not (
+                payload.get("all_sample_accounting_exact")
+                and payload.get("all_step_accounting_exact")
+            ):
+                errors.append(f"{path}: controlled suite accounting mismatch")
+        elif release == "v1.3.0" and isinstance(payload, dict):
             _check_v130_document(path, relative, payload, errors)
         elif release == "v1.2.0" and isinstance(payload, dict):
             _check_v120_document(path, relative, payload, errors)
@@ -500,7 +522,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0", "v1.3.0"),
+        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0", "v1.3.0", "v1.4.0"),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -516,6 +538,8 @@ def main() -> int:
         required = V120_DOCUMENTS
     elif args.release == "v1.3.0":
         required = V130_DOCUMENTS
+    elif args.release == "v1.4.0":
+        required = V140_DOCUMENTS
     else:
         required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required, release=args.release)

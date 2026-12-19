@@ -1,0 +1,217 @@
+{
+  "evaluated_at_utc": "2026-12-18T22:21:41.025442+00:00",
+  "detectors": {
+    "ewma": {
+      "false_positive_rate": 0.5,
+      "missed_detections": 0,
+      "detection_rate": 1.0,
+      "median_detection_latency_epochs": 0.0,
+      "mean_detection_latency_epochs": 0.5,
+      "streams": {
+        "stable_noisy_5pct": {
+          "expected_change_epoch": null,
+          "triggered": false,
+          "first_trigger_epoch": null,
+          "event_count": 0
+        },
+        "isolated_single_spike": {
+          "expected_change_epoch": null,
+          "triggered": true,
+          "first_trigger_epoch": 7,
+          "event_count": 1
+        },
+        "sudden_latency_2_5x": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 5,
+          "detection_latency_epochs": 0,
+          "event_count": 7
+        },
+        "gradual_latency_ramp": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 7,
+          "detection_latency_epochs": 2,
+          "event_count": 7
+        },
+        "memory_pressure_surge": {
+          "expected_change_epoch": 4,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 4,
+          "detection_latency_epochs": 0,
+          "event_count": 5
+        },
+        "data_bound_shift": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 5,
+          "detection_latency_epochs": 0,
+          "event_count": 8
+        }
+      }
+    },
+    "rolling_robust": {
+      "false_positive_rate": 0.0,
+      "missed_detections": 0,
+      "detection_rate": 1.0,
+      "median_detection_latency_epochs": 1.0,
+      "mean_detection_latency_epochs": 1.0,
+      "streams": {
+        "stable_noisy_5pct": {
+          "expected_change_epoch": null,
+          "triggered": false,
+          "first_trigger_epoch": null,
+          "event_count": 0
+        },
+        "isolated_single_spike": {
+          "expected_change_epoch": null,
+          "triggered": false,
+          "first_trigger_epoch": null,
+          "event_count": 0
+        },
+        "sudden_latency_2_5x": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 6,
+          "detection_latency_epochs": 1,
+          "event_count": 9
+        },
+        "gradual_latency_ramp": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 7,
+          "detection_latency_epochs": 2,
+          "event_count": 8
+        },
+        "memory_pressure_surge": {
+          "expected_change_epoch": 4,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 4,
+          "detection_latency_epochs": 0,
+          "event_count": 6
+        },
+        "data_bound_shift": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 6,
+          "detection_latency_epochs": 1,
+          "event_count": 9
+        }
+      }
+    },
+    "page_hinkley": {
+      "false_positive_rate": 0.5,
+      "missed_detections": 0,
+      "detection_rate": 1.0,
+      "median_detection_latency_epochs": 0.0,
+      "mean_detection_latency_epochs": 0.25,
+      "streams": {
+        "stable_noisy_5pct": {
+          "expected_change_epoch": null,
+          "triggered": false,
+          "first_trigger_epoch": null,
+          "event_count": 0
+        },
+        "isolated_single_spike": {
+          "expected_change_epoch": null,
+          "triggered": true,
+          "first_trigger_epoch": 6,
+          "event_count": 2
+        },
+        "sudden_latency_2_5x": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 5,
+          "detection_latency_epochs": 0,
+          "event_count": 9
+        },
+        "gradual_latency_ramp": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 6,
+          "detection_latency_epochs": 1,
+          "event_count": 7
+        },
+        "memory_pressure_surge": {
+          "expected_change_epoch": 4,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 4,
+          "detection_latency_epochs": 0,
+          "event_count": 6
+        },
+        "data_bound_shift": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 5,
+          "detection_latency_epochs": 0,
+          "event_count": 9
+        }
+      }
+    },
+    "hybrid": {
+      "false_positive_rate": 0.0,
+      "missed_detections": 0,
+      "detection_rate": 1.0,
+      "median_detection_latency_epochs": 0.0,
+      "mean_detection_latency_epochs": 0.5,
+      "streams": {
+        "stable_noisy_5pct": {
+          "expected_change_epoch": null,
+          "triggered": false,
+          "first_trigger_epoch": null,
+          "event_count": 0
+        },
+        "isolated_single_spike": {
+          "expected_change_epoch": null,
+          "triggered": false,
+          "first_trigger_epoch": null,
+          "event_count": 0
+        },
+        "sudden_latency_2_5x": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 5,
+          "detection_latency_epochs": 0,
+          "event_count": 7
+        },
+        "gradual_latency_ramp": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 7,
+          "detection_latency_epochs": 2,
+          "event_count": 8
+        },
+        "memory_pressure_surge": {
+          "expected_change_epoch": 4,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 4,
+          "detection_latency_epochs": 0,
+          "event_count": 6
+        },
+        "data_bound_shift": {
+          "expected_change_epoch": 5,
+          "triggered": true,
+          "early_false_positive": false,
+          "first_valid_trigger_epoch": 5,
+          "detection_latency_epochs": 0,
+          "event_count": 8
+        }
+      }
+    }
+  }
+}

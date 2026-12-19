@@ -1,5 +1,25 @@
 # APDO Migration Guide
 
+## 0a. v1.3.0 to v1.4.0
+
+`v1.4.0` is a backward-compatible minor release introducing opt-in Runtime Adaptive
+Optimization (`src/apdo/runtime/`).
+
+- **Zero breaking changes**: Existing `v1.0–v1.3` APIs, defaults, Optimization JSON
+  Schema `5`, Profiler Schema `1.0`, Predictive Schema `1.0`, Benchmark Protocol `6.0`,
+  Distributed Protocol `1.5`, and Integration Protocol `2` remain unchanged.
+- **Opt-in `v1.4.0` capabilities**:
+  - Wrap epoch loops with `apdo.RuntimeOptimizer(loader_factory=..., mode="observe"|"recommend"|"adaptive")`
+    and `with controller.epoch(epoch) as loader:`.
+  - Pass `allow_stochastic_adaptation=True` only when you explicitly accept per-worker
+    RNG stream differences across worker count changes on template `DataLoader`s with
+    stochastic transforms; otherwise APDO safely stays in `recommend` mode.
+  - Export Schema `1.0` runtime reports with `controller.to_json(...)` and offline SVG
+    timelines with `controller.to_html(...)` or `apdo runtime-report <json> --html <out.html>`.
+  - Opt into local runtime knowledge ingestion with `knowledge_policy="write"` or
+    `"read_write"`; runtime observations are tagged `runtime_observational` /
+    `runtime_confounded` and never acquire independently validated `"confirmed"` status.
+
 ## 0. v1.2.0 to v1.3.0
 
 `v1.3.0` is a backward-compatible minor release introducing the opt-in Predictive

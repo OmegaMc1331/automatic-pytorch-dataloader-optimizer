@@ -3,16 +3,16 @@
 ## A. Purpose
 
 This document defines the public stability commitments for the APDO `v1.x` release
-line (frozen in `v1.0.0`, preserved in `v1.0.1`, extended additively in `v1.1.0`, refined additively in `v1.1.1`, extended additively with the DataLoader Profiler in `v1.2.0`, and extended additively with the Predictive Configuration Engine in `v1.3.0`). It does not promise that
+line (frozen in `v1.0.0`, preserved in `v1.0.1`, extended additively in `v1.1.0`, refined additively in `v1.1.1`, extended additively with the DataLoader Profiler in `v1.2.0`, extended additively with the Predictive Configuration Engine in `v1.3.0`, and extended additively with Runtime Adaptive Optimization in `v1.4.0`). It does not promise that
 every internal module, HTML style, or implementation detail is frozen.
 
 ## B. Stability tiers
 
 | Tier | Surface | Commitment |
 | --- | --- | --- |
-| Stable | `apdo.optimize`, `apdo.profile`, `apdo.compare_profiles`, `apdo.predict_configurations`, `apdo.extract_fingerprint_from_profile`, `apdo.KnowledgeStore`, `apdo.WorkloadFingerprint`, `apdo.PredictionResult`, `apdo.evaluate_stability`, `apdo.OptimizationResult`, `apdo.ProfileResult`, `apdo.LoaderConfig`, `apdo.BenchmarkSettings`, `apdo.instrument_dataset`, `apdo.instrument_transform`, `apdo.instrument_collate`, documented exceptions | Backward-compatible within the `v1.x` line; removal follows the deprecation policy |
+| Stable | `apdo.optimize`, `apdo.profile`, `apdo.compare_profiles`, `apdo.predict_configurations`, `apdo.extract_fingerprint_from_profile`, `apdo.KnowledgeStore`, `apdo.WorkloadFingerprint`, `apdo.PredictionResult`, `apdo.RuntimeOptimizer`, `apdo.RuntimeConstraints`, `apdo.RuntimeReport`, `apdo.WorkloadDriftDetector`, `apdo.evaluate_stability`, `apdo.OptimizationResult`, `apdo.ProfileResult`, `apdo.LoaderConfig`, `apdo.BenchmarkSettings`, `apdo.instrument_dataset`, `apdo.instrument_transform`, `apdo.instrument_collate`, documented exceptions | Backward-compatible within the `v1.x` line; removal follows the deprecation policy |
 | Stable | `apdo.distributed.optimize_distributed`, `apdo.distributed.DistributedContext`, `DISTRIBUTED_PROTOCOL_VERSION` | Same as above; distributed protocol changes are additive or explicitly versioned |
-| Stable | JSON schema `5` (optimization), profiler JSON schema `1.0`, fingerprint/knowledge/model/prediction schemas `1.0`, benchmark protocol `6.0`, integration protocol `2`, distributed protocol `1.5` | Additive fields only; no field removal or reinterpretation without a protocol bump |
+| Stable | JSON schema `5` (optimization), profiler JSON schema `1.0`, fingerprint/knowledge/model/prediction schemas `1.0`, runtime JSON schema `1.0`, benchmark protocol `6.0`, integration protocol `2`, distributed protocol `1.5` | Additive fields only; no field removal or reinterpretation without a protocol bump |
 | Stable | CLI commands documented in `README.md` | Backward-compatible flags; new flags are additive |
 | Experimental | Distributed training via `allow_experimental_training=True` | May change; still requires explicit opt-in |
 | Internal | Modules, helpers, caches, and private attributes not exported from `apdo` or `apdo.distributed` | No compatibility promise |

@@ -305,6 +305,8 @@ def predict_from_fingerprint(
             continue
         if rec.fingerprint.benchmark_mode != fingerprint.benchmark_mode:
             continue
+        if rec.provenance == "runtime_confounded":
+            continue
         if rec.outcome == "succeeded":
             compatible_success.append(rec)
         elif rec.outcome == "failed":

@@ -1,0 +1,1206 @@
+{
+  "evaluated_at_utc": "2026-12-18T23:18:12.767604+00:00",
+  "environment": {
+    "python_version": "3.14.5",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "cpu_count": 16,
+    "cpu_affinity_count": null,
+    "effective_cpu_count": 16,
+    "multiprocessing_start_method": "default",
+    "torch_version": "2.14.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cuda_devices": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000,
+        "capability": [
+          8,
+          9
+        ]
+      }
+    ],
+    "total_memory_bytes": 16802754560,
+    "available_memory_bytes": 4659290112,
+    "torch_num_threads": 1,
+    "cgroup_memory_limit_bytes": null,
+    "cgroup_cpu_limit": null
+  },
+  "scenario_count": 12,
+  "dynamic_qualifying_scenarios": [
+    "stable_data_loading_bound",
+    "increasing_cpu_contention",
+    "decreasing_cpu_contention",
+    "storage_performance_change",
+    "variable_transform_complexity",
+    "long_training_horizon"
+  ],
+  "median_dynamic_net_improvement_percent": 37.21048485326354,
+  "mean_dynamic_net_improvement_percent": 25.097375674908992,
+  "stable_control_scenarios": [
+    "stable_compute_bound",
+    "short_training_horizon",
+    "noisy_workload_negative_control"
+  ],
+  "median_stable_observe_overhead_percent": 6.746907195274147,
+  "all_sample_accounting_exact": true,
+  "all_step_accounting_exact": true,
+  "max_lingering_children": 0,
+  "scenarios": {
+    "stable_compute_bound": {
+      "scenario": "stable_compute_bound",
+      "device": "cuda:0",
+      "epochs": 5,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "stable_compute_bound",
+          "total_wall_s": 23.672817200014833,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1280,
+          "steps_total": 40,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "stable_compute_bound",
+          "total_wall_s": 8.751371600024868,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1280,
+          "steps_total": 40,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v130_predictive": {
+          "arm": "v130_predictive",
+          "scenario": "stable_compute_bound",
+          "total_wall_s": 39.639354999992065,
+          "upfront_opt_s": 37.74876759998733,
+          "samples_total": 1280,
+          "steps_total": 40,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "stable_compute_bound",
+          "total_wall_s": 2.332437300006859,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1280,
+          "steps_total": 40,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 1,
+          "monitoring_overhead_fraction": 0.00616835041801273,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "stable_compute_bound",
+          "total_wall_s": 2.1338214999996126,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1280,
+          "steps_total": 40,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": 0.005602297775490116,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": 90.98619533969841,
+      "observe_overhead_vs_baseline_percent": -90.14719169121368,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "stable_data_loading_bound": {
+      "scenario": "stable_data_loading_bound",
+      "device": "cpu",
+      "epochs": 8,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "stable_data_loading_bound",
+          "total_wall_s": 47.62580389995128,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "stable_data_loading_bound",
+          "total_wall_s": 21.605037300032564,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v130_predictive": {
+          "arm": "v130_predictive",
+          "scenario": "stable_data_loading_bound",
+          "total_wall_s": 71.52810170000885,
+          "upfront_opt_s": 18.86475279997103,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "stable_data_loading_bound",
+          "total_wall_s": 45.40922299999511,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": 0.0001881939126917346,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "stable_data_loading_bound",
+          "total_wall_s": 26.003303300007246,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 1,
+          "rollbacks": 0,
+          "drift_events": 4,
+          "monitoring_overhead_fraction": 0.0003073390245770255,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": 45.400809706786184,
+      "observe_overhead_vs_baseline_percent": -4.654159548913017,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "increasing_cpu_contention": {
+      "scenario": "increasing_cpu_contention",
+      "device": "cpu",
+      "epochs": 8,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "increasing_cpu_contention",
+          "total_wall_s": 48.03290679998463,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1024,
+          "steps_total": 32,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "increasing_cpu_contention",
+          "total_wall_s": 1.3952213000156917,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1024,
+          "steps_total": 32,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v130_predictive": {
+          "arm": "v130_predictive",
+          "scenario": "increasing_cpu_contention",
+          "total_wall_s": 26.051262599998154,
+          "upfront_opt_s": 24.684739199990872,
+          "samples_total": 1024,
+          "steps_total": 32,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "increasing_cpu_contention",
+          "total_wall_s": 49.941279499966186,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1024,
+          "steps_total": 32,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 8,
+          "monitoring_overhead_fraction": 0.00016345599340618363,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "increasing_cpu_contention",
+          "total_wall_s": 8.264961199951358,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1024,
+          "steps_total": 32,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 1,
+          "rollbacks": 0,
+          "drift_events": 5,
+          "monitoring_overhead_fraction": 0.001452786237397951,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": 82.7931271485031,
+      "observe_overhead_vs_baseline_percent": 3.973052698909669,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "decreasing_cpu_contention": {
+      "scenario": "decreasing_cpu_contention",
+      "device": "cpu",
+      "epochs": 8,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "decreasing_cpu_contention",
+          "total_wall_s": 50.75421189999906,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "decreasing_cpu_contention",
+          "total_wall_s": 31.392155700013973,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "decreasing_cpu_contention",
+          "total_wall_s": 37.64335259998916,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 5,
+          "monitoring_overhead_fraction": 0.0002762016751578634,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "decreasing_cpu_contention",
+          "total_wall_s": 36.02525840001181,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2048,
+          "steps_total": 64,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 2,
+          "rollbacks": 1,
+          "drift_events": 1,
+          "monitoring_overhead_fraction": 0.0002800641135950376,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": 29.020159999740887,
+      "observe_overhead_vs_baseline_percent": -25.832061634297876,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "memory_pressure_change": {
+      "scenario": "memory_pressure_change",
+      "device": "cpu",
+      "epochs": 6,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "memory_pressure_change",
+          "total_wall_s": 5.9906933000311255,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "memory_pressure_change",
+          "total_wall_s": 2.632625599973835,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "memory_pressure_change",
+          "total_wall_s": 6.974028899974655,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 7,
+          "monitoring_overhead_fraction": 0.0009938900418466228,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "memory_pressure_change",
+          "total_wall_s": 9.252738800016232,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 1,
+          "rollbacks": 0,
+          "drift_events": 3,
+          "monitoring_overhead_fraction": 0.0008428357734965567,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": -54.451886227728565,
+      "observe_overhead_vs_baseline_percent": 16.41438729534728,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "storage_performance_change": {
+      "scenario": "storage_performance_change",
+      "device": "cpu",
+      "epochs": 7,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "storage_performance_change",
+          "total_wall_s": 20.541202099993825,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "storage_performance_change",
+          "total_wall_s": 24.479145999997854,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "storage_performance_change",
+          "total_wall_s": 24.585759199981112,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 8,
+          "monitoring_overhead_fraction": 0.0002965140414398943,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "storage_performance_change",
+          "total_wall_s": 30.77320170000894,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 1,
+          "rollbacks": 1,
+          "drift_events": 4,
+          "monitoring_overhead_fraction": 0.0003039610554731342,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": -49.81207794074618,
+      "observe_overhead_vs_baseline_percent": 19.689972769356583,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "variable_transform_complexity": {
+      "scenario": "variable_transform_complexity",
+      "device": "cpu",
+      "epochs": 9,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "variable_transform_complexity",
+          "total_wall_s": 58.583539900020696,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2304,
+          "steps_total": 72,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "variable_transform_complexity",
+          "total_wall_s": 34.97929909999948,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2304,
+          "steps_total": 72,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v130_predictive": {
+          "arm": "v130_predictive",
+          "scenario": "variable_transform_complexity",
+          "total_wall_s": 80.81825519999256,
+          "upfront_opt_s": 22.534815200022422,
+          "samples_total": 2304,
+          "steps_total": 72,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "variable_transform_complexity",
+          "total_wall_s": 57.26706069998909,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2304,
+          "steps_total": 72,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 8,
+          "monitoring_overhead_fraction": 0.00021672042308345908,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "variable_transform_complexity",
+          "total_wall_s": 60.744745399977546,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2304,
+          "steps_total": 72,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 1,
+          "rollbacks": 1,
+          "drift_events": 3,
+          "monitoring_overhead_fraction": 0.00019272437651675063,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": -3.689100221060705,
+      "observe_overhead_vs_baseline_percent": -2.2471827449797774,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "short_training_horizon": {
+      "scenario": "short_training_horizon",
+      "device": "cpu",
+      "epochs": 3,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "short_training_horizon",
+          "total_wall_s": 9.389195399999153,
+          "upfront_opt_s": 0.0,
+          "samples_total": 576,
+          "steps_total": 18,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "short_training_horizon",
+          "total_wall_s": 10.394096500007436,
+          "upfront_opt_s": 0.0,
+          "samples_total": 576,
+          "steps_total": 18,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v130_predictive": {
+          "arm": "v130_predictive",
+          "scenario": "short_training_horizon",
+          "total_wall_s": 20.00364290003199,
+          "upfront_opt_s": 10.155582799983677,
+          "samples_total": 576,
+          "steps_total": 18,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "short_training_horizon",
+          "total_wall_s": 10.022675700020045,
+          "upfront_opt_s": 0.0,
+          "samples_total": 576,
+          "steps_total": 18,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": 0.00039374455520978794,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "short_training_horizon",
+          "total_wall_s": 11.137096300022677,
+          "upfront_opt_s": 0.0,
+          "samples_total": 576,
+          "steps_total": 18,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 1,
+          "monitoring_overhead_fraction": 0.0003299231845937143,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": -18.616088232903124,
+      "observe_overhead_vs_baseline_percent": 6.746907195274147,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "long_training_horizon": {
+      "scenario": "long_training_horizon",
+      "device": "cpu",
+      "epochs": 10,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "long_training_horizon",
+          "total_wall_s": 80.26479300000938,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2560,
+          "steps_total": 80,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "long_training_horizon",
+          "total_wall_s": 29.52435500000138,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2560,
+          "steps_total": 80,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v130_predictive": {
+          "arm": "v130_predictive",
+          "scenario": "long_training_horizon",
+          "total_wall_s": 111.2915159999975,
+          "upfront_opt_s": 26.40021750004962,
+          "samples_total": 2560,
+          "steps_total": 80,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "long_training_horizon",
+          "total_wall_s": 79.47085829998832,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2560,
+          "steps_total": 80,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": 0.0001740509655532867,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "long_training_horizon",
+          "total_wall_s": 42.643612699990626,
+          "upfront_opt_s": 0.0,
+          "samples_total": 2560,
+          "steps_total": 80,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 1,
+          "rollbacks": 0,
+          "drift_events": 1,
+          "monitoring_overhead_fraction": 0.00036830990086319403,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": 46.87133535623067,
+      "observe_overhead_vs_baseline_percent": -0.9891443936334102,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "noisy_workload_negative_control": {
+      "scenario": "noisy_workload_negative_control",
+      "device": "cpu",
+      "epochs": 7,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "noisy_workload_negative_control",
+          "total_wall_s": 3.6833479999913834,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "noisy_workload_negative_control",
+          "total_wall_s": 3.3911014000186697,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "noisy_workload_negative_control",
+          "total_wall_s": 3.9619215999846347,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 1,
+          "monitoring_overhead_fraction": 0.0028444121165669173,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "noisy_workload_negative_control",
+          "total_wall_s": 3.2405386000173166,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1344,
+          "steps_total": 42,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 3,
+          "monitoring_overhead_fraction": 0.0030882570667915238,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": 12.021926789841814,
+      "observe_overhead_vs_baseline_percent": 7.563054047402062,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "configuration_failure_fallback": {
+      "scenario": "configuration_failure_fallback",
+      "device": "cpu",
+      "epochs": 6,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "configuration_failure_fallback",
+          "total_wall_s": 31.936807900026906,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "configuration_failure_fallback",
+          "total_wall_s": 31.649185699992813,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 1,
+          "monitoring_overhead_fraction": 0.0002417432124114535,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "configuration_failure_fallback",
+          "total_wall_s": 32.19585860002553,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1152,
+          "steps_total": 36,
+          "final_config": {
+            "num_workers": 0,
+            "pin_memory": false,
+            "prefetch_factor": null,
+            "persistent_workers": false
+          },
+          "adaptations": 0,
+          "rollbacks": 1,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": 0.00021254233170127178,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": -0.8111352293239249,
+      "observe_overhead_vs_baseline_percent": -0.90059783349184,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    },
+    "persistent_worker_transition_cleanup": {
+      "scenario": "persistent_worker_transition_cleanup",
+      "device": "cpu",
+      "epochs": 6,
+      "arms": {
+        "fixed_baseline": {
+          "arm": "fixed_baseline",
+          "scenario": "persistent_worker_transition_cleanup",
+          "total_wall_s": 32.111068599973805,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1536,
+          "steps_total": 48,
+          "final_config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "best_static": {
+          "arm": "best_static",
+          "scenario": "persistent_worker_transition_cleanup",
+          "total_wall_s": 21.840003699995577,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1536,
+          "steps_total": 48,
+          "final_config": {
+            "num_workers": 4,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 0,
+          "monitoring_overhead_fraction": null,
+          "lingering_children": 0
+        },
+        "v140_observe": {
+          "arm": "v140_observe",
+          "scenario": "persistent_worker_transition_cleanup",
+          "total_wall_s": 31.968274800048675,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1536,
+          "steps_total": 48,
+          "final_config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 0,
+          "rollbacks": 0,
+          "drift_events": 6,
+          "monitoring_overhead_fraction": 0.00027617856710618896,
+          "lingering_children": 0
+        },
+        "v140_adaptive": {
+          "arm": "v140_adaptive",
+          "scenario": "persistent_worker_transition_cleanup",
+          "total_wall_s": 44.85536119999597,
+          "upfront_opt_s": 0.0,
+          "samples_total": 1536,
+          "steps_total": 48,
+          "final_config": {
+            "num_workers": 2,
+            "pin_memory": false,
+            "prefetch_factor": 2,
+            "persistent_workers": true
+          },
+          "adaptations": 1,
+          "rollbacks": 1,
+          "drift_events": 2,
+          "monitoring_overhead_fraction": 0.0001991905608849242,
+          "lingering_children": 0
+        }
+      },
+      "net_improvement_vs_baseline_percent": -39.68816098518926,
+      "observe_overhead_vs_baseline_percent": -0.4446871628720769,
+      "sample_accounting_exact": true,
+      "step_accounting_exact": true,
+      "max_lingering_children": 0
+    }
+  }
+}
