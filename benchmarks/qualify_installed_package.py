@@ -145,6 +145,29 @@ def main() -> int:
     if predictive_result.prediction is None:
         raise RuntimeError("predictive optimization missing prediction metadata")
 
+    from torch.utils.data import DataLoader
+
+    runtime_loader = DataLoader(dataset, batch_size=32, num_workers=0)
+    with apdo.RuntimeOptimizer(
+        dataloader=runtime_loader,
+        mode="adaptive",
+        device="cpu",
+        max_workers=min(2, cpu_count),
+        planned_epochs=3,
+    ) as runtime_ctrl:
+        for ep in range(3):
+            with runtime_ctrl.epoch(ep) as ep_loader:
+                for batch in ep_loader:
+                    with runtime_ctrl.step():
+                        _ = batch[0].shape[0]
+        runtime_report = runtime_ctrl.report()
+    runtime_json = output_dir / "runtime.json"
+    runtime_html = output_dir / "runtime.html"
+    runtime_report.to_json(runtime_json)
+    runtime_report.to_html(runtime_html)
+    if runtime_report.schema_version != "1.0" or runtime_report.total_samples_processed != 256 * 3:
+        raise RuntimeError("RuntimeOptimizer qualification failed accounting/schema check")
+
     summary: dict[str, Any] = {
         "status": "passed",
         "apdo_version": apdo.__version__,
@@ -177,6 +200,14 @@ def main() -> int:
             "prediction_candidates": len(prediction_result.candidates),
             "validation_status": predictive_result.validation.status,
             "adoption_decision": predictive_result.adoption_decision,
+        },
+        "runtime": {
+            "schema_version": runtime_report.schema_version,
+            "effective_mode": runtime_report.effective_mode,
+            "total_samples": runtime_report.total_samples_processed,
+            "total_steps": runtime_report.total_optimizer_steps_recorded,
+            "json_bytes": runtime_json.stat().st_size,
+            "html_bytes": runtime_html.stat().st_size,
         },
     }
     (output_dir / "qualification.json").write_text(

@@ -11,16 +11,16 @@ It does not replace `torch.utils.data.DataLoader`, does not rely on hardware heu
 
 ## Installation
 
-Install the latest stable release (`1.3.0`) from [PyPI](https://pypi.org/project/apdo/):
+Install the latest stable release (`1.4.0`) from [PyPI](https://pypi.org/project/apdo/):
 
 ```bash
 python -m pip install apdo
 ```
 
-To pin `1.3.0` or upgrade an existing installation:
+To pin `1.4.0` or upgrade an existing installation:
 
 ```bash
-python -m pip install apdo==1.3.0
+python -m pip install apdo==1.4.0
 python -m pip install --upgrade apdo
 ```
 
@@ -37,7 +37,7 @@ python -m pip install "apdo[integrations]"
 Reproducible source install from the immutable GitHub tag:
 
 ```bash
-python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.3.0"
+python -m pip install "git+https://github.com/OmegaMc1331/automatic-pytorch-dataloader-optimizer.git@v1.4.0"
 ```
 
 Requirements: Python `3.10–3.14`, PyTorch `>= 2.10`, and map-style datasets (`__len__` and `__getitem__`).
@@ -113,7 +113,7 @@ after = profile(dataloader=opt.build_dataloader(), device="auto", max_batches=10
 print(compare_profiles(before, after).summary())
 ```
 
-Opt-in runtime adaptive optimization at explicit epoch boundaries (`v1.4.0` candidate):
+Opt-in runtime adaptive optimization at explicit epoch boundaries (`v1.4.0`):
 
 ```python
 from apdo import LoaderConfig, RuntimeOptimizer
@@ -159,7 +159,7 @@ Published `num_workers` rules of thumb frequently degrade performance across mac
 - **Stability analysis**: `evaluate_stability` and `apdo stability` measure recommendation agreement across independent seeds while separating confirmed gains from fallbacks.
 - **Standalone DataLoader Profiler & Bottleneck Analyzer (`v1.2.0`)**: `apdo.profile()` and `apdo profile` diagnose bottlenecks across 12 conservative classes (`compute_bound`, `data_loading_bound`, `worker_startup_bound`, `transfer_bound`, `storage_bound`, `decode_bound`, `transform_bound`, `collate_bound`, `memory_constrained`, `latency_instability`, `mixed`, `unknown`) with explicit `unobserved_phases`, spawn-safe opt-in stage wrappers (`instrument_dataset`, `instrument_transform`, `instrument_collate`), bounded latency/timeline storage, parent + owned worker RSS/PSS and non-destructive CUDA memory snapshots, explainable recommendations, `compare_profiles()`, offline interactive HTML dashboards, and Perfetto/Chrome Trace Event export.
 - **Self-contained reports**: Schema-v5 JSON (optimization), schema-1.0 JSON (profiling & runtime), Chrome/Perfetto traces, and offline HTML reports with zero remote assets.
-- **Runtime Adaptive Optimization (`v1.4.0` candidate)**: Opt-in `apdo.RuntimeOptimizer` (`mode="observe"`, `"recommend"`, or `"adaptive"`) monitors live training with `< 1%` median overhead, detects workload drift (`hybrid` EWMA + Page-Hinkley + robust rolling window), safely adapts `(num_workers, pin_memory, prefetch_factor, persistent_workers)` strictly at verified epoch boundaries with stochastic-transform refusal by default, protects against regressions via automatic rollback, and exports Schema `1.0` JSON + offline SVG HTML timelines (`apdo runtime-report`).
+- **Runtime Adaptive Optimization (`v1.4.0`)**: Opt-in `apdo.RuntimeOptimizer` (`mode="observe"`, `"recommend"`, or `"adaptive"`) monitors live training with `< 1%` median overhead, detects workload drift (`hybrid` EWMA + Page-Hinkley + robust rolling window), safely adapts `(num_workers, pin_memory, prefetch_factor, persistent_workers)` strictly at verified epoch boundaries with stochastic-transform refusal by default, protects against regressions via automatic rollback, and exports Schema `1.0` JSON + offline SVG HTML timelines (`apdo runtime-report`).
 
 ## Verified Benchmarks
 
