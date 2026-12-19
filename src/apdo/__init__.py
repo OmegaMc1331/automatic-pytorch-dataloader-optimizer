@@ -77,6 +77,30 @@ from apdo.profiler import (
 from apdo.profitability import ProfitabilityEstimate
 from apdo.report import OptimizationResult
 from apdo.resources import EnvironmentInfo, GpuInfo
+from apdo.runtime import (
+    DRIFT_DETECTORS,
+    DRIFT_EVENT_TYPES,
+    RUNTIME_MODES,
+    RUNTIME_SCHEMA_VERSION,
+    RUNTIME_STATES,
+    STOCHASTIC_POLICIES,
+    AdaptationEconomicDecision,
+    DriftEvent,
+    DriftObservation,
+    EpochLoaderManager,
+    EpochMetrics,
+    MonitoredEpochLoader,
+    RuntimeConstraints,
+    RuntimeEconomicsSummary,
+    RuntimeOptimizer,
+    RuntimeRecommendation,
+    RuntimeReport,
+    StateTransitionEvent,
+    TransitionRecord,
+    TransitionSafetyReport,
+    WorkloadDriftDetector,
+    extract_fingerprint_from_runtime,
+)
 from apdo.search import PRUNING_REASONS, SearchTrace
 from apdo.stability import StabilityReport, StabilityRun, StabilitySummary, evaluate_stability
 from apdo.training import TrainingStepFactory
@@ -186,4 +210,26 @@ __all__ = [
     "WorkloadFingerprint",
     "extract_fingerprint_from_profile",
     "predict_configurations",
+    "DRIFT_DETECTORS",
+    "DRIFT_EVENT_TYPES",
+    "RUNTIME_MODES",
+    "RUNTIME_SCHEMA_VERSION",
+    "RUNTIME_STATES",
+    "STOCHASTIC_POLICIES",
+    "AdaptationEconomicDecision",
+    "DriftEvent",
+    "DriftObservation",
+    "EpochLoaderManager",
+    "EpochMetrics",
+    "MonitoredEpochLoader",
+    "RuntimeConstraints",
+    "RuntimeEconomicsSummary",
+    "RuntimeOptimizer",
+    "RuntimeRecommendation",
+    "RuntimeReport",
+    "StateTransitionEvent",
+    "TransitionRecord",
+    "TransitionSafetyReport",
+    "WorkloadDriftDetector",
+    "extract_fingerprint_from_runtime",
 ]

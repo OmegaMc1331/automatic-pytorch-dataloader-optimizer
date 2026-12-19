@@ -1,0 +1,169 @@
+{
+  "evaluated_at_utc": "2026-12-18T22:26:31.904964+00:00",
+  "total_runs": 20,
+  "passed_runs": 20,
+  "all_passed": true,
+  "max_lingering_children": 0,
+  "runs": [
+    {
+      "run": 1,
+      "variant": 0,
+      "status": "passed",
+      "duration_s": 2.729649100045208,
+      "lingering_children": 0,
+      "details": "adapt_normal adapts=0"
+    },
+    {
+      "run": 2,
+      "variant": 1,
+      "status": "passed",
+      "duration_s": 7.124400900036562,
+      "lingering_children": 0,
+      "details": "rollback_cycle rollbacks=1"
+    },
+    {
+      "run": 3,
+      "variant": 2,
+      "status": "passed",
+      "duration_s": 0.396683499973733,
+      "lingering_children": 0,
+      "details": "recoverable_fallback_ok"
+    },
+    {
+      "run": 4,
+      "variant": 3,
+      "status": "passed",
+      "duration_s": 6.263325699954294,
+      "lingering_children": 0,
+      "details": "persistent_early_exit_ok"
+    },
+    {
+      "run": 5,
+      "variant": 4,
+      "status": "passed",
+      "duration_s": 6.314951200038195,
+      "lingering_children": 0,
+      "details": "exception_propagation_cleanup_ok"
+    },
+    {
+      "run": 6,
+      "variant": 0,
+      "status": "passed",
+      "duration_s": 2.143966100004036,
+      "lingering_children": 0,
+      "details": "adapt_normal adapts=0"
+    },
+    {
+      "run": 7,
+      "variant": 1,
+      "status": "passed",
+      "duration_s": 6.949017700040713,
+      "lingering_children": 0,
+      "details": "rollback_cycle rollbacks=1"
+    },
+    {
+      "run": 8,
+      "variant": 2,
+      "status": "passed",
+      "duration_s": 0.39924230001633987,
+      "lingering_children": 0,
+      "details": "recoverable_fallback_ok"
+    },
+    {
+      "run": 9,
+      "variant": 3,
+      "status": "passed",
+      "duration_s": 6.2305651000351645,
+      "lingering_children": 0,
+      "details": "persistent_early_exit_ok"
+    },
+    {
+      "run": 10,
+      "variant": 4,
+      "status": "passed",
+      "duration_s": 5.790123899991158,
+      "lingering_children": 0,
+      "details": "exception_propagation_cleanup_ok"
+    },
+    {
+      "run": 11,
+      "variant": 0,
+      "status": "passed",
+      "duration_s": 2.7729053999646567,
+      "lingering_children": 0,
+      "details": "adapt_normal adapts=0"
+    },
+    {
+      "run": 12,
+      "variant": 1,
+      "status": "passed",
+      "duration_s": 7.646615699981339,
+      "lingering_children": 0,
+      "details": "rollback_cycle rollbacks=1"
+    },
+    {
+      "run": 13,
+      "variant": 2,
+      "status": "passed",
+      "duration_s": 0.2836038999957964,
+      "lingering_children": 0,
+      "details": "recoverable_fallback_ok"
+    },
+    {
+      "run": 14,
+      "variant": 3,
+      "status": "passed",
+      "duration_s": 6.123885699955281,
+      "lingering_children": 0,
+      "details": "persistent_early_exit_ok"
+    },
+    {
+      "run": 15,
+      "variant": 4,
+      "status": "passed",
+      "duration_s": 6.866336299979594,
+      "lingering_children": 0,
+      "details": "exception_propagation_cleanup_ok"
+    },
+    {
+      "run": 16,
+      "variant": 0,
+      "status": "passed",
+      "duration_s": 2.733996999973897,
+      "lingering_children": 0,
+      "details": "adapt_normal adapts=0"
+    },
+    {
+      "run": 17,
+      "variant": 1,
+      "status": "passed",
+      "duration_s": 5.72528469999088,
+      "lingering_children": 0,
+      "details": "rollback_cycle rollbacks=1"
+    },
+    {
+      "run": 18,
+      "variant": 2,
+      "status": "passed",
+      "duration_s": 0.2512651999713853,
+      "lingering_children": 0,
+      "details": "recoverable_fallback_ok"
+    },
+    {
+      "run": 19,
+      "variant": 3,
+      "status": "passed",
+      "duration_s": 6.542364799999632,
+      "lingering_children": 0,
+      "details": "persistent_early_exit_ok"
+    },
+    {
+      "run": 20,
+      "variant": 4,
+      "status": "passed",
+      "duration_s": 6.380575000017416,
+      "lingering_children": 0,
+      "details": "exception_propagation_cleanup_ok"
+    }
+  ]
+}

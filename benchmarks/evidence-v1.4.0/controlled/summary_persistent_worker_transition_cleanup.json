@@ -1,0 +1,88 @@
+{
+  "scenario": "persistent_worker_transition_cleanup",
+  "device": "cpu",
+  "epochs": 6,
+  "arms": {
+    "fixed_baseline": {
+      "arm": "fixed_baseline",
+      "scenario": "persistent_worker_transition_cleanup",
+      "total_wall_s": 32.111068599973805,
+      "upfront_opt_s": 0.0,
+      "samples_total": 1536,
+      "steps_total": 48,
+      "final_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "adaptations": 0,
+      "rollbacks": 0,
+      "drift_events": 0,
+      "monitoring_overhead_fraction": null,
+      "lingering_children": 0
+    },
+    "best_static": {
+      "arm": "best_static",
+      "scenario": "persistent_worker_transition_cleanup",
+      "total_wall_s": 21.840003699995577,
+      "upfront_opt_s": 0.0,
+      "samples_total": 1536,
+      "steps_total": 48,
+      "final_config": {
+        "num_workers": 4,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "adaptations": 0,
+      "rollbacks": 0,
+      "drift_events": 0,
+      "monitoring_overhead_fraction": null,
+      "lingering_children": 0
+    },
+    "v140_observe": {
+      "arm": "v140_observe",
+      "scenario": "persistent_worker_transition_cleanup",
+      "total_wall_s": 31.968274800048675,
+      "upfront_opt_s": 0.0,
+      "samples_total": 1536,
+      "steps_total": 48,
+      "final_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "adaptations": 0,
+      "rollbacks": 0,
+      "drift_events": 6,
+      "monitoring_overhead_fraction": 0.00027617856710618896,
+      "lingering_children": 0
+    },
+    "v140_adaptive": {
+      "arm": "v140_adaptive",
+      "scenario": "persistent_worker_transition_cleanup",
+      "total_wall_s": 44.85536119999597,
+      "upfront_opt_s": 0.0,
+      "samples_total": 1536,
+      "steps_total": 48,
+      "final_config": {
+        "num_workers": 2,
+        "pin_memory": false,
+        "prefetch_factor": 2,
+        "persistent_workers": true
+      },
+      "adaptations": 1,
+      "rollbacks": 1,
+      "drift_events": 2,
+      "monitoring_overhead_fraction": 0.0001991905608849242,
+      "lingering_children": 0
+    }
+  },
+  "net_improvement_vs_baseline_percent": -39.68816098518926,
+  "observe_overhead_vs_baseline_percent": -0.4446871628720769,
+  "sample_accounting_exact": true,
+  "step_accounting_exact": true,
+  "max_lingering_children": 0
+}

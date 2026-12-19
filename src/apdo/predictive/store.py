@@ -36,7 +36,14 @@ MAX_RECORD_LINE_BYTES = 256 * 1024
 
 KNOWLEDGE_POLICIES = ("off", "read", "write", "read_write")
 KNOWLEDGE_OUTCOMES = ("succeeded", "failed", "rejected")
-KNOWLEDGE_PROVENANCES = ("optimization", "profile", "external_evidence", "imported")
+KNOWLEDGE_PROVENANCES = (
+    "optimization",
+    "profile",
+    "external_evidence",
+    "imported",
+    "runtime_observational",
+    "runtime_confounded",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -530,6 +537,198 @@ class KnowledgeStore:
             rejected_malformed=rejected_malformed,
             rejected_incompatible=rejected_incompatible,
         )
+
+    def record_runtime_observations(
+        self,
+        *,
+        epochs: Sequence[Any],
+        transitions: Sequence[Any],
+        drift_events: Sequence[Any],
+        failed_configs: Sequence[LoaderConfig],
+        rejected_configs: Sequence[LoaderConfig],
+        environment: EnvironmentInfo,
+        device: Any,
+        input_kind: str,
+        dataset_size: int | None,
+        batch_size: int | None,
+        expected_batches: int | None,
+        sampler_type: str | None,
+        drop_last: bool | None,
+        has_custom_collate: bool | None,
+        planned_epochs: int | None,
+        initial_config: LoaderConfig,
+        campaign_id: str | None = None,
+        workload_family: str | None = None,
+    ) -> int:
+        from apdo.runtime.monitor import extract_fingerprint_from_runtime
+
+        if not epochs:
+            return 0
+
+        drift_epochs = {int(ev.epoch) for ev in drift_events}
+        clean_initial = [
+            e
+            for e in epochs
+            if e.completed_cleanly and e.config == initial_config and e.epoch not in drift_epochs
+        ]
+        ref_epoch = clean_initial[0] if clean_initial else epochs[0]
+        base_fp = extract_fingerprint_from_runtime(
+            epoch_metrics=ref_epoch,
+            environment=environment,
+            device=device,
+            input_kind=input_kind,
+            dataset_size=dataset_size,
+            batch_size=batch_size,
+            expected_batches=expected_batches,
+            sampler_type=sampler_type,
+            drop_last=drop_last,
+            has_custom_collate=has_custom_collate,
+            planned_epochs=planned_epochs,
+        )
+        base_sus = base_fp.baseline_sustained_throughput
+        base_amo = base_fp.baseline_amortized_throughput
+        now = datetime.now(timezone.utc)
+        now_iso = now.isoformat()
+        resolved_campaign = campaign_id or f"runtime-{now.strftime('%Y%m%dT%H%M%SZ')}"
+
+        rejected_set = set(rejected_configs)
+        failed_set = set(failed_configs)
+        records: list[KnowledgeRecord] = []
+
+        by_cfg: dict[LoaderConfig, list[Any]] = {}
+        for ep in epochs:
+            by_cfg.setdefault(ep.config, []).append(ep)
+
+        for cfg, cfg_epochs in by_cfg.items():
+            clean_eps = [e for e in cfg_epochs if e.completed_cleanly]
+            has_confound = any(
+                (not e.completed_cleanly) or (e.epoch in drift_epochs) for e in cfg_epochs
+            )
+            rep = clean_eps[-1] if clean_eps else cfg_epochs[-1]
+
+            if cfg in failed_set:
+                outcome = "failed"
+                val_status = "runtime_failed"
+                provenance = "runtime_observational"
+            elif cfg in rejected_set:
+                outcome = "rejected"
+                val_status = "runtime_rejected"
+                provenance = "runtime_observational"
+            elif has_confound or not clean_eps:
+                outcome = "succeeded"
+                val_status = "runtime_confounded"
+                provenance = "runtime_confounded"
+            else:
+                outcome = "succeeded"
+                val_status = "runtime_observational"
+                provenance = "runtime_observational"
+
+            sus = rep.batch_latency.throughput_samples_per_s or rep.loader_throughput
+            amo = rep.sample_throughput
+            rel_sus = (
+                sus / base_sus
+                if (sus is not None and base_sus is not None and base_sus > 0.0)
+                else None
+            )
+            rel_amo = (
+                amo / base_amo
+                if (amo is not None and base_amo is not None and base_amo > 0.0)
+                else None
+            )
+            rec_id = compute_record_id(
+                provenance=provenance,
+                campaign_id=resolved_campaign,
+                protocol_version=BENCHMARK_PROTOCOL_VERSION,
+                environment_signature=base_fp.environment_signature,
+                workload_signature=base_fp.workload_signature,
+                config=cfg,
+                baseline_config=initial_config,
+                outcome=outcome,
+                selection_metric="amortized",
+            )
+            records.append(
+                KnowledgeRecord(
+                    record_id=rec_id,
+                    created_at=now_iso,
+                    provenance=provenance,
+                    campaign_id=resolved_campaign,
+                    workload_family=workload_family,
+                    protocol_version=BENCHMARK_PROTOCOL_VERSION,
+                    apdo_version=__version__,
+                    environment_signature=base_fp.environment_signature,
+                    workload_signature=base_fp.workload_signature,
+                    fingerprint=base_fp,
+                    config=cfg,
+                    baseline_config=initial_config,
+                    outcome=outcome,
+                    validation_status=val_status,
+                    selection_metric="amortized",
+                    sustained_throughput=sus,
+                    amortized_throughput=amo,
+                    relative_sustained_throughput=rel_sus,
+                    relative_amortized_throughput=rel_amo,
+                    median_batch_latency_s=rep.batch_latency.median_s,
+                    trial_duration_s=rep.epoch_wall_s,
+                    worker_startup_s=rep.worker_startup_estimate_s,
+                    peak_process_rss_bytes=rep.parent_peak_rss_bytes,
+                    peak_cuda_reserved_bytes=rep.cuda_reserved_bytes,
+                    error_category=None,
+                )
+            )
+
+        for fcfg in failed_set:
+            if fcfg in by_cfg:
+                continue
+            err_cat = next(
+                (
+                    classify_failure(Exception(t.recovered_from_error))
+                    for t in transitions
+                    if t.recovered_from_error and t.kind == "safe_fallback"
+                ),
+                "runtime_transition_error",
+            )
+            rec_id = compute_record_id(
+                provenance="runtime_observational",
+                campaign_id=resolved_campaign,
+                protocol_version=BENCHMARK_PROTOCOL_VERSION,
+                environment_signature=base_fp.environment_signature,
+                workload_signature=base_fp.workload_signature,
+                config=fcfg,
+                baseline_config=initial_config,
+                outcome="failed",
+                selection_metric="amortized",
+            )
+            records.append(
+                KnowledgeRecord(
+                    record_id=rec_id,
+                    created_at=now_iso,
+                    provenance="runtime_observational",
+                    campaign_id=resolved_campaign,
+                    workload_family=workload_family,
+                    protocol_version=BENCHMARK_PROTOCOL_VERSION,
+                    apdo_version=__version__,
+                    environment_signature=base_fp.environment_signature,
+                    workload_signature=base_fp.workload_signature,
+                    fingerprint=base_fp,
+                    config=fcfg,
+                    baseline_config=initial_config,
+                    outcome="failed",
+                    validation_status="runtime_failed",
+                    selection_metric="amortized",
+                    sustained_throughput=None,
+                    amortized_throughput=None,
+                    relative_sustained_throughput=None,
+                    relative_amortized_throughput=None,
+                    median_batch_latency_s=None,
+                    trial_duration_s=None,
+                    worker_startup_s=None,
+                    peak_process_rss_bytes=None,
+                    peak_cuda_reserved_bytes=None,
+                    error_category=err_cat,
+                )
+            )
+
+        return self.add_records(records)
 
     def _prune_records(self, records: list[KnowledgeRecord]) -> list[KnowledgeRecord]:
         if len(records) <= self.max_records:

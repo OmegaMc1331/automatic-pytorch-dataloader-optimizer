@@ -1,0 +1,234 @@
+{
+  "adaptive_vs_baseline": {
+    "baseline_mean_s": 105.433,
+    "baseline_median_s": 103.6414,
+    "candidate_mean_s": 52.83,
+    "candidate_median_s": 52.7336,
+    "mean_paired_diff_s": 52.603,
+    "median_paired_diff_s": 52.1857,
+    "median_relative_speedup_percent": 101.95,
+    "pair_count": 3
+  },
+  "all_losses_exact": true,
+  "all_samples_and_steps_exact": true,
+  "commit": "4e938a1767106324dd753b2a44832bf870a0252e",
+  "dataset": "ETTm1.csv",
+  "dataset_sha256": "6ce1759b1a18e3328421d5d75fadcb316c449fcd7cec32820c8dafda71986c9e",
+  "device": "cuda:0",
+  "epochs_per_run": 6,
+  "evaluated_at_utc": "2026-12-19T01:16:49.457003+00:00",
+  "initial_config": {
+    "num_workers": 2,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "prefetch_factor": 2
+  },
+  "license": "MIT",
+  "max_lingering_children": 0,
+  "observe_vs_baseline": {
+    "baseline_mean_s": 105.433,
+    "baseline_median_s": 103.6414,
+    "candidate_mean_s": 99.9454,
+    "candidate_median_s": 99.2303,
+    "mean_paired_diff_s": 5.4876,
+    "median_paired_diff_s": 4.1418,
+    "median_relative_speedup_percent": 4.17,
+    "pair_count": 3
+  },
+  "pairs": [
+    {
+      "arms": {
+        "fixed_baseline": {
+          "adaptations": 0,
+          "arm": "fixed_baseline",
+          "final_config": {
+            "num_workers": 2,
+            "persistent_workers": false,
+            "pin_memory": false,
+            "prefetch_factor": 2
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": null,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5000,
+          "steps": 6444,
+          "wall_s": 103.3721
+        },
+        "v140_adaptive": {
+          "adaptations": 1,
+          "arm": "v140_adaptive",
+          "final_config": {
+            "num_workers": 0,
+            "persistent_workers": false,
+            "pin_memory": true,
+            "prefetch_factor": null
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": 0.0016905190132762895,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5000,
+          "steps": 6444,
+          "wall_s": 51.1864
+        },
+        "v140_observe": {
+          "adaptations": 0,
+          "arm": "v140_observe",
+          "final_config": {
+            "num_workers": 2,
+            "persistent_workers": false,
+            "pin_memory": false,
+            "prefetch_factor": 2
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": 0.0010086261851894758,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5000,
+          "steps": 6444,
+          "wall_s": 99.2303
+        }
+      },
+      "order": [
+        "fixed_baseline",
+        "v140_observe",
+        "v140_adaptive"
+      ],
+      "pair": 1
+    },
+    {
+      "arms": {
+        "fixed_baseline": {
+          "adaptations": 0,
+          "arm": "fixed_baseline",
+          "final_config": {
+            "num_workers": 2,
+            "persistent_workers": false,
+            "pin_memory": false,
+            "prefetch_factor": 2
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": null,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5001,
+          "steps": 6444,
+          "wall_s": 103.6414
+        },
+        "v140_adaptive": {
+          "adaptations": 1,
+          "arm": "v140_adaptive",
+          "final_config": {
+            "num_workers": 0,
+            "persistent_workers": false,
+            "pin_memory": true,
+            "prefetch_factor": null
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": 0.001637114035270023,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5001,
+          "steps": 6444,
+          "wall_s": 54.57
+        },
+        "v140_observe": {
+          "adaptations": 0,
+          "arm": "v140_observe",
+          "final_config": {
+            "num_workers": 2,
+            "persistent_workers": false,
+            "pin_memory": false,
+            "prefetch_factor": 2
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": 0.0010181280603186258,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5001,
+          "steps": 6444,
+          "wall_s": 102.3185
+        }
+      },
+      "order": [
+        "v140_adaptive",
+        "v140_observe",
+        "fixed_baseline"
+      ],
+      "pair": 2
+    },
+    {
+      "arms": {
+        "fixed_baseline": {
+          "adaptations": 0,
+          "arm": "fixed_baseline",
+          "final_config": {
+            "num_workers": 2,
+            "persistent_workers": false,
+            "pin_memory": false,
+            "prefetch_factor": 2
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": null,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5002,
+          "steps": 6444,
+          "wall_s": 109.2855
+        },
+        "v140_adaptive": {
+          "adaptations": 1,
+          "arm": "v140_adaptive",
+          "final_config": {
+            "num_workers": 0,
+            "persistent_workers": false,
+            "pin_memory": true,
+            "prefetch_factor": null
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": 0.001613961181105996,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5002,
+          "steps": 6444,
+          "wall_s": 52.7336
+        },
+        "v140_observe": {
+          "adaptations": 0,
+          "arm": "v140_observe",
+          "final_config": {
+            "num_workers": 2,
+            "persistent_workers": false,
+            "pin_memory": false,
+            "prefetch_factor": 2
+          },
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "monitoring_overhead_fraction": 0.0010111435886428818,
+          "rollbacks": 0,
+          "samples": 206208,
+          "seed": 5002,
+          "steps": 6444,
+          "wall_s": 98.2874
+        }
+      },
+      "order": [
+        "fixed_baseline",
+        "v140_observe",
+        "v140_adaptive"
+      ],
+      "pair": 3
+    }
+  ],
+  "project": "Project C - thuml/Time-Series-Library (ETTm1, DLinear)",
+  "repository": "https://github.com/thuml/Time-Series-Library"
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "target_version": "1.4.0",
+  "branch": "feat/v1.4.0-runtime-adaptive",
+  "evaluated_at_utc": "2026-12-19T01:20:00+00:00",
+  "overall_candidate_verdict": "QUALIFIED_CANDIDATE",
+  "gates": {
+    "sample_and_optimizer_step_accounting": {
+      "status": "PASS",
+      "target": "Zero sample or optimizer-step accounting violations across all controlled and external runs",
+      "observed": "12/12 controlled scenarios and 3/3 external ML projects (all alternating pairs) verified exact sample and optimizer-step counts; Project C also verified bit-for-bit identical final training loss across all 3 pairs.",
+      "evidence": [
+        "controlled/controlled_summary.json",
+        "external-projects/project_a_cv/summary.json",
+        "external-projects/project_b_nlp/summary.json",
+        "external-projects/project_c_timeseries/summary.json"
+      ]
+    },
+    "safe_epoch_boundary_transitions": {
+      "status": "PASS",
+      "target": "Configuration transitions occur strictly at verified epoch boundaries with explicit stochastic transform protection",
+      "observed": "Verified in tests/test_runtime.py (deterministic batch order equivalence across nw=0->1->0, mid-epoch prohibition, stochastic refusal default with opt-in, recoverable factory failure safe_fallback, non-swallowed user exceptions)."
+    },
+    "independent_validation_preserved": {
+      "status": "PASS",
+      "target": "Runtime observational records never acquire 'confirmed' statistical validation status",
+      "observed": "Online KnowledgeStore ingestion tags runtime records as runtime_observational / runtime_confounded / runtime_rejected / runtime_failed, excludes runtime_confounded from predictive training, and leaves Optimization Schema 5 and statistical validation untouched."
+    },
+    "drift_detection_reliability": {
+      "status": "PASS",
+      "target": "Low false-positive rate with prompt detection on genuine workload shifts",
+      "observed": "Default hybrid detector achieved 0.0% false-positive rate (zero triggers on stable 5% noise and isolated single-epoch spikes), 100% detection rate (0 missed), and 0.0 epoch median latency (0.5 mean) across 6 controlled streams; outperformed standalone EWMA/Page-Hinkley (50% FP) and rolling_robust (1.0 median latency).",
+      "evidence": "drift/drift_comparison.json"
+    },
+    "monitoring_overhead_bounded": {
+      "status": "PASS",
+      "target": "<= 3% median monitoring overhead on representative workloads (<= 5% experimental upper target)",
+      "observed": "+0.78% median overhead on CPU representative training (5 alternating pairs) and +0.11% median overhead on RTX 4060 CUDA representative training (5 alternating pairs); +0.53% and -0.06% on thermally steady external BERT MRPC and CIFAR-10 ResNet18 negative controls.",
+      "evidence": "overhead/monitoring_overhead.json"
+    },
+    "regression_protection_and_rollback": {
+      "status": "PASS",
+      "target": "Automatic rollback at next epoch boundary on regression/memory constraint without uncontrolled oscillation",
+      "observed": "Demonstrated in unit tests, controlled scenarios (storage_performance_change, variable_transform_complexity, persistent_worker_transition_cleanup, configuration_failure_fallback), and real-world Project A dynamic augmentation curriculum (caught Windows spawn regression at epoch 3 and rolled back cleanly to nw=0 at epoch 4)."
+    },
+    "measurable_net_value_on_dynamic_workloads": {
+      "status": "PASS",
+      "target": ">= 10% median net training time improvement on qualifying workloads with genuine runtime changes",
+      "observed": "+37.21% median net improvement across 6 qualifying controlled workloads (stable_data_loading_bound +45.4%, increasing_cpu_contention +82.8%, decreasing_cpu_contention +29.0%, long_training_horizon +46.9%) and +49.9% end-to-end wall-time reduction (+101.95% median relative speedup, 103.64s -> 52.73s) across 3/3 alternating pairs on real upstream thuml/Time-Series-Library DLinear.",
+      "evidence": [
+        "controlled/controlled_summary.json",
+        "external-projects/project_c_timeseries/summary.json"
+      ]
+    },
+    "stable_negative_controls": {
+      "status": "PASS",
+      "target": "Zero spurious adaptations and low overhead on stable compute-bound / noisy / short workloads",
+      "observed": "0 adaptations on stable_compute_bound, short_training_horizon, noisy_workload_negative_control, external Project B (BERT GLUE MRPC 3/3 pairs), and external Project A stable CIFAR-10 ResNet18 (2/2 pairs)."
+    },
+    "stress_and_worker_cleanup": {
+      "status": "PASS",
+      "target": ">= 20 independent real adaptation stress runs with 0 orphan worker processes",
+      "observed": "20/20 passed, max_lingering_children=0 across stress, controlled, and external suites.",
+      "evidence": "stress/runtime_stress20.json"
+    },
+    "backward_compatibility_and_security": {
+      "status": "PASS",
+      "target": "Preserve all v1.x APIs/schemas/protocols/defaults, zero new mandatory deps, zero global PyTorch monkey-patching",
+      "observed": "Optimization Schema 5, Benchmark Protocol 6.0, Distributed Protocol 1.5, Integration Protocol 2, Profiler Schema 1.0, Predictive Schema 1.0 preserved; Runtime Schema 1.0 added; dependencies=['torch>=2.10']; JSON-only serialization; XSS-escaped HTML reports."
+    },
+    "platform_coverage": {
+      "status": "PASS_WITH_NOT_TESTED_LINUX_CUDA",
+      "observed": {
+        "windows_cpu_spawn": "PASS",
+        "windows_single_gpu_cuda_rtx4060": "PASS",
+        "linux_cpu_fork_forkserver_ci": "VERIFIED_ON_PR_CI",
+        "linux_single_gpu_cuda": "NOT_TESTED",
+        "multi_gpu_nccl": "OUT_OF_SCOPE_DEFERRED"
+      }
+    }
+  }
+}
