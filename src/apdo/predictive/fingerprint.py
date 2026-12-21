@@ -687,7 +687,16 @@ def extract_fingerprint_from_measurement(
         "bottleneck_confidence": diagnostic.confidence if diagnostic is not None else None,
         "memory_pressure_fraction": mem_pressure,
     }
-    return _assemble_fingerprint(values=values, baseline_config=baseline.config)
+    pipeline_sig = (
+        getattr(source.template.dataset, "apdo_pipeline_signature", None)
+        if source is not None and source.template is not None
+        else None
+    )
+    return _assemble_fingerprint(
+        values=values,
+        baseline_config=baseline.config,
+        pipeline_signature=pipeline_sig if isinstance(pipeline_sig, str) and pipeline_sig else None,
+    )
 
 
 def _assemble_fingerprint(
@@ -696,6 +705,7 @@ def _assemble_fingerprint(
     baseline_config: LoaderConfig,
     env_sig: str | None = None,
     workload_sig: str | None = None,
+    pipeline_signature: str | None = None,
 ) -> WorkloadFingerprint:
     missing = tuple(name for name in FINGERPRINT_FEATURE_FIELDS if values.get(name) is None)
     observed_count = len(FINGERPRINT_FEATURE_FIELDS) - len(missing)
@@ -713,22 +723,23 @@ def _assemble_fingerprint(
             "benchmark_protocol_version": values.get("benchmark_protocol_version"),
         }
     )
-    computed_workload_sig = workload_sig or _hash_dict(
-        {
-            "environment_signature": computed_env_sig,
-            "benchmark_mode": values.get("benchmark_mode"),
-            "dataset_size_bucket": _log_bucket(values.get("dataset_size")),
-            "batch_size": values.get("batch_size"),
-            "expected_batches_bucket": _log_bucket(values.get("expected_batches")),
-            "full_epoch": values.get("full_epoch"),
-            "sampler_type": values.get("sampler_type"),
-            "baseline_config": baseline_config.to_dict(),
-            "latency_ms_bucket": _log_bucket(
-                (values.get("baseline_median_batch_latency_s") or 0.0) * 1000.0
-            ),
-            "bottleneck_classification": values.get("bottleneck_classification"),
-        }
-    )
+    workload_sig_payload: dict[str, Any] = {
+        "environment_signature": computed_env_sig,
+        "benchmark_mode": values.get("benchmark_mode"),
+        "dataset_size_bucket": _log_bucket(values.get("dataset_size")),
+        "batch_size": values.get("batch_size"),
+        "expected_batches_bucket": _log_bucket(values.get("expected_batches")),
+        "full_epoch": values.get("full_epoch"),
+        "sampler_type": values.get("sampler_type"),
+        "baseline_config": baseline_config.to_dict(),
+        "latency_ms_bucket": _log_bucket(
+            (values.get("baseline_median_batch_latency_s") or 0.0) * 1000.0
+        ),
+        "bottleneck_classification": values.get("bottleneck_classification"),
+    }
+    if pipeline_signature is not None:
+        workload_sig_payload["pipeline_signature"] = pipeline_signature
+    computed_workload_sig = workload_sig or _hash_dict(workload_sig_payload)
     return WorkloadFingerprint(
         schema_version=FINGERPRINT_SCHEMA_VERSION,
         environment_signature=computed_env_sig,

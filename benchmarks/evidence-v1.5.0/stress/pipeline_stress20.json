@@ -1,0 +1,151 @@
+{
+  "all_passed": true,
+  "apdo_version": "1.4.0",
+  "failures": 0,
+  "max_lingering_children": 0,
+  "records": [
+    {
+      "duration_s": 4.695873100004974,
+      "kind": "persistent_workers_early_exit",
+      "lingering_children": 0,
+      "run": 1,
+      "success": true
+    },
+    {
+      "duration_s": 0.16448650000529597,
+      "kind": "disk_cache_concurrent_corrupt_cleanup",
+      "lingering_children": 0,
+      "run": 2,
+      "success": true
+    },
+    {
+      "duration_s": 0.011299100005999207,
+      "kind": "high_eviction_mutation_invalidation",
+      "lingering_children": 0,
+      "run": 3,
+      "success": true
+    },
+    {
+      "duration_s": 8.777922499997658,
+      "kind": "batched_cached_spawn_workers",
+      "lingering_children": 0,
+      "run": 4,
+      "success": true
+    },
+    {
+      "duration_s": 0.07102389999636216,
+      "kind": "empty_cache_cuda_disable",
+      "lingering_children": 0,
+      "run": 5,
+      "success": true
+    },
+    {
+      "duration_s": 4.442318000001251,
+      "kind": "persistent_workers_early_exit",
+      "lingering_children": 0,
+      "run": 6,
+      "success": true
+    },
+    {
+      "duration_s": 0.22081079999770736,
+      "kind": "disk_cache_concurrent_corrupt_cleanup",
+      "lingering_children": 0,
+      "run": 7,
+      "success": true
+    },
+    {
+      "duration_s": 0.01016430000163382,
+      "kind": "high_eviction_mutation_invalidation",
+      "lingering_children": 0,
+      "run": 8,
+      "success": true
+    },
+    {
+      "duration_s": 8.804198900004849,
+      "kind": "batched_cached_spawn_workers",
+      "lingering_children": 0,
+      "run": 9,
+      "success": true
+    },
+    {
+      "duration_s": 0.14900159999524476,
+      "kind": "empty_cache_cuda_disable",
+      "lingering_children": 0,
+      "run": 10,
+      "success": true
+    },
+    {
+      "duration_s": 4.470738500000152,
+      "kind": "persistent_workers_early_exit",
+      "lingering_children": 0,
+      "run": 11,
+      "success": true
+    },
+    {
+      "duration_s": 0.1988606000013533,
+      "kind": "disk_cache_concurrent_corrupt_cleanup",
+      "lingering_children": 0,
+      "run": 12,
+      "success": true
+    },
+    {
+      "duration_s": 0.01041790000454057,
+      "kind": "high_eviction_mutation_invalidation",
+      "lingering_children": 0,
+      "run": 13,
+      "success": true
+    },
+    {
+      "duration_s": 9.104510299999674,
+      "kind": "batched_cached_spawn_workers",
+      "lingering_children": 0,
+      "run": 14,
+      "success": true
+    },
+    {
+      "duration_s": 0.04397600000083912,
+      "kind": "empty_cache_cuda_disable",
+      "lingering_children": 0,
+      "run": 15,
+      "success": true
+    },
+    {
+      "duration_s": 4.468985200001043,
+      "kind": "persistent_workers_early_exit",
+      "lingering_children": 0,
+      "run": 16,
+      "success": true
+    },
+    {
+      "duration_s": 0.216527299999143,
+      "kind": "disk_cache_concurrent_corrupt_cleanup",
+      "lingering_children": 0,
+      "run": 17,
+      "success": true
+    },
+    {
+      "duration_s": 0.011969699997280259,
+      "kind": "high_eviction_mutation_invalidation",
+      "lingering_children": 0,
+      "run": 18,
+      "success": true
+    },
+    {
+      "duration_s": 8.768478900004993,
+      "kind": "batched_cached_spawn_workers",
+      "lingering_children": 0,
+      "run": 19,
+      "success": true
+    },
+    {
+      "duration_s": 0.1007441000037943,
+      "kind": "empty_cache_cuda_disable",
+      "lingering_children": 0,
+      "run": 20,
+      "success": true
+    }
+  ],
+  "runs": 20,
+  "schema_version": "1.0",
+  "successes": 20
+}

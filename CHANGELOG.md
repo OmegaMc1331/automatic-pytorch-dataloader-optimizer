@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased — 1.5.0 Candidate]
+
+### Added
+
+- **Advanced Dataset Pipeline Optimization (`src/apdo/pipeline/`)**:
+  - **Structured Pipeline Specification (`spec.py`)**: `PipelineStage`, `DatasetPipelineSpec`, `StagedDataset`, `STAGE_KINDS`, `DETERMINISM_MODES`, and `PIPELINE_SCHEMA_VERSION = "1.0"`. Determinism is never inferred from outputs; unknown stages default to non-cacheable; mutable dataset sources require an explicit `dataset_version` or `invalidation_token`.
+  - **Profiler-Backed Pipeline Analyzer (`analyzer.py`)**: `apdo.analyze_pipeline()` reusing `apdo.profile()` and `record_stage_timing()` to isolate storage, decode, transform, and collate costs, estimate per-sample and dataset footprints, and surface explainable findings and recommendations without mutating caller datasets or loaders.
+  - **Bounded Deterministic Stage Caching (`cache.py`)**: Strictly separated from `ConfigCache` and `KnowledgeStore`. `BoundedSampleCache` (LRU/FIFO eviction, `always`/`cost_threshold` admission, copy-on-store & copy-on-read mutation isolation, worker-replicated `CacheMemoryAccounting`, host memory pressure shrinking), opt-in `SafeDiskSampleCache` (non-pickle `APDOCACHE1` binary+JSON format with C-speed tensor serialization, SHA-256 corruption recovery, atomic `os.replace()` + `fsync`, bounded disk quota, safe cleanup), and spawn-safe `CachedPipelineDataset` (caches only `deterministic_prefix()`, always executing stochastic post-cache stages freshly).
+  - **Explicit Batched Dataset Retrieval (`batched.py`)**: `BatchedPipelineDataset` leveraging PyTorch's native `DataLoader` `__getitems__(indices)` interface (zero monkey-patching, zero auto-vectorization, preserving samplers/labels/order/`drop_last`/`collate_fn`, supporting pre-collated and `cached_batched` modes).
+  - **Pipeline Economics & Independent Paired Validation (`economics.py`, `optimizer.py`)**: `PipelineEconomics`, `apdo.optimize_pipeline()`, and `PipelineOptimizationPlan` modeling analysis, validation, cache population/retrieval/eviction, memory/disk, worker lifecycle, and Amdahl-gated end-to-end training savings, backed by alternating paired validation and deterministic batch-fingerprint equivalence verification.
+  - **Ecosystem Integration**: Automatic `apdo_pipeline_signature` propagation into `ConfigCache` identities (`src/apdo/optimizer.py`) and `WorkloadFingerprint.workload_signature` (`src/apdo/predictive/fingerprint.py`), preventing stale exact matches after pipeline changes.
+  - **Reports, CLI & Examples (`report.py`, `cli.py`, `examples/`)**: Pipeline Schema `1.0` JSON export, terminal `summary()`, XSS-escaped offline SVG HTML reports, `apdo pipeline-analyze` & `apdo pipeline-report` CLI subcommands, `examples/pipeline_analyze_and_cache.py`, and `examples/pipeline_batched_retrieval.py`.
+
+### Verified highlights
+
+- **Controlled pipeline suite (12 workloads)**: `+57.05%` median net training time improvement on qualifying workloads (`>= 20%` target), `-9.33%` negative-control median overhead (`<= 3%` target), `12/12` exact correctness & bounded cache (`+60.44%` net CPU transforms, `+60.36%` net with active non-frozen stochastic augmentation, `+50.46%` net opt-in `SafeDiskSampleCache`, `+63.13%` net explicit `__getitems__` batched retrieval).
+- **Three real-world external ML projects (RTX 4060 CUDA, 3 alternating pairs each)**: `+27.51%` net (`74.98 s -> 47.76 s`, `+20.63 s` net savings, `87.5%` hit rate, active stochastic augmentation `3/3`) on `kuangliu/pytorch-cifar` CIFAR-10 ResNet18; safe `none` non-adoption (`dwf = 1.16%`) on `huggingface/accelerate` GLUE MRPC `bert-base-cased`; and `+73.89%` net vs `orig_nw2` (`73.77 s -> 18.89 s`) / `+7.61%` additional net vs `v1.4.0 nw=0` (`20.84 s -> 18.89 s`) with exact loss `0.289337` on `thuml/Time-Series-Library` DLinear.
+- **20-run real pipeline stress suite**: `20/20` passed (`0` lingering children, zero leftover temporary cache files), zero new mandatory dependencies, zero global PyTorch monkey-patching, zero `pickle`.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added

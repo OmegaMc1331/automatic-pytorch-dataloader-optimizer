@@ -1,0 +1,269 @@
+{
+  "analysis": {
+    "analysis_cost_s": 0.17754219999915222,
+    "apdo_version": "1.4.0",
+    "baseline_epoch_processing_s": 0.4696602050535148,
+    "batch_size": 32,
+    "cacheable_prefix_epoch_s": 0.0,
+    "created_at": "2026-12-21T04:11:18.036428+00:00",
+    "data_wait_fraction": null,
+    "dataset_size": 34369,
+    "estimated_dataset_bytes": 794061376,
+    "estimated_sample_bytes": 23104,
+    "expected_batches": 1074,
+    "findings": [
+      {
+        "confidence": "medium",
+        "evidence": {
+          "batched_stages": [
+            "window_slice"
+          ],
+          "has_batched_source_fn": true
+        },
+        "kind": "batched_retrieval_opportunity",
+        "limitations": [],
+        "severity": "medium",
+        "summary": "Pipeline declares explicit batch-aware retrieval (batched_source_fn / stage batched_fn), which can reduce per-sample Python call overhead."
+      },
+      {
+        "confidence": "medium",
+        "evidence": {
+          "collate_share": 0.711956244121108,
+          "getitem_mean_us": 1.9687256447298296
+        },
+        "kind": "high_per_sample_overhead",
+        "limitations": [],
+        "severity": "medium",
+        "summary": "Per-sample __getitem__ is very fast (2.0 us/sample) while collation takes 71.2% of work; explicit batched retrieval may reduce Python call and collation overhead."
+      }
+    ],
+    "limitations": [
+      "Loader-only profiling does not execute model compute or observe end-to-end GPU saturation; compute-bound diagnosis is unavailable in this mode.",
+      "Profiling covered a capped window (6.0% of an epoch); startup fractions and steady-state latency can differ over complete epochs.",
+      "Analysis measured 64/1074 batches; full-epoch processing costs are linear projections subject to representativeness limits.",
+      "Loader-only mode does not measure model compute or GPU overlap; verify with mode='training' before assuming faster data loading reduces end-to-end training time.",
+      "Deterministic caching ineligible: No contiguous cache-eligible deterministic stage prefix is declared."
+    ],
+    "loader_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "mode": "loader",
+    "pipeline_spec": {
+      "batched_eligibility_reason": "Explicit batch-aware retrieval implementation is declared.",
+      "batched_eligible": true,
+      "batched_returns_collated": true,
+      "cache_eligibility_reason": "No contiguous cache-eligible deterministic stage prefix is declared.",
+      "cache_eligible": false,
+      "config_metadata": {},
+      "dataset_version": "ettm1-train-v1",
+      "deterministic_prefix": [],
+      "has_batched_source_fn": true,
+      "has_source_fn": true,
+      "invalidation_token": null,
+      "mutable_source": false,
+      "name": "ettm1_batched_windows",
+      "pipeline_fingerprint": "5ba25e8cd7545a9a65a5c6c7d9d791588c65db8d1c1df9667aa015413f018c0f",
+      "post_cache_stages": [
+        "window_slice"
+      ],
+      "prefix_fingerprint": "429cf39383eee660c5b9b11e9ae9e9352731ad267a7c244e8109429ea9db111e",
+      "stages": [
+        {
+          "batch_capable": true,
+          "batched_fn_identity": "__main__._tsl_noop_stage",
+          "cacheable": false,
+          "determinism": "deterministic",
+          "fn_identity": "__main__._tsl_noop_stage",
+          "has_batched_fn": true,
+          "has_fn": true,
+          "input_description": "",
+          "kind": "deterministic_preprocess",
+          "name": "window_slice",
+          "output_description": "",
+          "version": "1"
+        }
+      ]
+    },
+    "primary_bottleneck": "collate_bound",
+    "profile_summary": {
+      "amortized_samples_per_s": 16687.757232407603,
+      "full_epoch": false,
+      "measured_batches": 64,
+      "median_batch_latency_s": 0.0006410999994841404,
+      "p95_batch_latency_s": 0.0007964100019307805,
+      "primary_bottleneck": "collate_bound",
+      "schema_version": "1.0",
+      "sustained_samples_per_s": 45466.64200688575
+    },
+    "recommendations": [
+      {
+        "caveats": [],
+        "estimated_cost_note": "Minimal memory overhead; requires paired validation to confirm gain.",
+        "evidence": {
+          "batch_size": 32
+        },
+        "reason": "Evaluate explicit __getitems__ batched retrieval via optimize_pipeline().",
+        "strategy": "batched_retrieval"
+      }
+    ],
+    "report_kind": "pipeline_analysis",
+    "schema_version": "1.0",
+    "stage_costs": {
+      "collate": {
+        "batch_count": 64,
+        "call_count": 64,
+        "cumulative_worker_time_s": 0.01993150002817856,
+        "max_per_call_s": 0.0007411000042338856,
+        "mean_per_call_s": 0.00031142968794029,
+        "median_per_batch_s": 0.000297949998639524,
+        "p95_per_batch_s": 0.0003127550044155214,
+        "share_of_instrumented_work": 0.711956244121108,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          29720
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 64,
+        "call_count": 4096,
+        "cumulative_worker_time_s": 0.008063900240813382,
+        "max_per_call_s": 5.579999560723081e-05,
+        "mean_per_call_s": 1.9687256447298296e-06,
+        "median_per_batch_s": 0.00012215002061566338,
+        "p95_per_batch_s": 0.0001388899912853958,
+        "share_of_instrumented_work": 0.28804375587889197,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          29720
+        ]
+      },
+      "pipeline:window_slice": {
+        "batch_count": 64,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 0.00016140004299813882,
+        "max_per_call_s": 3.9999576983973384e-07,
+        "mean_per_call_s": 7.880861474518497e-08,
+        "median_per_batch_s": 2.500008122297004e-06,
+        "p95_per_batch_s": 2.9000198992434886e-06,
+        "share_of_instrumented_work": 0.00576523434018936,
+        "stage": "pipeline:window_slice",
+        "worker_ids": [],
+        "worker_pids": [
+          29720
+        ]
+      },
+      "storage": {
+        "batch_count": 64,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 0.001781799910531845,
+        "max_per_call_s": 5.400000372901559e-05,
+        "mean_per_call_s": 8.700194875643774e-07,
+        "median_per_batch_s": 2.640002639964223e-05,
+        "p95_per_batch_s": 3.371499187778678e-05,
+        "share_of_instrumented_work": 0.0636461666349307,
+        "stage": "storage",
+        "worker_ids": [],
+        "worker_pids": [
+          29720
+        ]
+      },
+      "transform": {
+        "batch_count": 64,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 0.00016140004299813882,
+        "max_per_call_s": 3.9999576983973384e-07,
+        "mean_per_call_s": 7.880861474518497e-08,
+        "median_per_batch_s": 2.500008122297004e-06,
+        "p95_per_batch_s": 2.9000198992434886e-06,
+        "share_of_instrumented_work": 0.00576523434018936,
+        "stage": "transform",
+        "worker_ids": [],
+        "worker_pids": [
+          29720
+        ]
+      }
+    }
+  },
+  "apdo_version": "1.4.0",
+  "applied_optimizations": [
+    "batched_retrieval"
+  ],
+  "cached_stages": [],
+  "created_at": "2026-12-21T04:11:18.223641+00:00",
+  "dataloader_reoptimized": false,
+  "economics": {
+    "analysis_cost_s": 0.17754219999915222,
+    "baseline_epoch_processing_s": 0.36034042498613417,
+    "break_even_epochs": 3.3361161096967833,
+    "cache_capacity_samples": 0,
+    "cache_hit_retrieval_cost_s": 0.0,
+    "cache_miss_overhead_s": 0.0,
+    "cache_population_cost_s": 0.0,
+    "data_wait_fraction": null,
+    "dataloader_reoptimization_cost_s": 0.0,
+    "dataset_size": 34369,
+    "disk_usage_bytes": 0,
+    "estimated_cache_hit_rate": 0.0,
+    "eviction_overhead_s": 0.0,
+    "expected_end_to_end_savings_s": 0.6556769992603221,
+    "extra_memory_bytes": 0,
+    "gross_processing_savings_s": 0.6556769992603221,
+    "invalidation_cost_s": 0.0,
+    "net_savings_s": 0.29110789926198766,
+    "optimized_warm_epoch_processing_s": 0.2510609251094138,
+    "planned_epochs": 6,
+    "profitable": true,
+    "reason": "Estimated net savings of 0.29s over 6 epoch(s) (break-even ~3.3 epochs).",
+    "remaining_epochs": 6,
+    "status": "profitable",
+    "strategy": "batched_retrieval",
+    "total_overhead_s": 0.3645690999983344,
+    "validation_cost_s": 0.1870268999991822,
+    "worker_replication_factor": 1
+  },
+  "loader_config": {
+    "num_workers": 0,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "prefetch_factor": null
+  },
+  "recommended_strategy": "batched_retrieval",
+  "rejected_optimizations": [
+    {
+      "evidence": {
+        "allow_cache": false
+      },
+      "reason": "Caching disabled by caller (allow_cache=False).",
+      "strategy": "memory_cache"
+    }
+  ],
+  "report_kind": "pipeline_optimization_plan",
+  "schema_version": "1.0",
+  "semantic_limitations": [
+    "Loader-only profiling does not execute model compute or observe end-to-end GPU saturation; compute-bound diagnosis is unavailable in this mode.",
+    "Profiling covered a capped window (6.0% of an epoch); startup fractions and steady-state latency can differ over complete epochs.",
+    "Analysis measured 64/1074 batches; full-epoch processing costs are linear projections subject to representativeness limits.",
+    "Loader-only mode does not measure model compute or GPU overlap; verify with mode='training' before assuming faster data loading reduces end-to-end training time.",
+    "Deterministic caching ineligible: No contiguous cache-eligible deterministic stage prefix is declared."
+  ],
+  "total_optimization_cost_s": 0.364772200002335,
+  "validated": true,
+  "validation": {
+    "baseline_median_epoch_s": 0.005368199999793433,
+    "cache_stats": null,
+    "candidate_cold_epoch_s": 0.007301300000108313,
+    "candidate_warm_median_epoch_s": 0.0037402000016300008,
+    "equivalence_note": "Deterministic batch fingerprints matched baseline.",
+    "equivalence_verified": true,
+    "pairs_completed": 5,
+    "status": "confirmed",
+    "validation_cost_s": 0.1870268999991822,
+    "warm_relative_gain": 0.30326738911107576
+  },
+  "validation_cache_stats": null
+}

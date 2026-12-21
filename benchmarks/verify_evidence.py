@@ -99,6 +99,17 @@ V140_DOCUMENTS = (
     "compatibility/pip-audit-project.json",
     "release_gates.json",
 )
+V150_DOCUMENTS = (
+    "controlled/controlled_summary.json",
+    "batched/batched_qualification.json",
+    "external-projects/project_a_cv/summary.json",
+    "external-projects/project_b_nlp/summary.json",
+    "external-projects/project_c_timeseries/summary.json",
+    "stress/pipeline_stress20.json",
+    "compatibility/hardware_inventory.json",
+    "compatibility/pip-audit-project.json",
+    "release_gates.json",
+)
 
 
 def _load(path: Path, errors: list[str]) -> Any:
@@ -471,7 +482,16 @@ def verify_evidence(
         payload = _load(path, errors)
         if payload is None:
             continue
-        if release == "v1.4.0" and isinstance(payload, dict):
+        if release == "v1.5.0" and isinstance(payload, dict):
+            if relative == "stress/pipeline_stress20.json" and (
+                not payload.get("all_passed") or payload.get("max_lingering_children") != 0
+            ):
+                errors.append(f"{path}: pipeline stress test failed or left lingering children")
+            elif relative == "controlled/controlled_summary.json" and not (
+                payload.get("all_correctness_verified") and payload.get("all_cache_bounded")
+            ):
+                errors.append(f"{path}: controlled pipeline suite correctness/boundedness failed")
+        elif release == "v1.4.0" and isinstance(payload, dict):
             if relative == "stress/runtime_stress20.json" and (
                 not payload.get("all_passed") or payload.get("max_lingering_children") != 0
             ):
@@ -522,7 +542,17 @@ def main() -> int:
     )
     parser.add_argument(
         "--release",
-        choices=("v0.9.0", "v0.9.1", "v1.0.0", "v1.1.0", "v1.1.1", "v1.2.0", "v1.3.0", "v1.4.0"),
+        choices=(
+            "v0.9.0",
+            "v0.9.1",
+            "v1.0.0",
+            "v1.1.0",
+            "v1.1.1",
+            "v1.2.0",
+            "v1.3.0",
+            "v1.4.0",
+            "v1.5.0",
+        ),
         default="v1.0.0",
     )
     args = parser.parse_args()
@@ -540,6 +570,8 @@ def main() -> int:
         required = V130_DOCUMENTS
     elif args.release == "v1.4.0":
         required = V140_DOCUMENTS
+    elif args.release == "v1.5.0":
+        required = V150_DOCUMENTS
     else:
         required = V1_DOCUMENTS
     errors = verify_evidence(args.evidence_directory, required, release=args.release)

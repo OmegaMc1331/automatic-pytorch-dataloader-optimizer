@@ -1,0 +1,47 @@
+{
+  "release": "v1.5.0",
+  "schema_version": "1.0",
+  "gates": {
+    "dataset_and_training_semantics_preserved": {
+      "status": "PASS",
+      "evidence": "12/12 controlled exact + 3/3 external exact; deterministic equivalence guard verified"
+    },
+    "deterministic_caching_safe_and_bounded": {
+      "status": "PASS",
+      "evidence": "12/12 bounded; mutation isolation, LRU/FIFO eviction, non-pickle SafeDiskSampleCache with SHA-256 verified"
+    },
+    "stochastic_transformations_functional": {
+      "status": "PASS",
+      "evidence": "Non-frozen stochastic post-cache stages verified in unit tests, controlled scenario 7, and CIFAR-10 ResNet18 (3/3)"
+    },
+    "batched_retrieval_independently_qualified": {
+      "status": "PASS",
+      "evidence": "+63.13% net controlled (batched_qualification.json) and +7.61% net over v1.4.0 nw=0 on upstream DLinear"
+    },
+    "measurable_practical_value": {
+      "status": "PASS",
+      "evidence": "+57.05% controlled qualifying median net improvement (>= 20% target); +27.51% net CIFAR-10 ResNet18; +73.89% net DLinear"
+    },
+    "negative_controls_safe_non_adoption": {
+      "status": "PASS",
+      "evidence": "0 spurious adoptions across in-memory, short-horizon, tight-cap, CUDA compute-bound, and BERT GLUE MRPC (-9.33% controlled median overhead)"
+    },
+    "pipeline_economics_complete": {
+      "status": "PASS",
+      "evidence": "Includes analysis, validation, population, hit/miss/eviction, memory/disk, worker lifecycle, and Amdahl gating"
+    },
+    "existing_apdo_compatibility": {
+      "status": "PASS",
+      "evidence": "All v1.x APIs/schemas/protocols preserved; apdo_pipeline_signature invalidates stale ConfigCache and WorkloadFingerprint entries"
+    },
+    "stress_security_packaging": {
+      "status": "PASS",
+      "evidence": "20/20 stress passed (max_lingering_children=0); zero new mandatory deps; zero monkey-patching; zero pickle"
+    },
+    "platform_coverage": {
+      "status": "PASS_WITH_NOT_TESTED",
+      "tested": ["windows_cpu_spawn", "windows_cuda_rtx4060", "linux_cpu_ci"],
+      "not_tested": ["linux_single_gpu_cuda"]
+    }
+  }
+}

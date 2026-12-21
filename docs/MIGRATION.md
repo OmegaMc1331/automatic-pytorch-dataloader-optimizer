@@ -1,5 +1,30 @@
 # APDO Migration Guide
 
+## 0b. v1.4.0 to v1.5.0
+
+`v1.5.0` is a backward-compatible minor release introducing opt-in Advanced Dataset
+Pipeline Optimization (`src/apdo/pipeline/`).
+
+- **Zero breaking changes**: Existing `v1.0–v1.4` APIs, defaults, Optimization JSON
+  Schema `5`, Profiler Schema `1.0`, Predictive Schema `1.0`, Runtime Schema `1.0`,
+  Benchmark Protocol `6.0`, Distributed Protocol `1.5`, and Integration Protocol `2`
+  remain unchanged.
+- **Opt-in `v1.5.0` capabilities**:
+  - Declare explicit dataset stages with `apdo.DatasetPipelineSpec` and `apdo.PipelineStage`,
+    marking only verified deterministic stages with `determinism="deterministic"` and
+    `cacheable=True` (unknown stages remain non-cacheable by default).
+  - Analyze stage costs and opportunities with `apdo.analyze_pipeline(loader)` or
+    `apdo pipeline-analyze --dataset MODULE:FACTORY`.
+  - Economically evaluate and validate caching or explicit batched retrieval with
+    `apdo.optimize_pipeline(loader, pipeline=spec, allow_cache=True, planned_epochs=...)`
+    and materialize the optimized standard PyTorch `DataLoader` via `plan.create_dataloader()`.
+  - Dataset sample caches (`BoundedSampleCache`, optional non-pickle `SafeDiskSampleCache`)
+    are strictly separate from `ConfigCache` and `KnowledgeStore`. Any pipeline change
+    automatically updates `apdo_pipeline_signature` so stale `ConfigCache` and predictive
+    exact matches are invalidated.
+  - Export Pipeline Schema `1.0` JSON and offline SVG HTML reports via `plan.to_json(...)`,
+    `plan.to_html(...)`, or `apdo pipeline-report <json> --html <out.html>`.
+
 ## 0a. v1.3.0 to v1.4.0
 
 `v1.4.0` is a backward-compatible minor release introducing opt-in Runtime Adaptive

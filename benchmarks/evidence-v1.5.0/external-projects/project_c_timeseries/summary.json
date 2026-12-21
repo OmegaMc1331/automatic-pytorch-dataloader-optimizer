@@ -1,0 +1,158 @@
+{
+  "all_losses_exact": true,
+  "all_samples_and_steps_exact": true,
+  "batched_vs_original": {
+    "baseline_mean_s": 74.9187,
+    "baseline_median_s": 73.7661,
+    "candidate_mean_s": 18.8879,
+    "candidate_median_s": 18.8927,
+    "mean_paired_diff_s": 56.0307,
+    "median_paired_diff_s": 54.8157,
+    "median_relative_speedup_percent": 289.26,
+    "pair_count": 3
+  },
+  "batched_vs_v140_nw0": {
+    "baseline_mean_s": 21.2545,
+    "baseline_median_s": 20.8436,
+    "candidate_mean_s": 18.8879,
+    "candidate_median_s": 18.8927,
+    "mean_paired_diff_s": 2.3665,
+    "median_paired_diff_s": 2.0229,
+    "median_relative_speedup_percent": 10.75,
+    "pair_count": 3
+  },
+  "commit": "4e938a1767106324dd753b2a44832bf870a0252e",
+  "dataset": "ETTm1.csv",
+  "dataset_sha256": "6ce1759b1a18e3328421d5d75fadcb316c449fcd7cec32820c8dafda71986c9e",
+  "device": "cuda:0",
+  "epochs_per_run": 6,
+  "evaluated_at_utc": "2026-12-21T04:17:06.929727+00:00",
+  "license": "MIT",
+  "max_lingering_children": 0,
+  "median_original_nw2_s": 73.7661,
+  "median_v140_nw0_s": 20.8436,
+  "median_v150_batched_nw0_s": 18.8927,
+  "net_improvement_vs_original_pct": 73.89,
+  "net_improvement_vs_v140_nw0_pct": 7.61,
+  "net_savings_vs_original_s": 54.5086,
+  "net_savings_vs_v140_nw0_s": 1.5861,
+  "optimization_cost_s": 0.3648,
+  "pairs": [
+    {
+      "arms": {
+        "original_nw2": {
+          "arm": "original_nw2",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8300,
+          "steps": 6444,
+          "wall_s": 79.1203
+        },
+        "v140_nw0": {
+          "arm": "v140_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8300,
+          "steps": 6444,
+          "wall_s": 20.8436
+        },
+        "v150_batched_nw0": {
+          "arm": "v150_batched_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8300,
+          "steps": 6444,
+          "wall_s": 18.8207
+        }
+      },
+      "order": [
+        "original_nw2",
+        "v140_nw0",
+        "v150_batched_nw0"
+      ],
+      "pair": 1
+    },
+    {
+      "arms": {
+        "original_nw2": {
+          "arm": "original_nw2",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8301,
+          "steps": 6444,
+          "wall_s": 71.8696
+        },
+        "v140_nw0": {
+          "arm": "v140_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8301,
+          "steps": 6444,
+          "wall_s": 20.6459
+        },
+        "v150_batched_nw0": {
+          "arm": "v150_batched_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8301,
+          "steps": 6444,
+          "wall_s": 18.8927
+        }
+      },
+      "order": [
+        "v150_batched_nw0",
+        "v140_nw0",
+        "original_nw2"
+      ],
+      "pair": 2
+    },
+    {
+      "arms": {
+        "original_nw2": {
+          "arm": "original_nw2",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8302,
+          "steps": 6444,
+          "wall_s": 73.7661
+        },
+        "v140_nw0": {
+          "arm": "v140_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8302,
+          "steps": 6444,
+          "wall_s": 22.2739
+        },
+        "v150_batched_nw0": {
+          "arm": "v150_batched_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8302,
+          "steps": 6444,
+          "wall_s": 18.9504
+        }
+      },
+      "order": [
+        "original_nw2",
+        "v140_nw0",
+        "v150_batched_nw0"
+      ],
+      "pair": 3
+    }
+  ],
+  "project": "Project C - thuml/Time-Series-Library (ETTm1, DLinear)",
+  "recommended_strategy": "batched_retrieval",
+  "repository": "https://github.com/thuml/Time-Series-Library",
+  "role": "explicit_batched_retrieval_and_combined_optimization",
+  "validated": true
+}

@@ -1,0 +1,308 @@
+{
+  "all_samples_and_steps_exact": true,
+  "cached_stages": [
+    "decode_preprocess"
+  ],
+  "commit": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+  "dataset": "uoft-cs/cifar10 train.parquet (8,000 real PNG images)",
+  "dataset_sha256": "8428b53a88a11ac374111006708df51469e315a22ac6d66470afd9c78d2ae883",
+  "device": "cuda:0",
+  "epochs_per_run": 8,
+  "evaluated_at_utc": "2026-12-21T03:51:06.463471+00:00",
+  "gross_median_savings_s": 27.2288,
+  "license": "MIT",
+  "max_lingering_children": 0,
+  "median_baseline_s": 74.9849,
+  "median_optimized_s": 47.7561,
+  "net_improvement_pct": 27.51,
+  "net_median_savings_s": 20.6321,
+  "optimization_cost_s": 6.5967,
+  "optimized_vs_original": {
+    "baseline_mean_s": 75.2725,
+    "baseline_median_s": 74.9849,
+    "candidate_mean_s": 47.6333,
+    "candidate_median_s": 47.7561,
+    "mean_paired_diff_s": 27.6392,
+    "median_paired_diff_s": 27.2288,
+    "median_relative_speedup_percent": 57.02,
+    "pair_count": 3
+  },
+  "pairs": [
+    {
+      "arms": {
+        "original_pipeline": {
+          "arm": "original_pipeline",
+          "cache_stats": null,
+          "cold_epoch_s": 9.7973,
+          "epoch_times_s": [
+            9.7973,
+            9.7971,
+            9.9265,
+            9.5731,
+            9.2396,
+            9.2512,
+            9.3302,
+            9.2887
+          ],
+          "final_loss": 1.57624,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1564643328,
+          "samples": 64000,
+          "seed": 8100,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 76.204,
+          "warm_median_epoch_s": 9.3302
+        },
+        "v150_pipeline_optimized": {
+          "arm": "v150_pipeline_optimized",
+          "cache_stats": {
+            "admission_policy": "always",
+            "admitted": 8000,
+            "corrupted_entries": 0,
+            "disk_bytes": 0,
+            "disk_entries": 0,
+            "enabled": true,
+            "entries": 8000,
+            "eviction_policy": "lru",
+            "evictions": 0,
+            "hit_rate": 0.875,
+            "hits": 56000,
+            "invalidations": 0,
+            "memory": {
+              "aggregate_estimated_memory_bytes": 101056000,
+              "hard_os_limit_claimed": false,
+              "host_memory_pressure_fraction": 0.8766628435474808,
+              "logical_payload_bytes": 99008000,
+              "max_cache_bytes": 268435456,
+              "memory_pressure_events": 0,
+              "observed_process_rss_bytes": 1633185792,
+              "observed_process_rss_provenance": "directly_observed",
+              "per_process_allocated_bytes": 101056000,
+              "utilization_fraction": 0.3688335418701172,
+              "worker_replication_factor": 1
+            },
+            "misses": 8000,
+            "population_time_s": 0.3471316999857663,
+            "rejected_admission": 0,
+            "rejected_memory_pressure": 0,
+            "rejected_oversize": 0,
+            "rejected_unsupported": 0,
+            "retrieval_time_s": 1.185511800176755
+          },
+          "cold_epoch_s": 10.2676,
+          "epoch_times_s": [
+            10.2676,
+            5.2465,
+            5.2425,
+            5.3008,
+            5.2885,
+            5.2435,
+            5.2952,
+            5.2802
+          ],
+          "final_loss": 1.718417,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1633214464,
+          "samples": 64000,
+          "seed": 8100,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 47.1653,
+          "warm_median_epoch_s": 5.2802
+        }
+      },
+      "order": [
+        "original_pipeline",
+        "v150_pipeline_optimized"
+      ],
+      "pair": 1
+    },
+    {
+      "arms": {
+        "original_pipeline": {
+          "arm": "original_pipeline",
+          "cache_stats": null,
+          "cold_epoch_s": 9.2976,
+          "epoch_times_s": [
+            9.2976,
+            9.3476,
+            9.3465,
+            9.3408,
+            9.3063,
+            9.3746,
+            9.2466,
+            9.3683
+          ],
+          "final_loss": 1.517784,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1779908608,
+          "samples": 64000,
+          "seed": 8101,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 74.6285,
+          "warm_median_epoch_s": 9.3465
+        },
+        "v150_pipeline_optimized": {
+          "arm": "v150_pipeline_optimized",
+          "cache_stats": {
+            "admission_policy": "always",
+            "admitted": 8000,
+            "corrupted_entries": 0,
+            "disk_bytes": 0,
+            "disk_entries": 0,
+            "enabled": true,
+            "entries": 8000,
+            "eviction_policy": "lru",
+            "evictions": 0,
+            "hit_rate": 0.875,
+            "hits": 56000,
+            "invalidations": 0,
+            "memory": {
+              "aggregate_estimated_memory_bytes": 101056000,
+              "hard_os_limit_claimed": false,
+              "host_memory_pressure_fraction": 0.8841319427092792,
+              "logical_payload_bytes": 99008000,
+              "max_cache_bytes": 268435456,
+              "memory_pressure_events": 0,
+              "observed_process_rss_bytes": 1739784192,
+              "observed_process_rss_provenance": "directly_observed",
+              "per_process_allocated_bytes": 101056000,
+              "utilization_fraction": 0.3688335418701172,
+              "worker_replication_factor": 1
+            },
+            "misses": 8000,
+            "population_time_s": 0.3263629000502988,
+            "rejected_admission": 0,
+            "rejected_memory_pressure": 0,
+            "rejected_oversize": 0,
+            "rejected_unsupported": 0,
+            "retrieval_time_s": 1.241624700043758
+          },
+          "cold_epoch_s": 10.0255,
+          "epoch_times_s": [
+            10.0255,
+            5.326,
+            5.3243,
+            5.2986,
+            5.4435,
+            5.6219,
+            5.5067,
+            5.4315
+          ],
+          "final_loss": 1.694355,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1739784192,
+          "samples": 64000,
+          "seed": 8101,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 47.9784,
+          "warm_median_epoch_s": 5.4315
+        }
+      },
+      "order": [
+        "v150_pipeline_optimized",
+        "original_pipeline"
+      ],
+      "pair": 2
+    },
+    {
+      "arms": {
+        "original_pipeline": {
+          "arm": "original_pipeline",
+          "cache_stats": null,
+          "cold_epoch_s": 9.308,
+          "epoch_times_s": [
+            9.308,
+            9.4482,
+            9.31,
+            9.4971,
+            9.3839,
+            9.2503,
+            9.4447,
+            9.3422
+          ],
+          "final_loss": 1.688816,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1780645888,
+          "samples": 64000,
+          "seed": 8102,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 74.9849,
+          "warm_median_epoch_s": 9.3839
+        },
+        "v150_pipeline_optimized": {
+          "arm": "v150_pipeline_optimized",
+          "cache_stats": {
+            "admission_policy": "always",
+            "admitted": 8000,
+            "corrupted_entries": 0,
+            "disk_bytes": 0,
+            "disk_entries": 0,
+            "enabled": true,
+            "entries": 8000,
+            "eviction_policy": "lru",
+            "evictions": 0,
+            "hit_rate": 0.875,
+            "hits": 56000,
+            "invalidations": 0,
+            "memory": {
+              "aggregate_estimated_memory_bytes": 101056000,
+              "hard_os_limit_claimed": false,
+              "host_memory_pressure_fraction": 0.8890936282294896,
+              "logical_payload_bytes": 99008000,
+              "max_cache_bytes": 268435456,
+              "memory_pressure_events": 0,
+              "observed_process_rss_bytes": 1845788672,
+              "observed_process_rss_provenance": "directly_observed",
+              "per_process_allocated_bytes": 101056000,
+              "utilization_fraction": 0.3688335418701172,
+              "worker_replication_factor": 1
+            },
+            "misses": 8000,
+            "population_time_s": 0.32247480001387885,
+            "rejected_admission": 0,
+            "rejected_memory_pressure": 0,
+            "rejected_oversize": 0,
+            "rejected_unsupported": 0,
+            "retrieval_time_s": 1.2073178002392524
+          },
+          "cold_epoch_s": 10.0054,
+          "epoch_times_s": [
+            10.0054,
+            5.3478,
+            5.3507,
+            5.3873,
+            5.3591,
+            5.4705,
+            5.3951,
+            5.44
+          ],
+          "final_loss": 1.625329,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1845788672,
+          "samples": 64000,
+          "seed": 8102,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 47.7561,
+          "warm_median_epoch_s": 5.3873
+        }
+      },
+      "order": [
+        "original_pipeline",
+        "v150_pipeline_optimized"
+      ],
+      "pair": 3
+    }
+  ],
+  "project": "Project A - kuangliu/pytorch-cifar (CIFAR-10 PNGs, ResNet18)",
+  "recommended_strategy": "memory_cache",
+  "repository": "https://github.com/kuangliu/pytorch-cifar",
+  "role": "deterministic_decode_caching_plus_stochastic_augmentation",
+  "stochastic_augmentation_verified_all_pairs": true,
+  "validated": true
+}

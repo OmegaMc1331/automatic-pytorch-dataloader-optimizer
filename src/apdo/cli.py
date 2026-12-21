@@ -12,6 +12,12 @@ from apdo.cache import ConfigCache
 from apdo.config import KNOWLEDGE_POLICIES, SEARCH_STRATEGIES
 from apdo.errors import ApdoError
 from apdo.optimizer import optimize
+from apdo.pipeline import (
+    analyze_pipeline,
+    load_pipeline_report_json,
+    render_pipeline_html,
+    summarize_pipeline_report_dict,
+)
 from apdo.predictive import (
     PREDICTIVE_MODEL_KINDS,
     KnowledgeStore,
@@ -731,6 +737,87 @@ def build_parser() -> argparse.ArgumentParser:
         help="write an offline HTML timeline report to HTML_PATH",
     )
     rt_rep.set_defaults(handler=_run_runtime_report)
+
+    pl_an = subparsers.add_parser(
+        "pipeline-analyze",
+        help="analyze dataset pipeline stage costs and caching/batching opportunities",
+        description=(
+            "Profile a dataset or DataLoader pipeline using APDO's profiler, diagnose "
+            "stage bottlenecks, estimate cache footprints, and export Pipeline Schema 1.0 "
+            "JSON and offline HTML reports."
+        ),
+    )
+    pl_an.add_argument(
+        "--dataset",
+        required=True,
+        metavar="MODULE:FACTORY",
+        help="import path of a zero-argument dataset or DataLoader factory",
+    )
+    pl_an.add_argument(
+        "--batch-size",
+        type=_positive_int,
+        default=None,
+        help="batch size when --dataset returns a Dataset (default: 32)",
+    )
+    pl_an.add_argument(
+        "--device",
+        default="auto",
+        help="'auto', 'cpu', 'cuda', or 'cuda:N' (default: auto)",
+    )
+    pl_an.add_argument(
+        "--max-batches",
+        type=_at_least_two,
+        default=64,
+        help="maximum batches measured during pipeline analysis (default: 64)",
+    )
+    pl_an.add_argument(
+        "--planned-epochs",
+        type=_positive_int,
+        default=10,
+        help="planned training epochs for cache reuse estimation (default: 10)",
+    )
+    pl_an.add_argument(
+        "--max-cache-mb",
+        type=_positive_float,
+        default=256.0,
+        help="per-process cache memory budget in MiB for analysis (default: 256)",
+    )
+    pl_an.add_argument(
+        "--json",
+        dest="json_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="write the Pipeline Schema 1.0 JSON analysis report to PATH",
+    )
+    pl_an.add_argument(
+        "--html",
+        dest="html_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="write an offline HTML pipeline report to PATH",
+    )
+    pl_an.set_defaults(handler=_run_pipeline_analyze)
+
+    pl_rep = subparsers.add_parser(
+        "pipeline-report",
+        help="inspect or render offline HTML from a saved Pipeline Schema 1.0 JSON report",
+        description=(
+            "Read a serialized APDO PipelineAnalysis or PipelineOptimizationPlan JSON file, "
+            "print a concise summary, and optionally render an offline HTML report."
+        ),
+    )
+    pl_rep.add_argument("path", type=Path, metavar="PATH", help="path to pipeline JSON report")
+    pl_rep.add_argument(
+        "--html",
+        dest="html_path",
+        type=Path,
+        default=None,
+        metavar="HTML_PATH",
+        help="write an offline HTML pipeline report to HTML_PATH",
+    )
+    pl_rep.set_defaults(handler=_run_pipeline_report)
     return parser
 
 
@@ -1177,6 +1264,64 @@ def _run_runtime_report(args: argparse.Namespace) -> int:
             print(f"HTML runtime report written to {args.html_path}")
         except OSError as exc:
             print(f"apdo: could not write HTML runtime report: {exc}", file=sys.stderr)
+            return 1
+    return 0
+
+
+def _run_pipeline_analyze(args: argparse.Namespace) -> int:
+    from torch.utils.data import DataLoader as TorchDataLoader
+
+    try:
+        data = _load_dataset(args.dataset)
+    except _CliError as exc:
+        print(f"apdo: {exc}", file=sys.stderr)
+        return 1
+    try:
+        max_cache_bytes = max(1, int(args.max_cache_mb * 1024 * 1024))
+        if isinstance(data, TorchDataLoader):
+            analysis = analyze_pipeline(
+                dataloader=data,
+                device=args.device,
+                max_batches=args.max_batches,
+                planned_epochs=args.planned_epochs,
+                max_cache_bytes=max_cache_bytes,
+            )
+        else:
+            analysis = analyze_pipeline(
+                dataset=data,
+                batch_size=args.batch_size,
+                device=args.device,
+                max_batches=args.max_batches,
+                planned_epochs=args.planned_epochs,
+                max_cache_bytes=max_cache_bytes,
+            )
+    except (ApdoError, OSError) as exc:
+        print(f"apdo: {exc}", file=sys.stderr)
+        return 1
+    print(analysis.summary())
+    if args.json_path is not None:
+        analysis.to_json(args.json_path)
+        print(f"JSON pipeline analysis written to {args.json_path}")
+    if args.html_path is not None:
+        analysis.to_html(args.html_path)
+        print(f"HTML pipeline analysis written to {args.html_path}")
+    return 0
+
+
+def _run_pipeline_report(args: argparse.Namespace) -> int:
+    try:
+        payload = load_pipeline_report_json(args.path)
+    except (OSError, ValueError) as exc:
+        print(f"apdo: could not read pipeline report: {exc}", file=sys.stderr)
+        return 1
+    print(summarize_pipeline_report_dict(payload))
+    if args.html_path is not None:
+        try:
+            args.html_path.parent.mkdir(parents=True, exist_ok=True)
+            args.html_path.write_text(render_pipeline_html(payload), encoding="utf-8")
+            print(f"HTML pipeline report written to {args.html_path}")
+        except OSError as exc:
+            print(f"apdo: could not write HTML pipeline report: {exc}", file=sys.stderr)
             return 1
     return 0
 

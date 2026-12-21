@@ -1,0 +1,30 @@
+{
+  "available_memory_bytes": 3211661312,
+  "cgroup_cpu_limit": null,
+  "cgroup_memory_limit_bytes": null,
+  "cpu_affinity_count": null,
+  "cpu_count": 16,
+  "cuda_available": true,
+  "cuda_devices": [
+    {
+      "capability": [
+        8,
+        9
+      ],
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "total_memory_bytes": 8585216000
+    }
+  ],
+  "cuda_version": "13.0",
+  "effective_cpu_count": 16,
+  "machine": "AMD64",
+  "multiprocessing_start_method": "default",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "python_implementation": "CPython",
+  "python_version": "3.14.5",
+  "torch_num_threads": 1,
+  "torch_version": "2.14.0+cu130",
+  "total_memory_bytes": 16802754560
+}
