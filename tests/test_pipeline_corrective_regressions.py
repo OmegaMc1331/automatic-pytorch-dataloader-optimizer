@@ -65,7 +65,7 @@ class _ExpensiveBatchedSource:
 def _heavy_det_single(item: tuple[torch.Tensor, int]) -> tuple[torch.Tensor, int]:
     x, y = item
     out = x.clone()
-    for _ in range(120):
+    for _ in range(200):
         out = torch.sin(out) * 0.99 + 0.01
     return out, y
 
@@ -73,7 +73,7 @@ def _heavy_det_single(item: tuple[torch.Tensor, int]) -> tuple[torch.Tensor, int
 def _heavy_det_batched(items: list[tuple[torch.Tensor, int]]) -> list[tuple[torch.Tensor, int]]:
     xs = torch.stack([it[0] for it in items], dim=0)
     out = xs.clone()
-    for _ in range(120):
+    for _ in range(200):
         out = torch.sin(out) * 0.99 + 0.01
     return [(out[i], items[i][1]) for i in range(len(items))]
 
@@ -515,7 +515,7 @@ def test_unprofitable_dataloader_reoptimization_prevents_adoption(
         pipeline=spec,
         device="cpu",
         allow_cache=True,
-        planned_epochs=12,
+        planned_epochs=120,
         max_batches=3,
         validation_rounds=3,
         reoptimize_dataloader=True,

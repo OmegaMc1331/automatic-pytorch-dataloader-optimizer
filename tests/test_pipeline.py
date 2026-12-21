@@ -48,9 +48,9 @@ class _DeterministicBaseDataset(Dataset):
 
 def _expensive_det_stage(item: tuple[torch.Tensor, int]) -> tuple[torch.Tensor, int]:
     x, y = item
-    # Pure deterministic CPU work (~1.5 ms per sample)
+    # Pure deterministic CPU work so caching is unambiguously profitable even on fast CI CPUs
     out = x.clone()
-    for _ in range(120):
+    for _ in range(240):
         out = torch.sin(out) * 0.99 + 0.01
     return out, y
 
@@ -588,7 +588,7 @@ def test_analyze_and_optimize_pipeline_caching_and_negative_controls(tmp_path: P
         device="cpu",
         allow_cache=True,
         max_cache_bytes=16 * 1024 * 1024,
-        planned_epochs=40,
+        planned_epochs=120,
         max_batches=3,
         validation_rounds=3,
     )
