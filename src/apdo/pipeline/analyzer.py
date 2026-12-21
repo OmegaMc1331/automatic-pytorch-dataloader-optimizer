@@ -356,7 +356,12 @@ def analyze_pipeline(
             # Fallback if stage timings were unavailable: conservative 0.0 (never fabricate!)
             cacheable_prefix_epoch_s = 0.0
 
-    est_sample_bytes = _estimate_sample_bytes_from_dataset(active_dataset, spec=effective_spec)
+    # Estimate sample footprint only with minimal probing (avoid redundant expensive stage work)
+    est_sample_bytes = (
+        _estimate_sample_bytes_from_dataset(active_dataset, spec=effective_spec, probe_samples=2)
+        if planned_epochs > 1 or effective_spec is None
+        else None
+    )
     est_dataset_bytes = (est_sample_bytes * dataset_size) if est_sample_bytes is not None else None
 
     dwf = profile_result.metrics.data_wait_fraction

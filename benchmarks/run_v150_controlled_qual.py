@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import concurrent.futures
 import json
+import multiprocessing
 import os
 import shutil
 import statistics
@@ -324,13 +324,15 @@ def _make_heavy_cuda_step_factory(in_dim: int, num_classes: int = 8):
 def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
     scenarios: list[dict[str, Any]] = []
     qualifying_net_improvements: list[float] = []
-    negative_control_overheads: list[float] = []
+    negative_control_exec_overheads: list[float] = []
+    negative_control_e2e_overheads: list[float] = []
 
     def _record(entry: dict[str, Any]) -> None:
         scenarios.append(entry)
         print(
             f"[controlled] {entry['name']}: strategy={entry['recommended_strategy']} "
             f"base={entry['baseline_total_s']:.3f}s opt={entry['optimized_total_s']:.3f}s "
+            f"opt_cost={entry['optimization_cost_s']:.3f}s "
             f"net_gain={entry['net_improvement_pct']:+.2f}% exact={entry['correctness_verified']}",
             flush=True,
         )
@@ -360,26 +362,35 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         allow_cache=True,
         planned_epochs=6,
         max_batches=8,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     b1 = _run_training_epochs(ld1, num_epochs=6, in_dim=32)
     o1 = _run_training_epochs(plan1.create_dataloader(), num_epochs=6, in_dim=32)
-    overhead1 = ((o1["total_s"] - b1["total_s"]) / max(1e-9, b1["total_s"])) * 100.0
-    negative_control_overheads.append(overhead1)
+    exec_ov1 = ((o1["total_s"] - b1["total_s"]) / max(1e-9, b1["total_s"])) * 100.0
+    e2e_s1 = o1["total_s"] + plan1.total_optimization_cost_s
+    e2e_ov1 = ((e2e_s1 - b1["total_s"]) / max(1e-9, b1["total_s"])) * 100.0
+    net_s1 = b1["total_s"] - e2e_s1
+    negative_control_exec_overheads.append(exec_ov1)
+    negative_control_e2e_overheads.append(e2e_ov1)
     _record(
         {
             "name": "in_memory_tensor_negative_control",
             "category": "negative_control",
             "recommended_strategy": plan1.recommended_strategy,
+            "safe_non_adoption": plan1.recommended_strategy == "none",
             "validated": plan1.validated,
             "optimization_cost_s": plan1.total_optimization_cost_s,
+            "analysis_cost_s": plan1.analysis.analysis_cost_s,
+            "validation_cost_s": plan1.validation.validation_cost_s,
             "baseline_total_s": b1["total_s"],
             "optimized_total_s": o1["total_s"],
+            "total_end_to_end_s": e2e_s1,
             "gross_savings_s": b1["total_s"] - o1["total_s"],
-            "net_savings_s": b1["total_s"] - (o1["total_s"] + plan1.total_optimization_cost_s),
-            "net_improvement_pct": ((b1["total_s"] - o1["total_s"]) / max(1e-9, b1["total_s"]))
-            * 100.0,
-            "overhead_pct": overhead1,
+            "net_savings_s": net_s1,
+            "net_improvement_pct": (net_s1 / max(1e-9, b1["total_s"])) * 100.0,
+            "execution_only_overhead_pct": exec_ov1,
+            "total_end_to_end_overhead_pct": e2e_ov1,
+            "overhead_pct": e2e_ov1,
             "correctness_verified": (
                 b1["total_samples"] == o1["total_samples"] == 256 * 6
                 and b1["total_steps"] == o1["total_steps"]
@@ -417,7 +428,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         max_cache_bytes=32 * 1024 * 1024,
         planned_epochs=12,
         max_batches=6,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     b2 = _run_training_epochs(ld2, num_epochs=12, in_dim=64)
     o2 = _run_training_epochs(plan2.create_dataloader(), num_epochs=12, in_dim=64)
@@ -518,7 +529,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         max_cache_bytes=32 * 1024 * 1024,
         planned_epochs=16,
         max_batches=6,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     b3 = _run_training_epochs(ld3, num_epochs=16, in_dim=3 * 32 * 32)
     o3 = _run_training_epochs(plan3.create_dataloader(), num_epochs=16, in_dim=3 * 32 * 32)
@@ -565,6 +576,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
     spec4 = DatasetPipelineSpec(
         name="repeated_file_disk_cache",
         dataset_version="2026-12-21-v1",
+        dataset_namespace="controlled_repeated_file_bin_v1",
         mutable_source=True,
         source_fn=src4.read_bytes,
         stages=(
@@ -592,7 +604,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         max_disk_bytes=16 * 1024 * 1024,
         planned_epochs=16,
         max_batches=6,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     b4 = _run_training_epochs(ld4, num_epochs=16, in_dim=128)
     o4 = _run_training_epochs(plan4.create_dataloader(), num_epochs=16, in_dim=128)
@@ -643,7 +655,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
             max_cache_bytes=16 * 1024 * 1024,
             planned_epochs=12,
             max_batches=6,
-            validation_rounds=3,
+            validation_rounds=6,
         )
         ld_b = DataLoader(
             ds4,
@@ -720,7 +732,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         max_cache_bytes=32 * 1024 * 1024,
         planned_epochs=12,
         max_batches=6,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     b7 = _run_training_epochs(ld7, num_epochs=12, in_dim=64)
     o7 = _run_training_epochs(plan7.create_dataloader(), num_epochs=12, in_dim=64)
@@ -791,18 +803,29 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
     b8 = _run_training_epochs(ld8, num_epochs=4, in_dim=256)
     o8 = _run_training_epochs(plan8.create_dataloader(), num_epochs=4, in_dim=256)
     tight_stats = tight_ds8.cache_stats()
+    e2e_s8 = o8["total_s"] + plan8.total_optimization_cost_s
+    net_s8 = b8["total_s"] - e2e_s8
     _record(
         {
             "name": "large_dataset_exceeding_cache_capacity",
             "category": "capacity_bounded",
             "recommended_strategy": plan8.recommended_strategy,
+            "safe_non_adoption": plan8.recommended_strategy == "none",
             "validated": plan8.validated,
             "optimization_cost_s": plan8.total_optimization_cost_s,
+            "analysis_cost_s": plan8.analysis.analysis_cost_s,
+            "validation_cost_s": plan8.validation.validation_cost_s,
             "baseline_total_s": b8["total_s"],
             "optimized_total_s": o8["total_s"],
+            "total_end_to_end_s": e2e_s8,
             "gross_savings_s": b8["total_s"] - o8["total_s"],
-            "net_savings_s": b8["total_s"] - (o8["total_s"] + plan8.total_optimization_cost_s),
-            "net_improvement_pct": ((b8["total_s"] - o8["total_s"]) / max(1e-9, b8["total_s"]))
+            "net_savings_s": net_s8,
+            "net_improvement_pct": (net_s8 / max(1e-9, b8["total_s"])) * 100.0,
+            "execution_only_overhead_pct": (
+                (o8["total_s"] - b8["total_s"]) / max(1e-9, b8["total_s"])
+            )
+            * 100.0,
+            "total_end_to_end_overhead_pct": ((e2e_s8 - b8["total_s"]) / max(1e-9, b8["total_s"]))
             * 100.0,
             "tight_cache_evictions": tight_stats.evictions,
             "tight_cache_logical_bytes": tight_stats.memory.logical_payload_bytes,
@@ -828,7 +851,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         max_cache_bytes=64 * 1024 * 1024,
         planned_epochs=20,
         max_batches=6,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     o9 = _run_training_epochs(plan9.create_dataloader(), num_epochs=10, in_dim=64)
     b9 = _run_training_epochs(ld2, num_epochs=10, in_dim=64)
@@ -867,22 +890,31 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
     )
     b10 = _run_training_epochs(ld2, num_epochs=1, in_dim=64)
     o10 = _run_training_epochs(plan10.create_dataloader(), num_epochs=1, in_dim=64)
-    overhead10 = ((o10["total_s"] - b10["total_s"]) / max(1e-9, b10["total_s"])) * 100.0
-    negative_control_overheads.append(overhead10)
+    exec_ov10 = ((o10["total_s"] - b10["total_s"]) / max(1e-9, b10["total_s"])) * 100.0
+    e2e_s10 = o10["total_s"] + plan10.total_optimization_cost_s
+    e2e_ov10 = ((e2e_s10 - b10["total_s"]) / max(1e-9, b10["total_s"])) * 100.0
+    net_s10 = b10["total_s"] - e2e_s10
+    negative_control_exec_overheads.append(exec_ov10)
+    negative_control_e2e_overheads.append(e2e_ov10)
     _record(
         {
             "name": "low_cache_hit_rate_short_horizon",
             "category": "negative_control",
             "recommended_strategy": plan10.recommended_strategy,
+            "safe_non_adoption": plan10.recommended_strategy == "none",
             "validated": plan10.validated,
             "optimization_cost_s": plan10.total_optimization_cost_s,
+            "analysis_cost_s": plan10.analysis.analysis_cost_s,
+            "validation_cost_s": plan10.validation.validation_cost_s,
             "baseline_total_s": b10["total_s"],
             "optimized_total_s": o10["total_s"],
+            "total_end_to_end_s": e2e_s10,
             "gross_savings_s": b10["total_s"] - o10["total_s"],
-            "net_savings_s": b10["total_s"] - (o10["total_s"] + plan10.total_optimization_cost_s),
-            "net_improvement_pct": ((b10["total_s"] - o10["total_s"]) / max(1e-9, b10["total_s"]))
-            * 100.0,
-            "overhead_pct": overhead10,
+            "net_savings_s": net_s10,
+            "net_improvement_pct": (net_s10 / max(1e-9, b10["total_s"])) * 100.0,
+            "execution_only_overhead_pct": exec_ov10,
+            "total_end_to_end_overhead_pct": e2e_ov10,
+            "overhead_pct": e2e_ov10,
             "correctness_verified": b10["total_samples"] == o10["total_samples"] == 192,
             "cache_bounded": True,
             "baseline": b10,
@@ -919,7 +951,7 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         allow_batched_retrieval=True,
         planned_epochs=15,
         max_batches=64,
-        validation_rounds=4,
+        validation_rounds=6,
     )
     b11 = _run_training_epochs(ld11, num_epochs=10, in_dim=32)
     o11 = _run_training_epochs(plan11.create_dataloader(), num_epochs=10, in_dim=32)
@@ -1014,8 +1046,12 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         device=device12,
         heavy_compute=(device12 == "cuda"),
     )
-    overhead12 = ((o12["total_s"] - b12["total_s"]) / max(1e-9, b12["total_s"])) * 100.0
-    negative_control_overheads.append(overhead12)
+    exec_ov12 = ((o12["total_s"] - b12["total_s"]) / max(1e-9, b12["total_s"])) * 100.0
+    e2e_s12 = o12["total_s"] + plan12.total_optimization_cost_s
+    e2e_ov12 = ((e2e_s12 - b12["total_s"]) / max(1e-9, b12["total_s"])) * 100.0
+    net_s12 = b12["total_s"] - e2e_s12
+    negative_control_exec_overheads.append(exec_ov12)
+    negative_control_e2e_overheads.append(e2e_ov12)
     _record(
         {
             "name": "compute_bound_negative_control_cuda",
@@ -1023,15 +1059,20 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
             "device": device12,
             "data_wait_fraction": plan12.analysis.data_wait_fraction,
             "recommended_strategy": plan12.recommended_strategy,
+            "safe_non_adoption": plan12.recommended_strategy == "none",
             "validated": plan12.validated,
             "optimization_cost_s": plan12.total_optimization_cost_s,
+            "analysis_cost_s": plan12.analysis.analysis_cost_s,
+            "validation_cost_s": plan12.validation.validation_cost_s,
             "baseline_total_s": b12["total_s"],
             "optimized_total_s": o12["total_s"],
+            "total_end_to_end_s": e2e_s12,
             "gross_savings_s": b12["total_s"] - o12["total_s"],
-            "net_savings_s": b12["total_s"] - (o12["total_s"] + plan12.total_optimization_cost_s),
-            "net_improvement_pct": ((b12["total_s"] - o12["total_s"]) / max(1e-9, b12["total_s"]))
-            * 100.0,
-            "overhead_pct": overhead12,
+            "net_savings_s": net_s12,
+            "net_improvement_pct": (net_s12 / max(1e-9, b12["total_s"])) * 100.0,
+            "execution_only_overhead_pct": exec_ov12,
+            "total_end_to_end_overhead_pct": e2e_ov12,
+            "overhead_pct": e2e_ov12,
             "correctness_verified": (
                 b12["total_samples"] == o12["total_samples"] == 256 * 6
                 and abs(b12["final_loss"] - o12["final_loss"]) < 1e-5
@@ -1042,24 +1083,56 @@ def run_controlled_suite(tmp_root: Path) -> dict[str, Any]:
         }
     )
 
+    med_exec_ov = (
+        statistics.median(negative_control_exec_overheads)
+        if negative_control_exec_overheads
+        else 0.0
+    )
+    med_e2e_ov = (
+        statistics.median(negative_control_e2e_overheads) if negative_control_e2e_overheads else 0.0
+    )
     summary = {
         "schema_version": "1.0",
         "apdo_version": apdo.__version__,
         "scenario_count": len(scenarios),
         "all_correctness_verified": all(s["correctness_verified"] for s in scenarios),
         "all_cache_bounded": all(s["cache_bounded"] for s in scenarios),
+        "all_negative_controls_safe_non_adoption": all(
+            s.get("safe_non_adoption", False)
+            for s in scenarios
+            if s["category"] == "negative_control"
+        ),
         "qualifying_median_net_improvement_pct": (
             statistics.median(qualifying_net_improvements) if qualifying_net_improvements else 0.0
         ),
-        "negative_control_median_overhead_pct": (
-            statistics.median(negative_control_overheads) if negative_control_overheads else 0.0
-        ),
+        "negative_control_overhead_target_pct": 3.0,
+        "negative_control_median_execution_only_overhead_pct": med_exec_ov,
+        "negative_control_median_total_end_to_end_overhead_pct": med_e2e_ov,
+        "negative_control_median_overhead_pct": med_e2e_ov,
+        "negative_control_execution_only_target_met": med_exec_ov <= 3.0,
+        "negative_control_total_end_to_end_target_met": med_e2e_ov <= 3.0,
         "scenarios": scenarios,
     }
     out_path = EVIDENCE_DIR / "controlled" / "controlled_summary.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return summary
+
+
+def _stress_mp_disk_put(args: tuple[str, int, int, str]) -> int:
+    run_disk_str, max_bytes, proc_idx, ns = args
+    dc = SafeDiskSampleCache(run_disk_str, max_disk_bytes=max_bytes, namespace=ns)
+    ok = 0
+    for i in range(12):
+        k = build_sample_cache_key(
+            sample_index=proc_idx * 100 + i,
+            dataset_version="v1",
+            prefix_fingerprint="s",
+            dataset_namespace=ns,
+        )
+        if dc.put(k, torch.full((256,), float(proc_idx * 100 + i), dtype=torch.float32)):
+            ok += 1
+    return ok
 
 
 def run_stress20(tmp_root: Path) -> dict[str, Any]:
@@ -1111,30 +1184,33 @@ def run_stress20(tmp_root: Path) -> dict[str, Any]:
                     shutdown_loader_workers(ld)
                 detail = "persistent_workers_early_exit"
             elif kind == 2:
-                # Disk cache + concurrent access + corruption recovery + clear
-                dc = SafeDiskSampleCache(run_disk, max_disk_bytes=16 * 1024)
-                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-                    list(
-                        pool.map(
-                            lambda i, cache=dc: cache.put(
-                                build_sample_cache_key(
-                                    sample_index=i, dataset_version="v1", prefix_fingerprint="s"
-                                ),
-                                torch.full((64,), float(i)),
-                            ),
-                            range(24),
-                        )
+                # Real cross-process disk cache quota + orphan temp cleanup + corruption + clear
+                run_disk.mkdir(parents=True, exist_ok=True)
+                (run_disk / ".apdo-tmp-999999-orphan.tmp").write_bytes(b"Z" * 1024)
+                ctx = multiprocessing.get_context("spawn")
+                with ctx.Pool(processes=2) as pool:
+                    admitted = pool.map(
+                        _stress_mp_disk_put,
+                        [(str(run_disk), 12 * 1024, pid, "stress_ns") for pid in range(2)],
                     )
+                assert sum(admitted) > 0
+                dc = SafeDiskSampleCache(run_disk, max_disk_bytes=12 * 1024, namespace="stress_ns")
+                used_b, _ = dc.disk_usage()
+                assert used_b <= 12 * 1024
+                assert list(run_disk.glob(".apdo-tmp-*")) == []
                 files = list(run_disk.glob("apdo-sample-*.apdocache"))
                 if files:
                     files[0].write_bytes(b"CORRUPTED_BYTES")
                     dc.get(
                         build_sample_cache_key(
-                            sample_index=0, dataset_version="v1", prefix_fingerprint="s"
+                            sample_index=0,
+                            dataset_version="v1",
+                            prefix_fingerprint="s",
+                            dataset_namespace="stress_ns",
                         )
                     )
                 dc.clear()
-                detail = "disk_cache_concurrent_corrupt_cleanup"
+                detail = "disk_cache_multiprocess_quota_corrupt_cleanup"
             elif kind == 3:
                 # High eviction + mutation safety + invalidation
                 c = BoundedSampleCache(max_bytes=512, eviction_policy="lru")
@@ -1231,8 +1307,11 @@ def main() -> int:
                     "qualifying_median_net_improvement_pct": ctrl[
                         "qualifying_median_net_improvement_pct"
                     ],
-                    "negative_control_median_overhead_pct": ctrl[
-                        "negative_control_median_overhead_pct"
+                    "negative_control_median_execution_only_overhead_pct": ctrl[
+                        "negative_control_median_execution_only_overhead_pct"
+                    ],
+                    "negative_control_median_total_end_to_end_overhead_pct": ctrl[
+                        "negative_control_median_total_end_to_end_overhead_pct"
                     ],
                     "all_correctness_verified": ctrl["all_correctness_verified"],
                     "all_cache_bounded": ctrl["all_cache_bounded"],

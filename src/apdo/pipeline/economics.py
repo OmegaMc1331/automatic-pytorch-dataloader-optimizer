@@ -162,6 +162,7 @@ def evaluate_pipeline_economics(
     effective_sample_bytes = max(64, int(estimated_sample_bytes))
 
     if strategy == "none":
+        total_none_overhead = analysis_cost_s + validation_cost_s + dataloader_reoptimization_cost_s
         return PipelineEconomics(
             strategy="none",
             dataset_size=dataset_size,
@@ -179,14 +180,14 @@ def evaluate_pipeline_economics(
             cache_hit_retrieval_cost_s=0.0,
             eviction_overhead_s=0.0,
             invalidation_cost_s=0.0,
-            dataloader_reoptimization_cost_s=0.0,
+            dataloader_reoptimization_cost_s=dataloader_reoptimization_cost_s,
             baseline_epoch_processing_s=baseline_epoch_processing_s,
             optimized_warm_epoch_processing_s=baseline_epoch_processing_s,
             gross_processing_savings_s=0.0,
             data_wait_fraction=data_wait_fraction,
             expected_end_to_end_savings_s=0.0,
-            total_overhead_s=analysis_cost_s + validation_cost_s,
-            net_savings_s=-(analysis_cost_s + validation_cost_s),
+            total_overhead_s=total_none_overhead,
+            net_savings_s=-total_none_overhead,
             break_even_epochs=None,
             profitable=False,
             status="no_optimization",

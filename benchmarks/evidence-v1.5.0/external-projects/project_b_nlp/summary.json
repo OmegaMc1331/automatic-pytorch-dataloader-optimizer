@@ -1,18 +1,23 @@
 {
   "all_samples_and_steps_exact": true,
+  "analysis_cost_s": 10.7612,
   "commit": "b68a944facaa1462d92ec05b88e9f9215dc0628d",
-  "data_wait_fraction": 0.011580506842840373,
+  "data_wait_fraction": 0.012615831050663877,
   "dataset": "nyu-mll/glue mrpc train.parquet (3,668 sentence pairs)",
   "dataset_sha256": "61fd41301e0e244b0420c4350a170c8e7cf64740335fc875a4af2d79af0df0af",
   "device": "cuda:0",
   "epochs_per_run": 3,
-  "evaluated_at_utc": "2026-12-21T04:05:00.072637+00:00",
+  "evaluated_at_utc": "2026-12-21T14:09:48.673215+00:00",
+  "execution_only_overhead_pct": 0.11,
+  "gross_median_savings_s": -0.1716,
   "license": "Apache-2.0",
   "max_lingering_children": 0,
-  "median_baseline_s": 129.2112,
-  "median_overhead_pct": 4.08,
-  "median_plan_s": 134.4862,
-  "optimization_cost_s": 8.3918,
+  "median_baseline_s": 158.5686,
+  "median_overhead_pct": 6.89,
+  "median_plan_s": 158.7402,
+  "median_total_end_to_end_s": 169.5016,
+  "net_median_savings_s": -10.933,
+  "optimization_cost_s": 10.7614,
   "pairs": [
     {
       "arms": {
@@ -23,7 +28,7 @@
           "samples": 11004,
           "seed": 8200,
           "steps": 690,
-          "wall_s": 122.7739
+          "wall_s": 158.5686
         },
         "v150_pipeline_plan": {
           "arm": "v150_pipeline_plan",
@@ -32,7 +37,7 @@
           "samples": 11004,
           "seed": 8200,
           "steps": 690,
-          "wall_s": 134.4862
+          "wall_s": 162.0184
         }
       },
       "order": [
@@ -50,7 +55,7 @@
           "samples": 11004,
           "seed": 8201,
           "steps": 690,
-          "wall_s": 129.2112
+          "wall_s": 161.5357
         },
         "v150_pipeline_plan": {
           "arm": "v150_pipeline_plan",
@@ -59,7 +64,7 @@
           "samples": 11004,
           "seed": 8201,
           "steps": 690,
-          "wall_s": 135.9565
+          "wall_s": 149.2421
         }
       },
       "order": [
@@ -77,7 +82,7 @@
           "samples": 11004,
           "seed": 8202,
           "steps": 690,
-          "wall_s": 133.5225
+          "wall_s": 151.7665
         },
         "v150_pipeline_plan": {
           "arm": "v150_pipeline_plan",
@@ -86,7 +91,7 @@
           "samples": 11004,
           "seed": 8202,
           "steps": 690,
-          "wall_s": 130.2375
+          "wall_s": 158.7402
         }
       },
       "order": [
@@ -97,18 +102,20 @@
     }
   ],
   "plan_vs_original": {
-    "baseline_mean_s": 128.5025,
-    "baseline_median_s": 129.2112,
-    "candidate_mean_s": 133.5601,
-    "candidate_median_s": 134.4862,
-    "mean_paired_diff_s": -5.0575,
-    "median_paired_diff_s": -6.7453,
-    "median_relative_speedup_percent": -4.96,
+    "baseline_mean_s": 157.2903,
+    "baseline_median_s": 158.5686,
+    "candidate_mean_s": 156.6669,
+    "candidate_median_s": 158.7402,
+    "mean_paired_diff_s": 0.6234,
+    "median_paired_diff_s": -3.4498,
+    "median_relative_speedup_percent": -2.13,
     "pair_count": 3
   },
   "project": "Project B - huggingface/accelerate (Real GLUE MRPC, bert-base-cased)",
   "recommended_strategy": "none",
   "repository": "https://github.com/huggingface/accelerate",
   "role": "compute_bound_unprofitable_negative_control",
-  "safe_non_adoption": true
+  "safe_non_adoption": true,
+  "total_end_to_end_overhead_pct": 6.89,
+  "validation_cost_s": 0.0
 }

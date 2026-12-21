@@ -180,7 +180,7 @@ def run_project_a(work_dir: Path) -> dict[str, Any]:
         max_cache_bytes=256 * 1024 * 1024,
         planned_epochs=epochs,
         max_batches=16,
-        validation_rounds=3,
+        validation_rounds=6,
     )
     plan.to_json(out_dir / "pipeline_plan.json")
     plan.to_html(out_dir / "pipeline_plan.html")
@@ -299,6 +299,14 @@ def run_project_a(work_dir: Path) -> dict[str, Any]:
         "recommended_strategy": plan.recommended_strategy,
         "cached_stages": list(plan.cached_stages),
         "validated": plan.validated,
+        "equivalence_status": plan.validation.equivalence_status,
+        "deterministic_prefix_verified": plan.validation.deterministic_prefix_verified,
+        "stochastic_execution_verified": plan.validation.stochastic_execution_verified,
+        "validation_coverage_ratio": round(plan.validation.validation_coverage_ratio, 4),
+        "full_dataset_equivalence_verified": plan.validation.full_dataset_equivalence_verified,
+        "validation_evidence_level": plan.validation.validation_evidence_level,
+        "statistically_confirmed": plan.validation.statistically_confirmed,
+        "sign_test_p_value": plan.validation.sign_test_p_value,
         "optimization_cost_s": round(plan.total_optimization_cost_s, 4),
         "median_baseline_s": round(med_base, 4),
         "median_optimized_s": round(med_opt, 4),
@@ -510,6 +518,11 @@ def run_project_b(work_dir: Path) -> dict[str, Any]:
 
     med_base = statistics.median(base_durs)
     med_opt = statistics.median(opt_durs)
+    e2e_plan_s = med_opt + plan.total_optimization_cost_s
+    exec_ov_pct = ((med_opt - med_base) / max(1e-9, med_base)) * 100.0
+    e2e_ov_pct = ((e2e_plan_s - med_base) / max(1e-9, med_base)) * 100.0
+    gross_s = med_base - med_opt
+    net_s = med_base - e2e_plan_s
     summary = {
         "project": "Project B - huggingface/accelerate (Real GLUE MRPC, bert-base-cased)",
         "repository": "https://github.com/huggingface/accelerate",
@@ -524,9 +537,16 @@ def run_project_b(work_dir: Path) -> dict[str, Any]:
         "recommended_strategy": plan.recommended_strategy,
         "safe_non_adoption": plan.recommended_strategy == "none",
         "optimization_cost_s": round(plan.total_optimization_cost_s, 4),
+        "analysis_cost_s": round(plan.analysis.analysis_cost_s, 4),
+        "validation_cost_s": round(plan.validation.validation_cost_s, 4),
         "median_baseline_s": round(med_base, 4),
         "median_plan_s": round(med_opt, 4),
-        "median_overhead_pct": round(((med_opt - med_base) / max(1e-9, med_base)) * 100.0, 2),
+        "median_total_end_to_end_s": round(e2e_plan_s, 4),
+        "gross_median_savings_s": round(gross_s, 4),
+        "net_median_savings_s": round(net_s, 4),
+        "execution_only_overhead_pct": round(exec_ov_pct, 2),
+        "total_end_to_end_overhead_pct": round(e2e_ov_pct, 2),
+        "median_overhead_pct": round(e2e_ov_pct, 2),
         "plan_vs_original": _paired_stats(base_durs, opt_durs),
         "all_samples_and_steps_exact": all(
             p["arms"]["original_pipeline"]["samples"] == p["arms"]["v150_pipeline_plan"]["samples"]
@@ -633,7 +653,7 @@ def run_project_c(work_dir: Path) -> dict[str, Any]:
         allow_batched_retrieval=True,
         planned_epochs=epochs,
         max_batches=64,
-        validation_rounds=4,
+        validation_rounds=6,
     )
     plan.to_json(out_dir / "pipeline_plan.json")
     plan.to_html(out_dir / "pipeline_plan.html")
@@ -750,6 +770,12 @@ def run_project_c(work_dir: Path) -> dict[str, Any]:
         "epochs_per_run": epochs,
         "recommended_strategy": plan.recommended_strategy,
         "validated": plan.validated,
+        "equivalence_status": plan.validation.equivalence_status,
+        "validation_coverage_ratio": round(plan.validation.validation_coverage_ratio, 4),
+        "full_dataset_equivalence_verified": plan.validation.full_dataset_equivalence_verified,
+        "validation_evidence_level": plan.validation.validation_evidence_level,
+        "statistically_confirmed": plan.validation.statistically_confirmed,
+        "sign_test_p_value": plan.validation.sign_test_p_value,
         "optimization_cost_s": round(plan.total_optimization_cost_s, 4),
         "median_original_nw2_s": round(med_orig, 4),
         "median_v140_nw0_s": round(med_nw0, 4),

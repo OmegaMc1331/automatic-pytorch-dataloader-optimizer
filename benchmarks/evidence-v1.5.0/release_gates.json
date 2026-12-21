@@ -4,31 +4,31 @@
   "gates": {
     "dataset_and_training_semantics_preserved": {
       "status": "PASS",
-      "evidence": "12/12 controlled exact + 3/3 external exact; deterministic equivalence guard verified"
+      "evidence": "12/12 controlled exact + 3/3 external exact; deterministic and deterministic-prefix equivalence verifiers reject broken prefixes even on stochastic pipelines; capped window coverage and paired evidence levels reported explicitly"
     },
     "deterministic_caching_safe_and_bounded": {
       "status": "PASS",
-      "evidence": "12/12 bounded; mutation isolation, LRU/FIFO eviction, non-pickle SafeDiskSampleCache with SHA-256 verified"
+      "evidence": "12/12 bounded; explicit allow_disk_cache authorization gate enforced across all paths; cross-process OS file-locked SafeDiskSampleCache quota & orphan temp cleanup verified across spawned processes and DataLoader workers; mandatory dataset_namespace + cross-process dataset_identity isolation; active persistent-worker invalidation/disable enforcement"
     },
     "stochastic_transformations_functional": {
       "status": "PASS",
-      "evidence": "Non-frozen stochastic post-cache stages verified in unit tests, controlled scenario 7, and CIFAR-10 ResNet18 (3/3)"
+      "evidence": "Verified deterministic-prefix equivalence + live non-frozen stochastic execution in unit/regression tests, controlled scenario 7 (+36.80% net), and CIFAR-10 ResNet18 (+25.58% net, 3/3 pairs)"
     },
     "batched_retrieval_independently_qualified": {
       "status": "PASS",
-      "evidence": "+63.13% net controlled (batched_qualification.json) and +7.61% net over v1.4.0 nw=0 on upstream DLinear"
+      "evidence": "+57.51% net controlled (batched_qualification.json) and +6.14% additional net over v1.4.0 nw=0 (+71.43% net vs orig_nw2, p=0.03125) on upstream DLinear with exact loss 0.289337"
     },
     "measurable_practical_value": {
       "status": "PASS",
-      "evidence": "+57.05% controlled qualifying median net improvement (>= 20% target); +27.51% net CIFAR-10 ResNet18; +73.89% net DLinear"
+      "evidence": "+37.46% controlled qualifying median net improvement (>= 20% target) under 6-pair validation; +25.58% net CIFAR-10 ResNet18; +71.43% net vs orig / +6.14% net vs v1.4.0 DLinear"
     },
     "negative_controls_safe_non_adoption": {
-      "status": "PASS",
-      "evidence": "0 spurious adoptions across in-memory, short-horizon, tight-cap, CUDA compute-bound, and BERT GLUE MRPC (-9.33% controlled median overhead)"
+      "status": "PASS_WITH_SHORT_HORIZON_OVERHEAD_CAVEAT",
+      "evidence": "0 spurious adoptions across in-memory, short-horizon, tight-cap, CUDA compute-bound, and BERT GLUE MRPC; controlled median execution-only overhead +1.33% (<= 3% target met); controlled median total end-to-end overhead +44.71% on 0.04s-1.3s synthetic horizons (<= 3% end-to-end target NOT MET on ultra-short horizons); BERT MRPC execution-only overhead +0.11%, total end-to-end overhead +6.89% including 10.76s training-mode analysis"
     },
     "pipeline_economics_complete": {
       "status": "PASS",
-      "evidence": "Includes analysis, validation, population, hit/miss/eviction, memory/disk, worker lifecycle, and Amdahl gating"
+      "evidence": "Models analysis, validation, population, hit/miss/eviction, memory/disk, worker lifecycle, Amdahl gating, and post-reoptimization profitability rejection"
     },
     "existing_apdo_compatibility": {
       "status": "PASS",
@@ -36,12 +36,18 @@
     },
     "stress_security_packaging": {
       "status": "PASS",
-      "evidence": "20/20 stress passed (max_lingering_children=0); zero new mandatory deps; zero monkey-patching; zero pickle"
+      "evidence": "20/20 stress passed (max_lingering_children=0, including cross-process disk-quota stress); strict non-pickle binary deserialization rejects shape-bombs, negative dims, blob-reuse amplification, NaN JSON, symlinks, and oversized files; zero new mandatory deps"
     },
     "platform_coverage": {
       "status": "PASS_WITH_NOT_TESTED",
-      "tested": ["windows_cpu_spawn", "windows_cuda_rtx4060", "linux_cpu_ci"],
-      "not_tested": ["linux_single_gpu_cuda"]
+      "tested": [
+        "windows_cpu_spawn",
+        "windows_cuda_rtx4060",
+        "linux_cpu_ci"
+      ],
+      "not_tested": [
+        "linux_single_gpu_cuda"
+      ]
     }
   }
 }

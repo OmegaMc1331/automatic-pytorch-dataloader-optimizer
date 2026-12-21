@@ -1,52 +1,52 @@
 {
   "analysis": {
-    "analysis_cost_s": 8.391629899997497,
+    "analysis_cost_s": 10.761212199999136,
     "apdo_version": "1.4.0",
-    "baseline_epoch_processing_s": 0.5712049984140322,
+    "baseline_epoch_processing_s": 0.652900997956749,
     "batch_size": 16,
-    "cacheable_prefix_epoch_s": 0.16462681230677845,
-    "created_at": "2026-12-21T03:51:38.115687+00:00",
-    "data_wait_fraction": 0.011580506842840373,
+    "cacheable_prefix_epoch_s": 0.38559356145015045,
+    "created_at": "2026-12-21T13:54:00.724484+00:00",
+    "data_wait_fraction": 0.012615831050663877,
     "dataset_size": 3668,
-    "estimated_dataset_bytes": 5711076,
-    "estimated_sample_bytes": 1557,
+    "estimated_dataset_bytes": 5601036,
+    "estimated_sample_bytes": 1527,
     "expected_batches": 230,
     "findings": [
       {
         "confidence": "high",
         "evidence": {
-          "data_wait_fraction": 0.011580506842840373,
+          "data_wait_fraction": 0.012615831050663877,
           "primary_bottleneck": "transfer_bound"
         },
         "kind": "compute_bound_pipeline",
         "limitations": [],
         "severity": "info",
-        "summary": "Training is compute-bound (data_wait_fraction=1.2%); dataset pipeline optimization is unlikely to improve end-to-end training speed."
+        "summary": "Training is compute-bound (data_wait_fraction=1.3%); dataset pipeline optimization is unlikely to speed up training."
       },
       {
         "confidence": "high",
         "evidence": {
-          "cacheable_prefix_epoch_s": 0.16462681230677845,
+          "cacheable_prefix_epoch_s": 0.38559356145015045,
           "deterministic_prefix": [
             "tensorize_tokens"
           ],
-          "prefix_share": 0.2882096843757841
+          "prefix_share": 0.5905850391665258
         },
         "kind": "repeated_deterministic_work",
         "limitations": [],
-        "severity": "medium",
-        "summary": "Declared deterministic prefix (tensorize_tokens) accounts for ~28.8% of epoch loading time (~0.165s/epoch)."
+        "severity": "high",
+        "summary": "Declared deterministic prefix (tensorize_tokens) accounts for ~59.1% of epoch loading time (~0.386s/epoch)."
       },
       {
         "confidence": "medium",
         "evidence": {
-          "collate_share": 0.5188597213664942,
-          "getitem_mean_us": 47.44296873582243
+          "collate_share": 0.3687590915054512,
+          "getitem_mean_us": 108.39824227559802
         },
         "kind": "high_per_sample_overhead",
         "limitations": [],
         "severity": "medium",
-        "summary": "Per-sample __getitem__ is very fast (47.4 us/sample) while collation takes 51.9% of work; explicit batched retrieval may reduce Python call and collation overhead."
+        "summary": "Per-sample __getitem__ is very fast (108.4 us/sample) while collation takes 36.9% of work; explicit batched retrieval may reduce Python call and collation overhead."
       }
     ],
     "limitations": [
@@ -68,6 +68,7 @@
       "cache_eligibility_reason": "Deterministic prefix eligible for caching (1 stage(s)).",
       "cache_eligible": true,
       "config_metadata": {},
+      "dataset_namespace": null,
       "dataset_version": "glue-mrpc-train-v1",
       "deterministic_prefix": [
         "tensorize_tokens"
@@ -77,9 +78,9 @@
       "invalidation_token": null,
       "mutable_source": false,
       "name": "mrpc_bert_tensorize",
-      "pipeline_fingerprint": "f4503b8783d7cd70985764e740a6fb74172b2f8e6c459729045a9531a0f7dcbc",
+      "pipeline_fingerprint": "1fa28437671ae492cd7ca73d18759bffeda35fcdec0655682a0b2df89c6ba717",
       "post_cache_stages": [],
-      "prefix_fingerprint": "e7016dd6b39fa34b7daff57f8633dbc07dd887779c28b7d3d9d84ec21a0c5d85",
+      "prefix_fingerprint": "c350160d140f48d38be72eb90d44f9ce6a47ef1f8e5182634ced0f3966972fb7",
       "stages": [
         {
           "batch_capable": false,
@@ -99,21 +100,21 @@
     },
     "primary_bottleneck": "transfer_bound",
     "profile_summary": {
-      "amortized_samples_per_s": 30.522849739159906,
+      "amortized_samples_per_s": 23.801500764581576,
       "full_epoch": false,
       "measured_batches": 16,
-      "median_batch_latency_s": 0.1497633999970276,
-      "p95_batch_latency_s": 0.18130234999480307,
+      "median_batch_latency_s": 0.2123107999941567,
+      "p95_batch_latency_s": 0.22255714999337217,
       "primary_bottleneck": "transfer_bound",
       "schema_version": "1.0",
-      "sustained_samples_per_s": 84.24173178104888
+      "sustained_samples_per_s": 69.30317605615653
     },
     "recommendations": [
       {
         "caveats": [],
         "estimated_cost_note": "Avoids unnecessary RAM/disk usage and cache population overhead.",
         "evidence": {
-          "data_wait_fraction": 0.011580506842840373
+          "data_wait_fraction": 0.012615831050663877
         },
         "reason": "Retain current dataset pipeline; GPU/model compute dominates wall time.",
         "strategy": "none"
@@ -125,76 +126,76 @@
       "collate": {
         "batch_count": 16,
         "call_count": 16,
-        "cumulative_worker_time_s": 0.0261951000065892,
-        "max_per_call_s": 0.002052299998467788,
-        "mean_per_call_s": 0.001637193750411825,
-        "median_per_batch_s": 0.001748750000842847,
-        "p95_per_batch_s": 0.0019968749966210453,
-        "share_of_instrumented_work": 0.5188597213664942,
+        "cumulative_worker_time_s": 0.032421999974758364,
+        "max_per_call_s": 0.0028294999938225374,
+        "mean_per_call_s": 0.0020263749984223978,
+        "median_per_batch_s": 0.0019930999987991527,
+        "p95_per_batch_s": 0.0026785250011016615,
+        "share_of_instrumented_work": 0.3687590915054512,
         "stage": "collate",
         "worker_ids": [],
         "worker_pids": [
-          14396
+          5216
         ]
       },
       "dataset_getitem": {
         "batch_count": 16,
         "call_count": 512,
-        "cumulative_worker_time_s": 0.024290799992741086,
-        "max_per_call_s": 0.0028139999994891696,
-        "mean_per_call_s": 4.744296873582243e-05,
-        "median_per_batch_s": 0.0012087499999324791,
-        "p95_per_batch_s": 0.0030232500121201156,
-        "share_of_instrumented_work": 0.48114027863350584,
+        "cumulative_worker_time_s": 0.05549990004510619,
+        "max_per_call_s": 0.016026099998271093,
+        "mean_per_call_s": 0.00010839824227559802,
+        "median_per_batch_s": 0.001370349978969898,
+        "p95_per_batch_s": 0.009733725055411924,
+        "share_of_instrumented_work": 0.6312409084945488,
         "stage": "dataset_getitem",
         "worker_ids": [],
         "worker_pids": [
-          14396
+          5216
         ]
       },
       "pipeline:tensorize_tokens": {
         "batch_count": 16,
         "call_count": 256,
-        "cumulative_worker_time_s": 0.01094800006103469,
-        "max_per_call_s": 0.0027923999950871803,
-        "mean_per_call_s": 4.276562523841676e-05,
-        "median_per_batch_s": 0.000525999999808846,
-        "p95_per_batch_s": 0.0014226499988581054,
-        "share_of_instrumented_work": 0.2168526273906164,
+        "cumulative_worker_time_s": 0.026093199936440215,
+        "max_per_call_s": 0.015992800006642938,
+        "mean_per_call_s": 0.00010192656225171959,
+        "median_per_batch_s": 0.000598849990637973,
+        "p95_per_batch_s": 0.004739724994578864,
+        "share_of_instrumented_work": 0.29677702518422455,
         "stage": "pipeline:tensorize_tokens",
         "worker_ids": [],
         "worker_pids": [
-          14396
+          5216
         ]
       },
       "storage": {
         "batch_count": 16,
         "call_count": 256,
-        "cumulative_worker_time_s": 0.0005042999255238101,
-        "max_per_call_s": 6.599999323952943e-06,
-        "mean_per_call_s": 1.969921584077383e-06,
-        "median_per_batch_s": 3.089999154326506e-05,
-        "p95_per_batch_s": 3.9824986743042246e-05,
-        "share_of_instrumented_work": 0.009988926126512547,
+        "cumulative_worker_time_s": 0.000730699990526773,
+        "max_per_call_s": 2.0499996026046574e-05,
+        "mean_per_call_s": 2.854296837995207e-06,
+        "median_per_batch_s": 3.974998980993405e-05,
+        "p95_per_batch_s": 6.565000512637198e-05,
+        "share_of_instrumented_work": 0.008310784802895332,
         "stage": "storage",
         "worker_ids": [],
         "worker_pids": [
-          14396
+          5216
         ]
       },
       "transform": {
         "batch_count": 16,
         "call_count": 256,
-        "cumulative_worker_time_s": 0.01094800006103469,
-        "max_per_call_s": 0.0027923999950871803,
-        "mean_per_call_s": 4.276562523841676e-05,
-        "median_per_batch_s": 0.000525999999808846,
-        "p95_per_batch_s": 0.0014226499988581054,
-        "share_of_instrumented_work": 0.2168526273906164,
+        "cumulative_worker_time_s": 0.026093199936440215,
+        "max_per_call_s": 0.015992800006642938,
+        "mean_per_call_s": 0.00010192656225171959,
+        "median_per_batch_s": 0.000598849990637973,
+        "p95_per_batch_s": 0.004739724994578864,
+        "share_of_instrumented_work": 0.29677702518422455,
         "stage": "transform",
         "worker_ids": [],
         "worker_pids": [
-          14396
+          5216
         ]
       }
     }
@@ -202,17 +203,17 @@
   "apdo_version": "1.4.0",
   "applied_optimizations": [],
   "cached_stages": [],
-  "created_at": "2026-12-21T03:51:38.115800+00:00",
+  "created_at": "2026-12-21T13:54:00.724630+00:00",
   "dataloader_reoptimized": false,
   "economics": {
-    "analysis_cost_s": 8.391629899997497,
-    "baseline_epoch_processing_s": 0.5712049984140322,
+    "analysis_cost_s": 10.761212199999136,
+    "baseline_epoch_processing_s": 0.652900997956749,
     "break_even_epochs": null,
     "cache_capacity_samples": 0,
     "cache_hit_retrieval_cost_s": 0.0,
     "cache_miss_overhead_s": 0.0,
     "cache_population_cost_s": 0.0,
-    "data_wait_fraction": 0.011580506842840373,
+    "data_wait_fraction": 0.012615831050663877,
     "dataloader_reoptimization_cost_s": 0.0,
     "dataset_size": 3668,
     "disk_usage_bytes": 0,
@@ -222,15 +223,15 @@
     "extra_memory_bytes": 0,
     "gross_processing_savings_s": 0.0,
     "invalidation_cost_s": 0.0,
-    "net_savings_s": -8.391629899997497,
-    "optimized_warm_epoch_processing_s": 0.5712049984140322,
+    "net_savings_s": -10.761212199999136,
+    "optimized_warm_epoch_processing_s": 0.652900997956749,
     "planned_epochs": 3,
     "profitable": false,
     "reason": "Original dataset pipeline retained.",
     "remaining_epochs": 3,
     "status": "no_optimization",
     "strategy": "none",
-    "total_overhead_s": 8.391629899997497,
+    "total_overhead_s": 10.761212199999136,
     "validation_cost_s": 0.0,
     "worker_replication_factor": 1
   },
@@ -251,36 +252,36 @@
     },
     {
       "evidence": {
-        "analysis_cost_s": 8.391629899997497,
-        "baseline_epoch_processing_s": 0.5712049984140322,
-        "break_even_epochs": 6684.458278386911,
-        "cache_capacity_samples": 86202,
+        "analysis_cost_s": 10.761212199999136,
+        "baseline_epoch_processing_s": 0.652900997956749,
+        "break_even_epochs": 2603.3296415132136,
+        "cache_capacity_samples": 87896,
         "cache_hit_retrieval_cost_s": 0.11004,
         "cache_miss_overhead_s": 0.0,
         "cache_population_cost_s": 0.0917,
-        "data_wait_fraction": 0.011580506842840373,
+        "data_wait_fraction": 0.012615831050663877,
         "dataloader_reoptimization_cost_s": 0.0,
         "dataset_size": 3668,
         "disk_usage_bytes": 0,
         "estimated_cache_hit_rate": 1.0,
         "eviction_overhead_s": 0.0,
-        "expected_end_to_end_savings_s": 0.0025386048798811366,
-        "extra_memory_bytes": 5711076,
-        "gross_processing_savings_s": 0.2192136246135569,
+        "expected_end_to_end_savings_s": 0.008340920402142703,
+        "extra_memory_bytes": 5601036,
+        "gross_processing_savings_s": 0.6611471229003009,
         "invalidation_cost_s": 0.0,
-        "net_savings_s": -8.480791295117616,
-        "optimized_warm_epoch_processing_s": 0.4615981861072537,
+        "net_savings_s": -10.844571279596993,
+        "optimized_warm_epoch_processing_s": 0.3223274365065986,
         "planned_epochs": 3,
         "profitable": false,
-        "reason": "Workload is compute-bound (data_wait_fraction=1.2%); dataset pipeline optimization is unlikely to improve end-to-end training time.",
+        "reason": "Workload is compute-bound (data_wait_fraction=1.3%); dataset pipeline optimization is unlikely to improve end-to-end training time.",
         "remaining_epochs": 3,
         "status": "compute_bound_unprofitable",
         "strategy": "memory_cache",
-        "total_overhead_s": 8.483329899997496,
+        "total_overhead_s": 10.852912199999135,
         "validation_cost_s": 0.0,
         "worker_replication_factor": 1
       },
-      "reason": "Workload is compute-bound (data_wait_fraction=1.2%); dataset pipeline optimization is unlikely to improve end-to-end training time.",
+      "reason": "Workload is compute-bound (data_wait_fraction=1.3%); dataset pipeline optimization is unlikely to improve end-to-end training time.",
       "strategy": "memory_cache"
     }
   ],
@@ -291,18 +292,28 @@
     "Profiling covered a capped window (7.0% of an epoch); startup fractions and steady-state latency can differ over complete epochs.",
     "Analysis measured 16/230 batches; full-epoch processing costs are linear projections subject to representativeness limits."
   ],
-  "total_optimization_cost_s": 8.391764800006058,
+  "total_optimization_cost_s": 10.761394900007872,
   "validated": false,
   "validation": {
     "baseline_median_epoch_s": null,
     "cache_stats": null,
     "candidate_cold_epoch_s": null,
     "candidate_warm_median_epoch_s": null,
-    "equivalence_note": "Original pipeline retained.",
-    "equivalence_verified": true,
+    "deterministic_prefix_verified": false,
+    "equivalence_note": "Original pipeline retained; no candidate validation performed.",
+    "equivalence_status": "skipped",
+    "equivalence_verified": false,
+    "expected_batches": 230,
+    "full_dataset_equivalence_verified": false,
     "pairs_completed": 0,
+    "sign_test_p_value": null,
+    "statistically_confirmed": false,
     "status": "not_needed",
+    "stochastic_execution_verified": null,
+    "validated_batches": 0,
     "validation_cost_s": 0.0,
+    "validation_coverage_ratio": 0.0,
+    "validation_evidence_level": "none",
     "warm_relative_gain": null
   },
   "validation_cache_stats": null

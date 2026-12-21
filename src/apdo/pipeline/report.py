@@ -106,6 +106,8 @@ def render_pipeline_html(payload: Mapping[str, Any]) -> str:
                 ("Recommended Strategy", str(payload.get("recommended_strategy", "none"))),
                 ("Validated", "Yes" if payload.get("validated") else "No"),
                 ("Validation Status", str(val.get("status", "not_run"))),
+                ("Equivalence Status", str(val.get("equivalence_status", "skipped"))),
+                ("Evidence Level", str(val.get("validation_evidence_level", "none"))),
                 ("Expected Net Savings", _fmt_s(econ.get("net_savings_s"))),
                 (
                     "Break-Even Horizon",
@@ -292,7 +294,9 @@ def summarize_pipeline_report_dict(payload: Mapping[str, Any]) -> str:
         )
         lines.append(
             f"  Validation           : {val.get('status', 'not_run')} "
-            f"(validated={payload.get('validated', False)})"
+            f"(validated={payload.get('validated', False)}, "
+            f"evidence={val.get('validation_evidence_level', 'none')}, "
+            f"equivalence={val.get('equivalence_status', 'skipped')})"
         )
         lines.append(
             f"  Economics            : {econ.get('status', 'n/a')} | "

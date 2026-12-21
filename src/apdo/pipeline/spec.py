@@ -140,6 +140,7 @@ class DatasetPipelineSpec:
     name: str
     stages: tuple[PipelineStage, ...]
     dataset_version: str = "1"
+    dataset_namespace: str | None = None
     invalidation_token: str | None = None
     mutable_source: bool = False
     source_fn: Callable[[int], Any] | None = None
@@ -165,6 +166,12 @@ class DatasetPipelineSpec:
             "dataset_version",
             _validate_non_empty_str(self.dataset_version, "pipeline.dataset_version"),
         )
+        if self.dataset_namespace is not None:
+            object.__setattr__(
+                self,
+                "dataset_namespace",
+                _validate_non_empty_str(self.dataset_namespace, "pipeline.dataset_namespace"),
+            )
         if self.invalidation_token is not None:
             object.__setattr__(
                 self,
@@ -213,6 +220,24 @@ class DatasetPipelineSpec:
         """Return stages that must always execute freshly after the cached prefix."""
         prefix_len = len(self.deterministic_prefix())
         return self.stages[prefix_len:]
+
+    def prefix_only_spec(self) -> DatasetPipelineSpec | None:
+        """Return a DatasetPipelineSpec restricted to the contiguous deterministic prefix."""
+        prefix = self.deterministic_prefix()
+        if not prefix:
+            return None
+        return DatasetPipelineSpec(
+            name=self.name,
+            stages=prefix,
+            dataset_version=self.dataset_version,
+            dataset_namespace=self.dataset_namespace,
+            invalidation_token=self.invalidation_token,
+            mutable_source=self.mutable_source,
+            source_fn=self.source_fn,
+            batched_source_fn=self.batched_source_fn,
+            batched_returns_collated=self.batched_returns_collated,
+            config_metadata=self.config_metadata,
+        )
 
     def has_stochastic_stages(self) -> bool:
         return any(
@@ -266,6 +291,7 @@ class DatasetPipelineSpec:
         payload = {
             "pipeline_name": self.name,
             "dataset_version": self.dataset_version,
+            "dataset_namespace": self.dataset_namespace,
             "invalidation_token": self.invalidation_token,
             "source_fn": _callable_identity(self.source_fn),
             "config_metadata": self.config_metadata or {},
@@ -278,6 +304,7 @@ class DatasetPipelineSpec:
         payload = {
             "pipeline_name": self.name,
             "dataset_version": self.dataset_version,
+            "dataset_namespace": self.dataset_namespace,
             "invalidation_token": self.invalidation_token,
             "mutable_source": self.mutable_source,
             "source_fn": _callable_identity(self.source_fn),
@@ -295,6 +322,7 @@ class DatasetPipelineSpec:
         return {
             "name": self.name,
             "dataset_version": self.dataset_version,
+            "dataset_namespace": self.dataset_namespace,
             "invalidation_token": self.invalidation_token,
             "mutable_source": self.mutable_source,
             "has_source_fn": self.source_fn is not None,
