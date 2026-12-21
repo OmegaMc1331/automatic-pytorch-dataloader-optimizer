@@ -1,0 +1,164 @@
+{
+  "all_losses_exact": true,
+  "all_samples_and_steps_exact": true,
+  "batched_vs_original": {
+    "baseline_mean_s": 94.3929,
+    "baseline_median_s": 93.4295,
+    "candidate_mean_s": 25.5216,
+    "candidate_median_s": 25.7357,
+    "mean_paired_diff_s": 68.8713,
+    "median_paired_diff_s": 67.6938,
+    "median_relative_speedup_percent": 263.03,
+    "pair_count": 3
+  },
+  "batched_vs_v140_nw0": {
+    "baseline_mean_s": 28.5083,
+    "baseline_median_s": 28.4414,
+    "candidate_mean_s": 25.5216,
+    "candidate_median_s": 25.7357,
+    "mean_paired_diff_s": 2.9867,
+    "median_paired_diff_s": 2.7057,
+    "median_relative_speedup_percent": 10.51,
+    "pair_count": 3
+  },
+  "commit": "4e938a1767106324dd753b2a44832bf870a0252e",
+  "dataset": "ETTm1.csv",
+  "dataset_sha256": "6ce1759b1a18e3328421d5d75fadcb316c449fcd7cec32820c8dafda71986c9e",
+  "device": "cuda:0",
+  "epochs_per_run": 6,
+  "equivalence_status": "verified_deterministic",
+  "evaluated_at_utc": "2026-12-21T14:18:17.378218+00:00",
+  "full_dataset_equivalence_verified": false,
+  "license": "MIT",
+  "max_lingering_children": 0,
+  "median_original_nw2_s": 93.4295,
+  "median_v140_nw0_s": 28.4414,
+  "median_v150_batched_nw0_s": 25.7357,
+  "net_improvement_vs_original_pct": 71.43,
+  "net_improvement_vs_v140_nw0_pct": 6.14,
+  "net_savings_vs_original_s": 66.7342,
+  "net_savings_vs_v140_nw0_s": 1.7461,
+  "optimization_cost_s": 0.9596,
+  "pairs": [
+    {
+      "arms": {
+        "original_nw2": {
+          "arm": "original_nw2",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8300,
+          "steps": 6444,
+          "wall_s": 101.2625
+        },
+        "v140_nw0": {
+          "arm": "v140_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8300,
+          "steps": 6444,
+          "wall_s": 30.5188
+        },
+        "v150_batched_nw0": {
+          "arm": "v150_batched_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8300,
+          "steps": 6444,
+          "wall_s": 26.3624
+        }
+      },
+      "order": [
+        "original_nw2",
+        "v140_nw0",
+        "v150_batched_nw0"
+      ],
+      "pair": 1
+    },
+    {
+      "arms": {
+        "original_nw2": {
+          "arm": "original_nw2",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8301,
+          "steps": 6444,
+          "wall_s": 93.4295
+        },
+        "v140_nw0": {
+          "arm": "v140_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8301,
+          "steps": 6444,
+          "wall_s": 28.4414
+        },
+        "v150_batched_nw0": {
+          "arm": "v150_batched_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8301,
+          "steps": 6444,
+          "wall_s": 25.7357
+        }
+      },
+      "order": [
+        "v150_batched_nw0",
+        "v140_nw0",
+        "original_nw2"
+      ],
+      "pair": 2
+    },
+    {
+      "arms": {
+        "original_nw2": {
+          "arm": "original_nw2",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8302,
+          "steps": 6444,
+          "wall_s": 88.4867
+        },
+        "v140_nw0": {
+          "arm": "v140_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8302,
+          "steps": 6444,
+          "wall_s": 26.5646
+        },
+        "v150_batched_nw0": {
+          "arm": "v150_batched_nw0",
+          "final_loss": 0.289337,
+          "lingering_children": 0,
+          "samples": 206208,
+          "seed": 8302,
+          "steps": 6444,
+          "wall_s": 24.4667
+        }
+      },
+      "order": [
+        "original_nw2",
+        "v140_nw0",
+        "v150_batched_nw0"
+      ],
+      "pair": 3
+    }
+  ],
+  "project": "Project C - thuml/Time-Series-Library (ETTm1, DLinear)",
+  "recommended_strategy": "batched_retrieval",
+  "repository": "https://github.com/thuml/Time-Series-Library",
+  "role": "explicit_batched_retrieval_and_combined_optimization",
+  "sign_test_p_value": 0.03125,
+  "statistically_confirmed": true,
+  "validated": true,
+  "validation_coverage_ratio": 0.0596,
+  "validation_evidence_level": "statistical_paired_sign_test"
+}

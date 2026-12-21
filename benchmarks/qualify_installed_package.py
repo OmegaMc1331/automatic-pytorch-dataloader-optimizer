@@ -168,6 +168,52 @@ def main() -> int:
     if runtime_report.schema_version != "1.0" or runtime_report.total_samples_processed != 256 * 3:
         raise RuntimeError("RuntimeOptimizer qualification failed accounting/schema check")
 
+    # Qualify v1.5.0 Dataset Pipeline Optimization surface
+    def _pipe_source(idx: int):
+        return (features[idx], labels[idx])
+
+    def _pipe_preprocess(item):
+        x, y = item
+        return (x * 1.5 + 0.1, y)
+
+    pipe_spec = apdo.DatasetPipelineSpec(
+        name="installed_pkg_pipeline",
+        dataset_version="1.0",
+        source_fn=_pipe_source,
+        stages=(
+            apdo.PipelineStage(
+                name="norm",
+                kind="deterministic_preprocess",
+                fn=_pipe_preprocess,
+                determinism="deterministic",
+                cacheable=True,
+                version="1",
+            ),
+        ),
+    )
+    staged_ds = apdo.StagedDataset(pipe_spec, length=len(dataset))
+    staged_loader = DataLoader(staged_ds, batch_size=32, num_workers=0)
+    pipe_analysis = apdo.analyze_pipeline(
+        staged_loader, device="cpu", max_batches=8, planned_epochs=10
+    )
+    pipe_plan = apdo.optimize_pipeline(
+        staged_loader,
+        pipeline=pipe_spec,
+        device="cpu",
+        allow_cache=True,
+        max_cache_bytes=16 * 1024 * 1024,
+        planned_epochs=10,
+        max_batches=8,
+        validation_rounds=2,
+    )
+    pipe_json = output_dir / "pipeline_plan.json"
+    pipe_html = output_dir / "pipeline_plan.html"
+    pipe_plan.to_json(pipe_json)
+    pipe_plan.to_html(pipe_html)
+    if pipe_analysis.schema_version != "1.0" or pipe_plan.schema_version != "1.0":
+        raise RuntimeError("Pipeline qualification failed schema check")
+    _ = list(pipe_plan.create_dataloader())
+
     summary: dict[str, Any] = {
         "status": "passed",
         "apdo_version": apdo.__version__,
@@ -208,6 +254,13 @@ def main() -> int:
             "total_steps": runtime_report.total_optimizer_steps_recorded,
             "json_bytes": runtime_json.stat().st_size,
             "html_bytes": runtime_html.stat().st_size,
+        },
+        "pipeline": {
+            "schema_version": pipe_plan.schema_version,
+            "recommended_strategy": pipe_plan.recommended_strategy,
+            "validated": pipe_plan.validated,
+            "json_bytes": pipe_json.stat().st_size,
+            "html_bytes": pipe_html.stat().st_size,
         },
     }
     (output_dir / "qualification.json").write_text(

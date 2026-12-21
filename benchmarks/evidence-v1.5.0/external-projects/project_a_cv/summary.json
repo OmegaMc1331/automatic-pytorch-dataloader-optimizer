@@ -1,0 +1,316 @@
+{
+  "all_samples_and_steps_exact": true,
+  "cached_stages": [
+    "decode_preprocess"
+  ],
+  "commit": "49b7aa97b0c12fe0d4054e670403a16b6b834ddd",
+  "dataset": "uoft-cs/cifar10 train.parquet (8,000 real PNG images)",
+  "dataset_sha256": "8428b53a88a11ac374111006708df51469e315a22ac6d66470afd9c78d2ae883",
+  "deterministic_prefix_verified": true,
+  "device": "cuda:0",
+  "epochs_per_run": 8,
+  "equivalence_status": "verified_deterministic_prefix_with_stochastic_execution",
+  "evaluated_at_utc": "2026-12-21T13:53:17.737665+00:00",
+  "full_dataset_equivalence_verified": false,
+  "gross_median_savings_s": 29.9769,
+  "license": "MIT",
+  "max_lingering_children": 0,
+  "median_baseline_s": 84.5563,
+  "median_optimized_s": 54.5794,
+  "net_improvement_pct": 25.58,
+  "net_median_savings_s": 21.633,
+  "optimization_cost_s": 8.3439,
+  "optimized_vs_original": {
+    "baseline_mean_s": 84.8764,
+    "baseline_median_s": 84.5563,
+    "candidate_mean_s": 55.3775,
+    "candidate_median_s": 54.5794,
+    "mean_paired_diff_s": 29.4989,
+    "median_paired_diff_s": 29.9769,
+    "median_relative_speedup_percent": 54.92,
+    "pair_count": 3
+  },
+  "pairs": [
+    {
+      "arms": {
+        "original_pipeline": {
+          "arm": "original_pipeline",
+          "cache_stats": null,
+          "cold_epoch_s": 10.6783,
+          "epoch_times_s": [
+            10.6783,
+            10.5071,
+            10.492,
+            10.5316,
+            10.4787,
+            10.3821,
+            10.4852,
+            10.497
+          ],
+          "final_loss": 1.62721,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1566801920,
+          "samples": 64000,
+          "seed": 8100,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 84.0524,
+          "warm_median_epoch_s": 10.492
+        },
+        "v150_pipeline_optimized": {
+          "arm": "v150_pipeline_optimized",
+          "cache_stats": {
+            "admission_policy": "always",
+            "admitted": 8000,
+            "corrupted_entries": 0,
+            "disk_bytes": 0,
+            "disk_entries": 0,
+            "enabled": true,
+            "entries": 8000,
+            "eviction_policy": "lru",
+            "evictions": 0,
+            "hit_rate": 0.875,
+            "hits": 56000,
+            "invalidations": 0,
+            "memory": {
+              "aggregate_estimated_memory_bytes": 101056000,
+              "hard_os_limit_claimed": false,
+              "host_memory_pressure_fraction": 0.8743755538139575,
+              "logical_payload_bytes": 99008000,
+              "max_cache_bytes": 268435456,
+              "memory_pressure_events": 0,
+              "observed_process_rss_bytes": 1633603584,
+              "observed_process_rss_provenance": "directly_observed",
+              "per_process_allocated_bytes": 101056000,
+              "utilization_fraction": 0.3688335418701172,
+              "worker_replication_factor": 1
+            },
+            "misses": 8000,
+            "population_time_s": 0.36314600076002534,
+            "rejected_admission": 0,
+            "rejected_memory_pressure": 0,
+            "rejected_oversize": 0,
+            "rejected_unsupported": 0,
+            "retrieval_time_s": 1.3097449019405758
+          },
+          "cold_epoch_s": 11.1778,
+          "epoch_times_s": [
+            11.1778,
+            6.1384,
+            6.0627,
+            6.1242,
+            6.1286,
+            6.135,
+            6.1349,
+            6.173
+          ],
+          "final_loss": 1.546188,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1633632256,
+          "samples": 64000,
+          "seed": 8100,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 54.0749,
+          "warm_median_epoch_s": 6.1349
+        }
+      },
+      "order": [
+        "original_pipeline",
+        "v150_pipeline_optimized"
+      ],
+      "pair": 1
+    },
+    {
+      "arms": {
+        "original_pipeline": {
+          "arm": "original_pipeline",
+          "cache_stats": null,
+          "cold_epoch_s": 10.5972,
+          "epoch_times_s": [
+            10.5972,
+            10.6077,
+            10.6714,
+            10.5988,
+            10.4871,
+            10.4728,
+            10.5934,
+            10.5274
+          ],
+          "final_loss": 1.616301,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1781260288,
+          "samples": 64000,
+          "seed": 8101,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 84.5563,
+          "warm_median_epoch_s": 10.5934
+        },
+        "v150_pipeline_optimized": {
+          "arm": "v150_pipeline_optimized",
+          "cache_stats": {
+            "admission_policy": "always",
+            "admitted": 8000,
+            "corrupted_entries": 0,
+            "disk_bytes": 0,
+            "disk_entries": 0,
+            "enabled": true,
+            "entries": 8000,
+            "eviction_policy": "lru",
+            "evictions": 0,
+            "hit_rate": 0.875,
+            "hits": 56000,
+            "invalidations": 0,
+            "memory": {
+              "aggregate_estimated_memory_bytes": 101056000,
+              "hard_os_limit_claimed": false,
+              "host_memory_pressure_fraction": 0.8567090866320433,
+              "logical_payload_bytes": 99008000,
+              "max_cache_bytes": 268435456,
+              "memory_pressure_events": 0,
+              "observed_process_rss_bytes": 1739669504,
+              "observed_process_rss_provenance": "directly_observed",
+              "per_process_allocated_bytes": 101056000,
+              "utilization_fraction": 0.3688335418701172,
+              "worker_replication_factor": 1
+            },
+            "misses": 8000,
+            "population_time_s": 0.36909029954404105,
+            "rejected_admission": 0,
+            "rejected_memory_pressure": 0,
+            "rejected_oversize": 0,
+            "rejected_unsupported": 0,
+            "retrieval_time_s": 1.336600300637656
+          },
+          "cold_epoch_s": 11.2079,
+          "epoch_times_s": [
+            11.2079,
+            6.0913,
+            6.1249,
+            6.118,
+            6.1337,
+            6.2933,
+            6.2976,
+            6.3122
+          ],
+          "final_loss": 1.613823,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1739669504,
+          "samples": 64000,
+          "seed": 8101,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 54.5794,
+          "warm_median_epoch_s": 6.1337
+        }
+      },
+      "order": [
+        "v150_pipeline_optimized",
+        "original_pipeline"
+      ],
+      "pair": 2
+    },
+    {
+      "arms": {
+        "original_pipeline": {
+          "arm": "original_pipeline",
+          "cache_stats": null,
+          "cold_epoch_s": 10.6177,
+          "epoch_times_s": [
+            10.6177,
+            10.5097,
+            11.2599,
+            10.3904,
+            10.6951,
+            10.7531,
+            10.777,
+            11.0172
+          ],
+          "final_loss": 1.602689,
+          "lingering_children": 0,
+          "peak_rss_bytes": 1780989952,
+          "samples": 64000,
+          "seed": 8102,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 86.0204,
+          "warm_median_epoch_s": 10.7531
+        },
+        "v150_pipeline_optimized": {
+          "arm": "v150_pipeline_optimized",
+          "cache_stats": {
+            "admission_policy": "always",
+            "admitted": 8000,
+            "corrupted_entries": 0,
+            "disk_bytes": 0,
+            "disk_entries": 0,
+            "enabled": true,
+            "entries": 8000,
+            "eviction_policy": "lru",
+            "evictions": 0,
+            "hit_rate": 0.875,
+            "hits": 56000,
+            "invalidations": 0,
+            "memory": {
+              "aggregate_estimated_memory_bytes": 101056000,
+              "hard_os_limit_claimed": false,
+              "host_memory_pressure_fraction": 0.8328423408215277,
+              "logical_payload_bytes": 99008000,
+              "max_cache_bytes": 268435456,
+              "memory_pressure_events": 0,
+              "observed_process_rss_bytes": 745992192,
+              "observed_process_rss_provenance": "directly_observed",
+              "per_process_allocated_bytes": 101056000,
+              "utilization_fraction": 0.3688335418701172,
+              "worker_replication_factor": 1
+            },
+            "misses": 8000,
+            "population_time_s": 0.3654679992760066,
+            "rejected_admission": 0,
+            "rejected_memory_pressure": 0,
+            "rejected_oversize": 0,
+            "rejected_unsupported": 0,
+            "retrieval_time_s": 1.379426601168234
+          },
+          "cold_epoch_s": 11.4256,
+          "epoch_times_s": [
+            11.4256,
+            6.4347,
+            6.5117,
+            6.5036,
+            6.5972,
+            6.6587,
+            6.5972,
+            6.749
+          ],
+          "final_loss": 1.725595,
+          "lingering_children": 0,
+          "peak_rss_bytes": 746504192,
+          "samples": 64000,
+          "seed": 8102,
+          "steps": 504,
+          "stochastic_augmentation_active": true,
+          "wall_s": 57.4782,
+          "warm_median_epoch_s": 6.5972
+        }
+      },
+      "order": [
+        "original_pipeline",
+        "v150_pipeline_optimized"
+      ],
+      "pair": 3
+    }
+  ],
+  "project": "Project A - kuangliu/pytorch-cifar (CIFAR-10 PNGs, ResNet18)",
+  "recommended_strategy": "memory_cache",
+  "repository": "https://github.com/kuangliu/pytorch-cifar",
+  "role": "deterministic_decode_caching_plus_stochastic_augmentation",
+  "sign_test_p_value": 0.03125,
+  "statistically_confirmed": true,
+  "stochastic_augmentation_verified_all_pairs": true,
+  "stochastic_execution_verified": true,
+  "validated": true,
+  "validation_coverage_ratio": 0.0476,
+  "validation_evidence_level": "statistical_paired_sign_test"
+}

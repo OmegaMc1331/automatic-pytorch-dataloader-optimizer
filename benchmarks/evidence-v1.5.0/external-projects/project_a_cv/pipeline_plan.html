@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>APDO Dataset Pipeline Optimization Plan</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:980px;margin:24px auto;
+padding:0 16px;color:#111827;background:#f9fafb;}
+h1{margin:0 0 6px 0;font-size:1.5rem;}
+h2{margin:24px 0 10px 0;font-size:1.1rem;border-bottom:1px solid #e5e7eb;padding-bottom:4px;}
+.meta{color:#6b7280;font-size:0.875rem;margin-bottom:18px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;
+margin:12px 0 20px 0;}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px;}
+.card .k{font-size:0.75rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.04em;}
+.card .v{font-size:1.1rem;font-weight:600;margin-top:4px;}
+.panel{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px;
+margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;
+border-radius:8px;overflow:hidden;}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:0.875rem;
+vertical-align:top;}
+th{background:#f3f4f6;font-weight:600;}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:0.82rem;}
+.muted{color:#6b7280;}
+</style>
+</head>
+<body>
+<h1>APDO Dataset Pipeline Optimization Plan</h1>
+<div class="meta">APDO 1.4.0 | Pipeline Schema 1.0 | Generated 2026-12-21T13:46:14.755324+00:00</div>
+<div class="grid"><div class='card'><div class='k'>Recommended Strategy</div><div class='v'>memory_cache</div></div><div class='card'><div class='k'>Validated</div><div class='v'>Yes</div></div><div class='card'><div class='k'>Validation Status</div><div class='v'>confirmed</div></div><div class='card'><div class='k'>Equivalence Status</div><div class='v'>verified_deterministic_prefix_with_stochastic_execution</div></div><div class='card'><div class='k'>Evidence Level</div><div class='v'>statistical_paired_sign_test</div></div><div class='card'><div class='k'>Expected Net Savings</div><div class='v'>8.228 s</div></div><div class='card'><div class='k'>Break-Even Horizon</div><div class='v'>4.6 ep</div></div><div class='card'><div class='k'>Est. Cache Hit Rate</div><div class='v'>100.0%</div></div><div class='card'><div class='k'>Est. Extra RAM</div><div class='v'>94.4 MiB</div></div><div class='card'><div class='k'>Total Optimization Cost</div><div class='v'>8.344 s</div></div></div>
+<h2>Observed Stage Cost Breakdown</h2>
+<div class="panel"><svg viewBox='0 0 680 192' width='100%' height='192' role='img' aria-label='Pipeline stage cost breakdown'>
+<style>.lbl{font:12px system-ui,sans-serif;fill:#1f2937;}.val{font:12px monospace;fill:#374151;}</style>
+<text x='4' y='28' class='lbl'>decode</text><rect x='210' y='16' width='137.6' height='16' rx='3' fill='#2563eb'/><text x='355.6' y='28' class='val'>40.5% (1277.3 ms)</text>
+<text x='4' y='56' class='lbl'>pipeline:decode_preprocess</text><rect x='210' y='44' width='137.6' height='16' rx='3' fill='#0891b2'/><text x='355.6' y='56' class='val'>40.5% (1277.3 ms)</text>
+<text x='4' y='84' class='lbl'>augment</text><rect x='210' y='72' width='29.7' height='16' rx='3' fill='#7c3aed'/><text x='247.7' y='84' class='val'>8.7% (276.1 ms)</text>
+<text x='4' y='112' class='lbl'>pipeline:stochastic_flip_cro</text><rect x='210' y='100' width='29.7' height='16' rx='3' fill='#d97706'/><text x='247.7' y='112' class='val'>8.7% (276.1 ms)</text>
+<text x='4' y='140' class='lbl'>collate</text><rect x='210' y='128' width='4.0' height='16' rx='3' fill='#059669'/><text x='222.0' y='140' class='val'>0.3% (8.2 ms)</text>
+<text x='4' y='168' class='lbl'>storage</text><rect x='210' y='156' width='4.0' height='16' rx='3' fill='#dc2626'/><text x='222.0' y='168' class='val'>0.1% (3.0 ms)</text>
+</svg></div>
+<h2>Pipeline Findings</h2>
+<table><thead><tr><th>Finding</th><th>Severity</th><th>Confidence</th><th>Summary</th></tr></thead>
+<tbody><tr><td><code>expensive_decode</code></td><td>medium</td><td>high</td><td>File/media decoding accounts for 40.5% of instrumented pipeline work (1277.3 ms observed).</td></tr><tr><td><code>repeated_deterministic_work</code></td><td>high</td><td>high</td><td>Declared deterministic prefix (decode_preprocess) accounts for ~82.5% of epoch loading time (~5.041s/epoch).</td></tr><tr><td><code>cache_reuse_opportunity</code></td><td>high</td><td>medium</td><td>Bounded deterministic caching can achieve ~100.0% warm-epoch hit rate across 8 planned epochs (In-memory cache fits approximately 8000/8000 samples per process (replication factor 1).).</td></tr></tbody></table>
+<h2>Recommendations</h2>
+<table><thead><tr><th>Strategy</th><th>Reason</th><th>Cost / Caveats</th></tr></thead>
+<tbody><tr><td><code>memory_cache</code></td><td>Cache deterministic prefix (decode_preprocess) in bounded RAM (&lt;= 256.0 MiB/process).</td><td>Estimated dataset cache footprint: 94.4 MiB (x1 worker replication).</td></tr></tbody></table>
+<h2>Rejected Optimizations</h2><table><thead><tr><th>Strategy</th><th>Reason</th></tr></thead><tbody><tr><td><code>batched_retrieval</code></td><td>No explicit batched_source_fn or stage batched_fn is declared; APDO never auto-vectorizes arbitrary user callables.</td></tr></tbody></table><h2>Validation Cache &amp; Memory Accounting</h2><table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody><tr><td>Hits / Misses (Hit Rate)</td><td>2304 / 384 (85.7%)</td></tr><tr><td>Entries / Evictions</td><td>384 / 0</td></tr><tr><td>Logical Payload Bytes</td><td>4.5 MiB</td></tr><tr><td>Per-Process Allocated Estimate</td><td>4.6 MiB</td></tr><tr><td>Aggregate Worker-Replicated Estimate</td><td>4.6 MiB (x1)</td></tr><tr><td>Observed Process RSS (directly_observed)</td><td>1.4 GiB</td></tr><tr><td>Disk Usage</td><td>0 B (0 entries)</td></tr></tbody></table>
+<h2>Semantic Limitations &amp; Caveats</h2>
+<ul><li>Standard CUDA profiling avoids per-batch synchronization to preserve async CPU/GPU overlap; host-side step timings include queued kernel launch latency.</li><li>Profiling covered a capped window (25.4% of an epoch); startup fractions and steady-state latency can differ over complete epochs.</li><li>Analysis measured 16/63 batches; full-epoch processing costs are linear projections subject to representativeness limits.</li><li>Pipeline includes stochastic post-cache stage(s): cached deterministic prefix outputs are exact, while stochastic augmentations continue executing freshly every epoch.</li><li>Pipeline equivalence was checked on a capped window (3/63 batches, 4.8% coverage) and does not establish full-dataset equivalence.</li></ul>
+</body>
+</html>

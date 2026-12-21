@@ -1,0 +1,422 @@
+{
+  "analysis": {
+    "analysis_cost_s": 5.056841300000087,
+    "apdo_version": "1.4.0",
+    "baseline_epoch_processing_s": 6.109557299656444,
+    "batch_size": 128,
+    "cacheable_prefix_epoch_s": 5.041007998102032,
+    "created_at": "2026-12-21T13:46:11.468338+00:00",
+    "data_wait_fraction": 0.5523546492403637,
+    "dataset_size": 8000,
+    "estimated_dataset_bytes": 99008000,
+    "estimated_sample_bytes": 12376,
+    "expected_batches": 63,
+    "findings": [
+      {
+        "confidence": "high",
+        "evidence": {
+          "batch_count": 16,
+          "call_count": 2048,
+          "cumulative_worker_time_s": 1.277282999639283,
+          "max_per_call_s": 0.06654330001038034,
+          "mean_per_call_s": 0.0006236733396676186,
+          "median_per_batch_s": 0.0771733499786933,
+          "p95_per_batch_s": 0.0960791000725294,
+          "share_of_instrumented_work": 0.4047294498440788,
+          "stage": "decode",
+          "worker_ids": [],
+          "worker_pids": [
+            5216
+          ]
+        },
+        "kind": "expensive_decode",
+        "limitations": [],
+        "severity": "medium",
+        "summary": "File/media decoding accounts for 40.5% of instrumented pipeline work (1277.3 ms observed)."
+      },
+      {
+        "confidence": "high",
+        "evidence": {
+          "cacheable_prefix_epoch_s": 5.041007998102032,
+          "deterministic_prefix": [
+            "decode_preprocess"
+          ],
+          "prefix_share": 0.8251020083542715
+        },
+        "kind": "repeated_deterministic_work",
+        "limitations": [],
+        "severity": "high",
+        "summary": "Declared deterministic prefix (decode_preprocess) accounts for ~82.5% of epoch loading time (~5.041s/epoch)."
+      },
+      {
+        "confidence": "medium",
+        "evidence": {
+          "capacity_samples": 21690,
+          "dataset_size": 8000,
+          "estimated_dataset_bytes": 99008000,
+          "estimated_hit_rate": 1.0
+        },
+        "kind": "cache_reuse_opportunity",
+        "limitations": [],
+        "severity": "high",
+        "summary": "Bounded deterministic caching can achieve ~100.0% warm-epoch hit rate across 8 planned epochs (In-memory cache fits approximately 8000/8000 samples per process (replication factor 1).)."
+      }
+    ],
+    "limitations": [
+      "Standard CUDA profiling avoids per-batch synchronization to preserve async CPU/GPU overlap; host-side step timings include queued kernel launch latency.",
+      "Profiling covered a capped window (25.4% of an epoch); startup fractions and steady-state latency can differ over complete epochs.",
+      "Analysis measured 16/63 batches; full-epoch processing costs are linear projections subject to representativeness limits."
+    ],
+    "loader_config": {
+      "num_workers": 0,
+      "persistent_workers": false,
+      "pin_memory": false,
+      "prefetch_factor": null
+    },
+    "mode": "training",
+    "pipeline_spec": {
+      "batched_eligibility_reason": "No explicit batched_source_fn or stage batched_fn is declared; APDO never auto-vectorizes arbitrary user callables.",
+      "batched_eligible": false,
+      "batched_returns_collated": false,
+      "cache_eligibility_reason": "Deterministic prefix eligible for caching (1 stage(s)).",
+      "cache_eligible": true,
+      "config_metadata": {},
+      "dataset_namespace": null,
+      "dataset_version": "cifar10-train-8k-v1",
+      "deterministic_prefix": [
+        "decode_preprocess"
+      ],
+      "has_batched_source_fn": false,
+      "has_source_fn": true,
+      "invalidation_token": null,
+      "mutable_source": false,
+      "name": "cifar10_decode_then_augment",
+      "pipeline_fingerprint": "514d5e1068f4568af770e1401394894613df0e10dac349cd8e2164f4a1ab21a6",
+      "post_cache_stages": [
+        "stochastic_flip_crop"
+      ],
+      "prefix_fingerprint": "3ce0c0d927d74531ee43016391924d74f12dff0dc96d08e8386e1b24e4c36d53",
+      "stages": [
+        {
+          "batch_capable": false,
+          "batched_fn_identity": "none",
+          "cacheable": true,
+          "determinism": "deterministic",
+          "fn_identity": "__main__._cifar_deterministic_decode_and_preprocess",
+          "has_batched_fn": false,
+          "has_fn": true,
+          "input_description": "",
+          "kind": "decode",
+          "name": "decode_preprocess",
+          "output_description": "",
+          "version": "1"
+        },
+        {
+          "batch_capable": false,
+          "batched_fn_identity": "none",
+          "cacheable": false,
+          "determinism": "stochastic",
+          "fn_identity": "__main__._cifar_stochastic_augment",
+          "has_batched_fn": false,
+          "has_fn": true,
+          "input_description": "",
+          "kind": "stochastic_augment",
+          "name": "stochastic_flip_crop",
+          "output_description": "",
+          "version": "1"
+        }
+      ]
+    },
+    "primary_bottleneck": "data_loading_bound",
+    "profile_summary": {
+      "amortized_samples_per_s": 409.7131791682942,
+      "full_epoch": false,
+      "measured_batches": 16,
+      "median_batch_latency_s": 0.11370909999823198,
+      "p95_batch_latency_s": 0.1425028700017719,
+      "primary_bottleneck": "data_loading_bound",
+      "schema_version": "1.0",
+      "sustained_samples_per_s": 790.9257337749766
+    },
+    "recommendations": [
+      {
+        "caveats": [
+          "Post-cache stages remain uncached and run freshly each epoch.",
+          "Requires persistent_workers=True or num_workers=0 for multi-epoch in-memory reuse."
+        ],
+        "estimated_cost_note": "Estimated dataset cache footprint: 94.4 MiB (x1 worker replication).",
+        "evidence": {
+          "cacheable_prefix_epoch_s": 5.041007998102032,
+          "estimated_hit_rate": 1.0,
+          "planned_epochs": 8
+        },
+        "reason": "Cache deterministic prefix (decode_preprocess) in bounded RAM (<= 256.0 MiB/process).",
+        "strategy": "memory_cache"
+      }
+    ],
+    "report_kind": "pipeline_analysis",
+    "schema_version": "1.0",
+    "stage_costs": {
+      "augment": {
+        "batch_count": 16,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 0.27609009928710293,
+        "max_per_call_s": 0.004190999999991618,
+        "mean_per_call_s": 0.00013480961879253073,
+        "median_per_batch_s": 0.017221899928699713,
+        "p95_per_batch_s": 0.020437399856746197,
+        "share_of_instrumented_work": 0.08748397498708056,
+        "stage": "augment",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      },
+      "collate": {
+        "batch_count": 16,
+        "call_count": 16,
+        "cumulative_worker_time_s": 0.00818139995681122,
+        "max_per_call_s": 0.0008840999944368377,
+        "mean_per_call_s": 0.0005113374973007012,
+        "median_per_batch_s": 0.0004794999986188486,
+        "p95_per_batch_s": 0.0008315999984915834,
+        "share_of_instrumented_work": 0.002592419616020651,
+        "stage": "collate",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      },
+      "dataset_getitem": {
+        "batch_count": 16,
+        "call_count": 4096,
+        "cumulative_worker_time_s": 3.1477120002673473,
+        "max_per_call_s": 0.07077900000149384,
+        "mean_per_call_s": 0.0007684843750652703,
+        "median_per_batch_s": 0.19254465006815735,
+        "p95_per_batch_s": 0.23446654998406302,
+        "share_of_instrumented_work": 0.9974075803839794,
+        "stage": "dataset_getitem",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      },
+      "decode": {
+        "batch_count": 16,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 1.277282999639283,
+        "max_per_call_s": 0.06654330001038034,
+        "mean_per_call_s": 0.0006236733396676186,
+        "median_per_batch_s": 0.0771733499786933,
+        "p95_per_batch_s": 0.0960791000725294,
+        "share_of_instrumented_work": 0.4047294498440788,
+        "stage": "decode",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      },
+      "pipeline:decode_preprocess": {
+        "batch_count": 16,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 1.277282999639283,
+        "max_per_call_s": 0.06654330001038034,
+        "mean_per_call_s": 0.0006236733396676186,
+        "median_per_batch_s": 0.0771733499786933,
+        "p95_per_batch_s": 0.0960791000725294,
+        "share_of_instrumented_work": 0.4047294498440788,
+        "stage": "pipeline:decode_preprocess",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      },
+      "pipeline:stochastic_flip_crop": {
+        "batch_count": 16,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 0.27609009928710293,
+        "max_per_call_s": 0.004190999999991618,
+        "mean_per_call_s": 0.00013480961879253073,
+        "median_per_batch_s": 0.017221899928699713,
+        "p95_per_batch_s": 0.020437399856746197,
+        "share_of_instrumented_work": 0.08748397498708056,
+        "stage": "pipeline:stochastic_flip_crop",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      },
+      "storage": {
+        "batch_count": 16,
+        "call_count": 2048,
+        "cumulative_worker_time_s": 0.002972999878693372,
+        "max_per_call_s": 5.840000812895596e-05,
+        "mean_per_call_s": 1.451660097018248e-06,
+        "median_per_batch_s": 0.00017885002307593822,
+        "p95_per_batch_s": 0.0002304500922036823,
+        "share_of_instrumented_work": 0.0009420469900796409,
+        "stage": "storage",
+        "worker_ids": [],
+        "worker_pids": [
+          5216
+        ]
+      }
+    }
+  },
+  "apdo_version": "1.4.0",
+  "applied_optimizations": [
+    "memory_cache"
+  ],
+  "cached_stages": [
+    "decode_preprocess"
+  ],
+  "created_at": "2026-12-21T13:46:14.755324+00:00",
+  "dataloader_reoptimized": false,
+  "economics": {
+    "analysis_cost_s": 5.056841300000087,
+    "baseline_epoch_processing_s": 5.566312499897322,
+    "break_even_epochs": 4.565771480218366,
+    "cache_capacity_samples": 21690,
+    "cache_hit_retrieval_cost_s": 0.8400000000000001,
+    "cache_miss_overhead_s": 0.0,
+    "cache_population_cost_s": 0.2,
+    "data_wait_fraction": 0.5523546492403637,
+    "dataloader_reoptimization_cost_s": 0.0,
+    "dataset_size": 8000,
+    "disk_usage_bytes": 0,
+    "estimated_cache_hit_rate": 1.0,
+    "eviction_overhead_s": 0.0,
+    "expected_end_to_end_savings_s": 16.770810813789684,
+    "extra_memory_bytes": 99008000,
+    "gross_processing_savings_s": 30.362396400309226,
+    "invalidation_cost_s": 0.0,
+    "net_savings_s": 8.227828113796967,
+    "optimized_warm_epoch_processing_s": 1.2288272998531466,
+    "planned_epochs": 8,
+    "profitable": true,
+    "reason": "Estimated net savings of 8.23s over 8 epoch(s) (break-even ~4.6 epochs).",
+    "remaining_epochs": 8,
+    "status": "profitable",
+    "strategy": "memory_cache",
+    "total_overhead_s": 8.542982699992717,
+    "validation_cost_s": 3.28614139999263,
+    "worker_replication_factor": 1
+  },
+  "loader_config": {
+    "num_workers": 0,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "prefetch_factor": null
+  },
+  "recommended_strategy": "memory_cache",
+  "rejected_optimizations": [
+    {
+      "evidence": {
+        "batched_eligible": false
+      },
+      "reason": "No explicit batched_source_fn or stage batched_fn is declared; APDO never auto-vectorizes arbitrary user callables.",
+      "strategy": "batched_retrieval"
+    }
+  ],
+  "report_kind": "pipeline_optimization_plan",
+  "schema_version": "1.0",
+  "semantic_limitations": [
+    "Standard CUDA profiling avoids per-batch synchronization to preserve async CPU/GPU overlap; host-side step timings include queued kernel launch latency.",
+    "Profiling covered a capped window (25.4% of an epoch); startup fractions and steady-state latency can differ over complete epochs.",
+    "Analysis measured 16/63 batches; full-epoch processing costs are linear projections subject to representativeness limits.",
+    "Pipeline includes stochastic post-cache stage(s): cached deterministic prefix outputs are exact, while stochastic augmentations continue executing freshly every epoch.",
+    "Pipeline equivalence was checked on a capped window (3/63 batches, 4.8% coverage) and does not establish full-dataset equivalence."
+  ],
+  "total_optimization_cost_s": 8.343864200011012,
+  "validated": true,
+  "validation": {
+    "baseline_median_epoch_s": 0.26506249999511056,
+    "cache_stats": {
+      "admission_policy": "always",
+      "admitted": 384,
+      "corrupted_entries": 0,
+      "disk_bytes": 0,
+      "disk_entries": 0,
+      "enabled": true,
+      "entries": 384,
+      "eviction_policy": "lru",
+      "evictions": 0,
+      "hit_rate": 0.8571428571428571,
+      "hits": 2304,
+      "invalidations": 0,
+      "memory": {
+        "aggregate_estimated_memory_bytes": 4850688,
+        "hard_os_limit_claimed": false,
+        "host_memory_pressure_fraction": 0.8495642009782473,
+        "logical_payload_bytes": 4752384,
+        "max_cache_bytes": 268435456,
+        "memory_pressure_events": 0,
+        "observed_process_rss_bytes": 1529937920,
+        "observed_process_rss_provenance": "directly_observed",
+        "per_process_allocated_bytes": 4850688,
+        "utilization_fraction": 0.017704010009765625,
+        "worker_replication_factor": 1
+      },
+      "misses": 384,
+      "population_time_s": 0.017200300047989003,
+      "rejected_admission": 0,
+      "rejected_memory_pressure": 0,
+      "rejected_oversize": 0,
+      "rejected_unsupported": 0,
+      "retrieval_time_s": 0.047973299864679575
+    },
+    "candidate_cold_epoch_s": 0.2968647000088822,
+    "candidate_warm_median_epoch_s": 0.05280129999300698,
+    "deterministic_prefix_verified": true,
+    "equivalence_note": "Deterministic prefix matched baseline across 3/63 batch(es), and post-cache stochastic augmentation executed freshly across epochs. Capped window (3/63 batches, 4.8% coverage): does not establish full-dataset equivalence.",
+    "equivalence_status": "verified_deterministic_prefix_with_stochastic_execution",
+    "equivalence_verified": true,
+    "expected_batches": 63,
+    "full_dataset_equivalence_verified": false,
+    "pairs_completed": 6,
+    "sign_test_p_value": 0.03125,
+    "statistically_confirmed": true,
+    "status": "confirmed",
+    "stochastic_execution_verified": true,
+    "validated_batches": 3,
+    "validation_cost_s": 3.28614139999263,
+    "validation_coverage_ratio": 0.047619047619047616,
+    "validation_evidence_level": "statistical_paired_sign_test",
+    "warm_relative_gain": 0.8007967932318567
+  },
+  "validation_cache_stats": {
+    "admission_policy": "always",
+    "admitted": 384,
+    "corrupted_entries": 0,
+    "disk_bytes": 0,
+    "disk_entries": 0,
+    "enabled": true,
+    "entries": 384,
+    "eviction_policy": "lru",
+    "evictions": 0,
+    "hit_rate": 0.8571428571428571,
+    "hits": 2304,
+    "invalidations": 0,
+    "memory": {
+      "aggregate_estimated_memory_bytes": 4850688,
+      "hard_os_limit_claimed": false,
+      "host_memory_pressure_fraction": 0.8495642009782473,
+      "logical_payload_bytes": 4752384,
+      "max_cache_bytes": 268435456,
+      "memory_pressure_events": 0,
+      "observed_process_rss_bytes": 1529937920,
+      "observed_process_rss_provenance": "directly_observed",
+      "per_process_allocated_bytes": 4850688,
+      "utilization_fraction": 0.017704010009765625,
+      "worker_replication_factor": 1
+    },
+    "misses": 384,
+    "population_time_s": 0.017200300047989003,
+    "rejected_admission": 0,
+    "rejected_memory_pressure": 0,
+    "rejected_oversize": 0,
+    "rejected_unsupported": 0,
+    "retrieval_time_s": 0.047973299864679575
+  }
+}

@@ -2316,6 +2316,11 @@ def _build_cache_identity(
         ),
         "reproducibility": source.isolation.status,
     }
+    pipeline_sig = (
+        getattr(dataset, "apdo_pipeline_signature", None) if dataset is not None else None
+    )
+    if isinstance(pipeline_sig, str) and pipeline_sig:
+        source_payload["pipeline_signature"] = pipeline_sig
     environment_payload = {
         "python_version": environment.python_version,
         "torch_version": environment.torch_version,
